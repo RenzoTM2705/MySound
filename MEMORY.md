@@ -20,7 +20,12 @@
 - Trabajo en Plan/Doc: no escribir código de producción sin autorización expresa de cada fase.
 
 ## Errores resueltos relevantes
-- Ninguno todavía.
+- La isla robaba el foco — `window.show()` de Tauri activa la ventana — mostrar con `ShowWindow(SW_SHOWNOACTIVATE)` y `WS_EX_NOACTIVATE` (F1-3).
+- RAM de WebView2 > 140 MB — el proceso GPU pesa 60–80 MB — `--disable-gpu` + `NetworkServiceInProcess2` → 85–93 MB (F1-3, validar DPI alto).
+- `cargo new` crea un repo Git anidado — usar `cargo new --vcs none` dentro del repositorio.
+
+## Flujo de Git
+- Cada bloque de trabajo nuevo va en su propia rama (`spike/…`, `feat/…`, `docs/…`) para subir a GitHub y revisar por PR; `main` contiene la base aprobada. No hacer push ni merge sin petición del usuario.
 
 ## Preferencias de colaboración
 - Documentación y conversación en español; commits en inglés (Conventional Commits).
@@ -30,8 +35,8 @@
 - No inventar capacidades de reproductores; verificar antes de afirmar.
 
 ## Estado actual
-- Fase: F1 spikes de viabilidad. F1-1 (GSMTC) y F1-2 (audio, Win11) completados; D-01 y D-07 confirmadas.
-- Próximo: F1-3 (ventana Tauri y consumo), que decide D-04.
+- Fase: F1 spikes de viabilidad. F1-1, F1-2 (Win11) y F1-3 completados; D-01, D-04 y D-07 confirmadas.
+- Próximo: F1-4 (detector de pantalla completa) y F1-5 (términos de letras, SignPath).
 - Bloqueos: ninguno.
 
 ## Mantenimiento

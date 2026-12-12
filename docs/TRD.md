@@ -17,7 +17,7 @@
 | H8 | YouTube API Services: no alterar la reproducción del reproductor, no reproducción en segundo plano, no bloquear anuncios. No hay API pública de YouTube Music. | [YouTube Developer Policies](https://developers.google.com/youtube/terms/developer-policies) | Control solo por GSMTC; búsqueda por traspaso (D-06). |
 | H9 | Musixmatch vende letras con licencia (sincronizadas en planes de pago); LRCLIB es una base comunitaria gratuita cuyo código es MIT, pero los derechos de las letras no le pertenecen. | [Musixmatch (apis.io)](https://apis.io/providers/musixmatch/), [LRCLIB (AlternativeTo)](https://alternativeto.net/software/lrclib/about) | Proveedor pendiente (P-04); revisar términos oficiales en F1. |
 | H10 | Windows 10 sin soporte desde 14-oct-2025; ESU consumer gratuito hasta 12-oct-2027; ~26 % de Windows en may-2026. | [Tom's Hardware](https://tomshardware.com/software/windows/microsoft-extends-free-windows-10-security-updates-for-a-second-year) | Soporte Win10 con degradación hasta oct-2027 (P-09). |
-| H11 | No hay benchmark fiable de overlay transparente topmost entre Tauri, WinUI 3 y WPF. | [dev.to overlay Tauri 2026](https://dev.to/manasightgg/why-i-chose-tauri-v2-for-a-desktop-overlay-in-2026-597h) | Stack provisional hasta el spike medido (D-04). |
+| H11 | No hay benchmark fiable de overlay transparente topmost entre Tauri, WinUI 3 y WPF. **F1-3 (medido)**: Tauri 2 con isla transparente + Acrylic: CPU 0,03 % en reposo, 0,8–1,1 % con visualizador a 60 fps; RAM privada 146–165 MB por defecto, 85–93 MB con `--disable-gpu` + `NetworkServiceInProcess2`. | [dev.to overlay Tauri 2026](https://dev.to/manasightgg/why-i-chose-tauri-v2-for-a-desktop-overlay-in-2026-597h), `docs/spikes/f1-3-window.md` | D-04 confirmada con D-23. |
 
 ### 1.2 Pantalla completa: exclusiva frente a sin bordes
 - **Exclusiva** (D3D exclusive fullscreen): la aplicación toma el control de la salida de vídeo; el compositor de Windows (DWM) no compone otras ventanas encima. Una ventana topmost no se ve y forzarla puede provocar cambios de modo o pérdida del modo exclusivo del juego. Solo los overlays inyectados (Steam, Discord, NVIDIA) aparecen, y eso exige inyección: **prohibido**.
@@ -43,7 +43,7 @@ Reglas derivadas (obligatorias en F4): interpolar posición, periodo de gracia 1
 ### 2.1 Framework de escritorio
 | Opción | RAM esperada | Instalador | Complejidad | Win10/11 | Encaje |
 |---|---|---|---|---|---|
-| **Tauri 2 (elegida, provisional)** | ~80–150 MB (WebView2 multiproceso) **[spike]** | ~5–15 MB | Media (Rust nuevo) | Sí (WebView2) | Usa React/TS/Tailwind del usuario; núcleo nativo eficiente |
+| **Tauri 2 (elegida, confirmada en F1-3)** | Medido: 85–93 MB privada con D-23 (146–165 MB por defecto) | exe 4,2 MB | Media (Rust nuevo) | Sí (WebView2) | Usa React/TS/Tailwind del usuario; núcleo nativo eficiente |
 | C# + WinUI 3 (plan B) | ~60–100 MB **[spike]** | ~30–80 MB | Media | Sí | WinRT nativo; ventanas sin borde por P/Invoke |
 | C# + WPF | ~50–90 MB | ~20–60 MB | Media | Sí | Transparencia por capas costosa para animar |
 | Electron | 150–300 MB | 80–150 MB | Baja | Sí | Descartado por consumo |
@@ -72,7 +72,7 @@ Ver diagrama en `CONTEXT.md`. Tres reglas: (1) la UI no toca Windows; (2) todo d
 
 ### 3.1 Procesos y ventanas
 - Proceso principal Rust + procesos de WebView2 (compartidos entre ventanas del mismo entorno).
-- Ventana **Isla**: sin bordes, transparente, topmost, `WS_EX_NOACTIVATE` y `WS_EX_TOOLWINDOW` (fuera de la barra de tareas y Alt+Tab). Se vuelve activable solo cuando se abre el buscador (para recibir teclado) y vuelve a no activable al cerrarlo.
+- Ventana **Isla**: creada desde Rust; sin bordes, transparente, topmost, `WS_EX_NOACTIVATE` y `WS_EX_TOOLWINDOW` (fuera de la barra de tareas y Alt+Tab); mostrada con `ShowWindow(SW_SHOWNOACTIVATE)` porque `window.show()` de Tauri la activa (F1-3). Se vuelve activable solo cuando se abre el buscador (para recibir teclado) y vuelve a no activable al cerrarlo.
 - Ventana **Configuración**: normal, se crea bajo demanda y se **destruye** al cerrarla (libera memoria).
 - Desenfoque: Acrylic/Mica vía DWM (`DwmSetWindowAttribute`) en Win11; en Win10, desenfoque simulado o color sólido semitransparente **[spike]**.
 
@@ -124,7 +124,7 @@ Máquina baja (4 núcleos, ≤ 8 GB, gráfica integrada, Win10): mismos límites
 - Suspensión: isla oculta, pantalla completa exclusiva, sin audio > 5 s, batería con ahorro, "reducir movimiento" → visualizador estático.
 - Detección de carga elevada: si la CPU total del sistema > 85 % durante 10 s, se bajan FPS y se suspenden transiciones decorativas.
 - Ventana de configuración destruida al cerrar; portadas redimensionadas a tamaño de visualización.
-- WebView2: un único entorno, desactivar funciones no usadas (autocompletar, menús contextuales, devtools en release).
+- WebView2: un único entorno, desactivar funciones no usadas (autocompletar, menús contextuales, devtools en release); argumentos `--disable-gpu` y `--enable-features=NetworkServiceInProcess2` (D-23, −55 MB medidos en F1-3); probar `MemoryUsageTargetLevel = Low` al ocultar la isla.
 
 ### 6.3 Medición
 Windows Performance Recorder/Analyzer y PerfView para CPU; Process Explorer / `Get-Process` (suma de procesos del árbol) para RAM; PresentMon para impacto en juegos; script de medición reproducible (Python permitido como herramienta) en `tools/perf/` a partir de F1.
