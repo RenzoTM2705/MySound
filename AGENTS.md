@@ -33,7 +33,6 @@ Lee antes de trabajar: `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `docs/DECI
 - Cambiar requisitos, contenido legal, precios, claims comerciales o datos de contacto reales.
 - Desactivar tests, lint, seguridad, HTTPS, CSP u otras protecciones para hacer pasar una build.
 - Cambiar el agente o modelo por defecto del proyecto, o instalar skills/agentes nuevos.
-- Ejecutar agentes adicionales (Architect, QA, Context Manager) sin que aporten valor real a la tarea.
 
 ## Flujo obligatorio
 1. Lee `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md` y `QUALITY_CHECKLIST.md`. Lee `SECURITY_CHECKLIST.md`, `SEO_LAUNCH_CHECKLIST.md` y `BACKEND_CHECKLIST.md` cuando apliquen.
@@ -44,33 +43,9 @@ Lee antes de trabajar: `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `docs/DECI
 6. Revisa el diff, busca secretos, enlaces rotos, errores de consola y regresiones responsive/accesibilidad.
 7. Actualiza documentación pertinente y entrega resumen, pruebas ejecutadas y limitaciones. Si la tarea es importante o va a cambiar de agente/modelo, actualiza `.agent-state/CURRENT_TASK.md` y, cuando corresponda, `.agent-state/HANDOFF.md`.
 
-## Arquitectura multiagente
-El sistema usa cuatro agentes especializados. No es obligatorio invocarlos todos: se usa el mínimo necesario y se evita duplicar análisis.
-
-| Agente | Modelo recomendado | Responsabilidad |
-|---|---|---|
-| **Architect** | Claude Opus (`claude-agent/opus#medium`) | Diseño de arquitectura, contratos, riesgos y planes técnicos. No implementa. |
-| **Developer** | DeepSeek (`opencode/deepseek-v4.1-flash-free`) | Implementación frontend/backend, pruebas y correcciones. Agente de ejecución por defecto. |
-| **QA** | Claude Opus (`claude-agent/opus#medium`) | Auditoría independiente de calidad, seguridad, accesibilidad y regresiones. No modifica código. |
-| **Context Manager** | DeepSeek (`opencode/deepseek-v4.1-flash-free`) | Memoria persistente, estado, traspasos y coherencia documental. No desarrolla. |
-
-- Para tareas sencillas, Developer trabaja sin invocar Architect.
-- QA audita cambios importantes, críticos o con riesgo relevante; para cambios menores se permite validación proporcional.
-- Context Manager se invoca bajo demanda: al cerrar una funcionalidad importante, antes de cambiar de modelo, antes de cerrar sesión o cuando el contexto se acumule.
-- Los archivos de cada agente viven en `.opencode/agents/` y sus permisos siguen mínimo privilegio.
-
-## Política de selección de modelos
-- **DeepSeek es el modelo predeterminado** para desarrollo habitual, documentación, pruebas rutinarias, refactorizaciones localizadas y gestión de contexto.
-- **Claude Opus (`claude-agent/opus#medium`) se reserva para tareas especializadas**: arquitectura compleja, auditoría profunda de seguridad/calidad, decisiones difíciles de revertir, concurrencia/estado complejos e integraciones complejas.
-- **Architect y QA usan Opus como modelo principal** (`#medium`, la variante por defecto), aunque consuma más cuota de Claude Pro. No se sustituye automáticamente por Sonnet; Sonnet no se configura como fallback sin autorización explícita.
-- **DeepSeek absorbe la implementación cotidiana y la gestión documental** para no gastar cuota de Claude en tareas rutinarias.
-- **Regla de escalamiento:** Developer recibe la tarea → intenta resolverla → si hay bloqueo real, documenta el problema en `.agent-state/HANDOFF.md` → se decide si requiere razonamiento especializado → si sí, se escala a Architect/QA con Claude Opus → el resultado se documenta y Developer implementa cuando corresponda.
-- Claude Pro y Claude Code comparten cuota: cambiar de interfaz o agente no otorga cuota adicional. No asumas que los límites de uso se restablecen con el mismo periodo en todos los proveedores.
-- No inventes identificadores de modelos ni asumas disponibilidad: verifica los modelos configurados antes de asignarlos.
-
 ## Skills
 - Si una tarea requiere una capacidad que este set no cubre, usa la skill `find-skills` para detectar skills adecuadas; verifica fuente e instalaciones.
-- Instala solo la skill necesaria, en `.opencode/skills/<id>/` del proyecto o global solo si aplica a todos los proyectos.
+- Instala solo la skill necesaria, en el proyecto o global solo si aplica a todos los proyectos.
 - No acumules skills ni dupliques las que ya cubre esta plantilla; retira las que dejen de usarse.
 - Toda instalación de skills o dependencias requiere aprobación previa.
 
@@ -144,5 +119,5 @@ Al terminar, informa:
 - Riesgos conocidos y cómo verificar la funcionalidad.
 
 ## Nota sobre los archivos de esta plantilla
-- Este `AGENTS.md` es el punto de entrada para agentes: OpenCode lo carga automáticamente (el global y los de la raíz hacia el directorio de trabajo). Mantén aquí las reglas críticas; no dependas de que un agente lea otros archivos por iniciativa propia.
+- Este `AGENTS.md` es el punto de entrada para agentes de IA. Mantén aquí las reglas críticas; no dependas de que un agente lea otros archivos por iniciativa propia.
 - `README.md` (si existe) es el manual para humanos: opcional y fuera de la cadena operativa. Nunca bloquees una tarea esperando a que un agente lo lea; referencia desde aquí los archivos que debe leer y para qué.

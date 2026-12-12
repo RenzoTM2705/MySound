@@ -2,7 +2,7 @@
 
 > Procedimientos repetibles. Ejecuta solo los pasos aplicables y registra cualquier paso omitido con su motivo.
 
-> Si una tarea requiere una capacidad que este set no cubre, **usa la skill `find-skills`** para detectar skills adecuadas; verifica la fuente y el número de instalaciones antes de elegir. Instala **solo la necesaria**, en el proyecto (`.opencode/skills/<id>/` en OpenCode) o global solo si aplica a todos los proyectos, y registra el motivo. **No acumules skills por si acaso**: evita duplicar lo que ya cubre esta plantilla, mantén pocas activas y retira las que dejen de usarse. Toda instalación requiere aprobación previa según `AGENTS.md`.
+> Si una tarea requiere una capacidad que este set no cubre, **usa la skill `find-skills`** para detectar skills adecuadas; verifica la fuente y el número de instalaciones antes de elegir. Instala **solo la necesaria**, en el proyecto o global solo si aplica a todos los proyectos, y registra el motivo. **No acumules skills por si acaso**: evita duplicar lo que ya cubre esta plantilla, mantén pocas activas y retira las que dejen de usarse. Toda instalación requiere aprobación previa según `AGENTS.md`.
 
 ## 1. Implementar una página o sección
 1. Revisar brief, rutas, diseño existente y componentes reutilizables.
@@ -89,10 +89,10 @@
 2. Antes de compactar, actualizar `CURRENT_TASK.md` y `HANDOFF.md` con lo que no deba perderse.
 3. Conservar decisiones, estado de implementación, archivos modificados, errores y tareas pendientes; eliminar explicaciones repetitivas.
 4. Después de compactar o cambiar de modelo, leer `HANDOFF.md` y verificar que coincida con el repositorio.
-5. No asumir que todos los proveedores compactan igual: usar el mecanismo disponible en OpenCode y en el proveedor correspondiente.
+5. No asumir que todos los proveedores compactan igual: usar el mecanismo disponible en la herramienta y el proveedor correspondientes.
 
 ## 11. Skills por dominio (descubrir, no asumir)
-Antes de instalar, confirma disponibilidad, compatibilidad con el agente y calidad de la fuente. Las mismas skills pueden usarse con DeepSeek o Claude si el entorno las soporta; no las vincules a un modelo por prejuicio.
+Antes de instalar, confirma disponibilidad, compatibilidad con el agente y calidad de la fuente. Las mismas skills pueden usarse con distintos modelos si el entorno las soporta; no las vincules a un modelo por prejuicio.
 
 | Dominio | Skills candidatas | Uso |
 |---|---|---|

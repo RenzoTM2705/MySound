@@ -66,16 +66,7 @@ Principios:
 4. **Selección manual > preferencias automáticas**; nunca pausar otros reproductores.
 
 ## Revisión de la plantilla `Plantillas-Proyectos`
-Origen: `E:\Proyectos\Plantillas-Proyectos\Proyectos\`. Aplicadas: `AGENTS.md` (adaptado a escritorio), `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `SKILLS.md`, `QUALITY_CHECKLIST.md` y `SECURITY_CHECKLIST.md` (con secciones N/A marcadas), `UX_TEMPLATE.md` → `docs/UX.md`, `.opencode/`, `.agent-state/`. No copiadas por no aplicar: `BACKEND_CHECKLIST.md` (sin servidor), `SEO_LAUNCH_CHECKLIST.md` (no es web; reconsiderar en V2), `README.md` de la plantilla (manual de la maestra). Documentos de `docs/` según la regla de "proyecto con varios módulos": PRD, TRD, UX, FLOW, IMPLEMENTATION_PLAN, DECISIONS.
-
-## Agentes y herramientas
-
-| Agente | Modelo | Permisos | Invocación |
-|---|---|---|---|
-| `architect` | `claude-agent/opus#medium` | Lectura/planificación; edición bajo aprobación | `/agents` o Shift+Tab |
-| `developer` | `opencode/deepseek-v4.1-flash-free` | Edición y shell; destructivo con aprobación | Por defecto |
-| `qa` | `claude-agent/opus#medium` | Solo `QA_REPORT.md` y checks | Auditorías |
-| `context-manager` | `opencode/deepseek-v4.1-flash-free` | Solo docs y `.agent-state/` | Bajo demanda |
+Origen: `E:\Proyectos\Plantillas-Proyectos\Proyectos\`. Aplicadas: `AGENTS.md` (adaptado a escritorio), `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `SKILLS.md`, `QUALITY_CHECKLIST.md` y `SECURITY_CHECKLIST.md` (con secciones N/A marcadas), `UX_TEMPLATE.md` → `docs/UX.md`, `.agent-state/`. La configuración de OpenCode (`opencode.jsonc`, `.opencode/`) se retiró el 2026-12-12 por no usarse. No copiadas por no aplicar: `BACKEND_CHECKLIST.md` (sin servidor), `SEO_LAUNCH_CHECKLIST.md` (no es web; reconsiderar en V2), `README.md` de la plantilla (manual de la maestra). Documentos de `docs/` según la regla de "proyecto con varios módulos": PRD, TRD, UX, FLOW, IMPLEMENTATION_PLAN, DECISIONS.
 
 ## Estructura de carpetas (prevista, se crea en F2)
 ```text
