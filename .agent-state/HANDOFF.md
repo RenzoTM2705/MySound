@@ -2,7 +2,7 @@
 
 ## Objetivo de la transferencia
 
-Permitir que cualquier agente continúe el proyecto tras F4 sin recorrer la conversación.
+Permitir que cualquier agente continúe el proyecto tras F3 y F4 sin recorrer la conversación.
 
 ## Estado real del proyecto
 
@@ -16,10 +16,13 @@ Permitir que cualquier agente continúe el proyecto tras F4 sin recorrer la conv
   - Núcleo en `src-tauri/src/providers/` (contrato y GSMTC), `services/session_manager.rs` (lógica pura y probada), `platform/volume.rs` y `shell/players.rs` (une proveedor, gestor y eventos).
   - Interfaz en `src/app/island/` y `src/app/settings/PlayersSection.tsx`.
   - Resultado y mediciones en `docs/IMPLEMENTATION_PLAN.md` §F4.
+- **F3 completa.** Ventana flotante (D-28):
+  - `services/geometry.rs` y `services/hotkey.rs` (lógica pura y probada), `platform/desktop.rs` (hilo con hooks de pantalla completa, atajos y cambios de pantalla), `platform/window_host.rs` (colocación, forma y desenfoque) y `shell/island.rs` (une todo; los eventos del escritorio se atienden en el hilo principal).
+  - Interfaz en `src/app/island/useIslandBehavior.ts`, `src/app/settings/IslandSection.tsx` y `ShortcutsSection.tsx`.
 - **Git** (ver `AGENTS.md` §Git):
   - `main` es la base (docs + F1-1 + F1-2) y no se toca hasta la versión final.
   - `develop` es la rama de integración; cada trabajo se integra con merges `--no-ff`.
-  - Ramas: `feat/f1-3-window`, `feat/f1-4-fullscreen`, `doc/remove-opencode`, `feat/f1-5-legal`, `feat/f2-app-base` y `feat/f4-players`.
+  - Ramas: `feat/f1-3-window`, `feat/f1-4-fullscreen`, `doc/remove-opencode`, `feat/f1-5-legal`, `feat/f2-app-base`, `feat/f4-players` y `feat/f3-window`.
   - Remoto `origin` = https://github.com/RenzoTM2705/isla-musical.
   - Los commits van **sin** trailer `Co-Authored-By`, por petición del usuario.
   - Nunca hacer force-push sin autorización.
@@ -27,9 +30,8 @@ Permitir que cualquier agente continúe el proyecto tras F4 sin recorrer la conv
 
 ## Próxima acción concreta
 
-1. Elegir con el usuario la fase siguiente:
-   - **F3 (ventana flotante):** arrastre, monitores, DPI, R-13, FullscreenWatcher y atajos.
-   - **F5:** estados de la isla, animaciones, Track Transition, contraer al hacer clic fuera.
+1. F5: estados de la isla, animaciones y Track Transition (rama `feat/f5-states` desde `develop`).
+2. No tocar ventanas de Tauri desde el hilo `desktop` ni esperar a ese hilo desde el principal: provocó un bloqueo mutuo en F3.
 
 ## Restricciones para el siguiente agente
 

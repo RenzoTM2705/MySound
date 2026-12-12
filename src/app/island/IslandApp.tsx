@@ -12,20 +12,24 @@ import { ChevronIcon, GearIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon } fr
 import { Progress } from "./Progress";
 import { SessionList } from "./SessionList";
 import { Artwork, RoundButton } from "./ui";
+import { useIslandBehavior } from "./useIslandBehavior";
 import { Volume } from "./Volume";
 
 const COMPACT_WIDTH = 300;
 const EXPANDED_WIDTH = 360;
 const ERROR_MS = 3000;
+/** Radio de la isla expandida (`rounded-3xl`) en px CSS. */
+const EXPANDED_RADIUS = 24;
 
 /**
- * Isla de F4: compacta (pista y reproducir/pausar) y expandida (portada, progreso, controles, volumen y
- * reproductores). F5 añade los estados animados y F3 el arrastre y la posición.
+ * Isla: compacta (pista y reproducir/pausar) y expandida (portada, progreso, controles, volumen y
+ * reproductores). F3: escala, opacidad, hover, contracción automática y arrastre. F5 añade animaciones.
  */
 export function IslandApp() {
   const [settings] = useSettingsSnapshot();
   const players = usePlayers();
-  const [expanded, setExpanded] = useState(false);
+  const island = settings?.settings.island;
+  const { expanded, idle, expand, collapse, handlers } = useIslandBehavior(island);
   const [error, setError] = useState<CommandError | null>(null);
   const root = useRef<HTMLElement>(null);
   const ready = settings !== null;
@@ -33,16 +37,21 @@ export function IslandApp() {
   const active = players?.sessions.find((s) => s.id === players.activeId) ?? null;
   const art = useArtwork(active?.id, active?.artworkVersion ?? 0, active?.hasArtwork ?? false);
 
-  // La ventana se ajusta al contenido: la interfaz mide y Rust limita y centra.
+  // La ventana se ajusta al contenido (ya escalado): la interfaz mide y Rust limita y coloca.
+  // El radio permite recortar el desenfoque del sistema a la forma de la isla (R-13).
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const observer = new ResizeObserver(() => {
-      void resizeIsland(el.offsetWidth, el.offsetHeight);
-    });
+    const report = () => {
+      const r = el.getBoundingClientRect();
+      const radius = expanded ? EXPANDED_RADIUS * (r.width / el.offsetWidth || 1) : r.height / 2;
+      void resizeIsland(r.width, r.height, radius);
+    };
+    const observer = new ResizeObserver(report);
     observer.observe(el);
+    report();
     return () => observer.disconnect();
-  }, [ready]);
+  }, [ready, expanded, island?.scale]);
 
   useEffect(() => {
     if (!error) return;
@@ -50,7 +59,7 @@ export function IslandApp() {
     return () => window.clearTimeout(timer);
   }, [error]);
 
-  if (!settings) return null;
+  if (!settings || !island) return null;
   const t = messages(settings.locale);
 
   const send = (command: PlayerCommand) => {
@@ -60,12 +69,22 @@ export function IslandApp() {
 
   const showSessions = players !== null && (players.sessions.length > 1 || players.needsChoice);
 
+  const background = island.backdrop === "acrylic" ? "bg-neutral-900/55" : "bg-neutral-900/92";
+  const opacity = (idle ? island.idleOpacity : island.opacity) / 100;
+
   return (
     <main
       ref={root}
       aria-label={t.island.label}
-      style={{ width: expanded ? EXPANDED_WIDTH : COMPACT_WIDTH }}
-      className={`select-none bg-neutral-900/92 text-white ${expanded ? "rounded-3xl p-3" : "h-11 rounded-full"}`}
+      {...handlers}
+      style={{
+        width: expanded ? EXPANDED_WIDTH : COMPACT_WIDTH,
+        zoom: island.scale / 100,
+        opacity,
+      }}
+      className={`select-none text-white transition-opacity duration-300 ${background} ${
+        expanded ? "rounded-3xl p-3" : "h-11 rounded-full"
+      } ${island.locked ? "" : "cursor-grab active:cursor-grabbing"}`}
     >
       {expanded ? (
         <div className="space-y-3">
@@ -89,7 +108,7 @@ export function IslandApp() {
             <RoundButton size="sm" label={t.island.openSettings} onClick={() => void openSettings()}>
               <GearIcon />
             </RoundButton>
-            <RoundButton size="sm" label={t.island.collapse} onClick={() => setExpanded(false)}>
+            <RoundButton size="sm" label={t.island.collapse} onClick={collapse}>
               <ChevronIcon up />
             </RoundButton>
           </header>
@@ -129,7 +148,7 @@ export function IslandApp() {
           art={art}
           playingCount={players?.sessions.filter((s) => s.status === "playing").length ?? 0}
           needsChoice={players?.needsChoice ?? false}
-          onExpand={() => setExpanded(true)}
+          onExpand={() => expand("click")}
           send={send}
           error={error}
           t={t}

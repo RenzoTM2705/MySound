@@ -65,6 +65,18 @@
 - **Riesgos**: diferencias Win10/Win11 en blur y DPI; foco robado → pruebas específicas.
 - **Criterios de aceptación**: PRD §8 filas Isla, Foco, Pantalla completa, Atajos.
 - **Resultado**: isla vacía que se comporta correctamente en todos los entornos.
+- **Resultado (2026-12-12, rama `feat/f3-window`; se hizo después de F4, sobre la isla ya funcional)**:
+  - Geometría en píxeles físicos del monitor de destino (`services::geometry`, 6 pruebas): posición guardada como fracciones (0–10000) del centro de la isla compacta dentro del área de trabajo de un monitor por nombre; si el monitor ya no está, vuelve arriba en el centro del principal. La isla crece hacia abajo en la mitad superior y hacia arriba en la inferior. Al soltarla se ajusta a bordes (24 px) y al centro horizontal (32 px).
+  - Arrastre con el bucle de movimiento del sistema (`begin_drag` → `start_dragging`) solo en compacta, a partir de 4 px y sin bloqueo; un hilo espera a soltar el botón y guarda. Recolocación al cambiar la escala del monitor, la resolución o el área de trabajo (ventana de escucha oculta en el hilo del escritorio).
+  - Hilo `desktop` (`platform::desktop`): hooks WinEvent fuera de contexto (primer plano global y cambio de posición solo del proceso en primer plano, con filtro de cursor/caret), espera sin temporizadores salvo debounce de 150 ms y sondeo de 2 s solo durante pantalla completa. Clasifica con QUNS (exclusiva/presentación) y cobertura del monitor (sin bordes). La isla se oculta en exclusiva/presentación de su monitor y, opcionalmente, en sin bordes; el atajo de mostrar u ocultar la recupera hasta que termina la pantalla completa (D-08).
+  - Atajos globales (`RegisterHotKey` en el hilo del escritorio, `MOD_NOREPEAT`): abrir configuración (Alt+A), mostrar/ocultar (Ctrl+Alt+I), reproducir/pausar, siguiente y anterior (sin atajo por defecto). Formato canónico validado en Rust (`services::hotkey`); estado por atajo (activo, conflicto, fallo) con aviso en la configuración. Verificado: una combinación usada por otra aplicación del equipo (Ctrl+Alt+F10) se marcó como conflicto.
+  - Interfaz: escala 75–150 % (`zoom`), opacidad y opacidad en reposo, expandir al pasar el ratón (opcional), contracción tras N s sin el ratón o al pasar otra ventana a primer plano (la isla no es activable: el "clic fuera" lo detecta Rust), selector de monitor, volver arriba en el centro, bloqueo y grabador de atajos.
+  - R-13: fondo opcional "translúcido con desenfoque" (`DWMSBT_TRANSIENTWINDOW`, Windows 11 22H2+) recortado con una región redondeada del radio que informa la interfaz; en Windows 10 queda sólido.
+  - Corregido en las pruebas: bloqueo mutuo al arrancar (el hilo principal esperaba el registro de atajos mientras el hilo del escritorio esperaba al principal para mostrar la isla). Ahora el registro es asíncrono y los eventos del escritorio se atienden en el hilo principal.
+  - Verificado con el release portable: arrastre y posición guardada que se restaura al reiniciar; mover a un monitor desde la configuración; atajos activos y conflicto detectado; detección de pantalla completa sin bordes en el registro.
+  - Consumo del proceso principal: 0,2 % de un núcleo en calma; sube a 1–2 % mientras el usuario cambia de ventana o el navegador cambia de sesión. Memoria privada del árbol: 98,6 MB.
+  - Pruebas: 80 Rust, 10 UI; clippy `-D warnings`, lint y typecheck limpios.
+  - Pendiente de prueba manual del usuario (no se simularon ratón ni ventanas a pantalla completa mientras el equipo estaba en uso): ocultación sobre un juego en exclusiva y recuperación con Ctrl+Alt+I, opción "ocultar" en sin bordes, aspecto del desenfoque, expandir al pasar el ratón, contracción al hacer clic en otra ventana, varios monitores con escalas distintas.
 
 ## F4 — Gestor de reproductores y controles
 - **Objetivo**: control real de la música.
@@ -159,4 +171,4 @@ Web para compartir temas (`.islatheme`), visualizadores y configuraciones; consu
 | R-10 | Fin de ESU Win10 (oct-2027) | Cierta | Bajo | Revisar soporte entonces |
 | R-11 | Foco robado o parpadeo sobre juegos | Media | Alto | `WS_EX_NOACTIVATE`; pruebas con PresentMon; ocultar en exclusiva |
 | R-12 | Mapeo sesión GSMTC → proceso para captura por proceso | Baja (resuelto F1-2) | Medio | Reglas por AUMID (Store / navegador / PWA) + proceso raíz; fallback a medidor |
-| R-13 | El Acrylic cubre el rectángulo de la ventana: aparece un recuadro teñido tras las esquinas redondeadas (F1-4) | Cierta | Medio (visual) | En F3, elegir entre: esquinas de DWM (`DWMWA_WINDOW_CORNER_PREFERENCE`, solo Win11), región de ventana o Acrylic solo con la isla expandida |
+| R-13 | El Acrylic cubre el rectángulo de la ventana: aparece un recuadro teñido tras las esquinas redondeadas (F1-4) | Cierta | Medio (visual) | Mitigado en F3: región de ventana redondeada con el radio de la interfaz; desenfoque opcional y desactivado por defecto |

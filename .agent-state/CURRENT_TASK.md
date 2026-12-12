@@ -2,11 +2,11 @@
 
 ## Objetivo actual
 
-F4 (gestor de reproductores y controles) terminada en la rama `feat/f4-players`. Siguiente: F3 (ventana flotante) o F5 (estados, animaciones y Track Transition).
+F3 (ventana flotante) terminada en la rama `feat/f3-window`. Siguiente: F5 (estados, animaciones y Track Transition).
 
 ## Estado
 
-- Fase: F4 completada (2026-12-12). F2 fusionada en `develop` con CI en verde.
+- Fase: F3 completada (2026-12-12). F2 y F4 fusionadas en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -26,10 +26,15 @@ F4 (gestor de reproductores y controles) terminada en la rama `feat/f4-players`.
   - `PlayerProvider` + proveedor GSMTC por eventos; `SessionManager` con prioridades, selección manual y gracia.
   - Isla compacta y expandida con controles por capacidad, progreso interpolado, volumen y lista de reproductores.
   - Configuración de modo de selección, prioridades y guía de PWA.
+- [x] F3 ventana flotante:
+  - Posición por monitor guardada, arrastre con ajuste magnético, DPI y cambios de pantalla.
+  - Detección de pantalla completa (hilo `desktop`) y atajos globales con conflictos.
+  - Escala, opacidad, reposo, hover, contracción automática y desenfoque opcional (R-13).
 
 ## Trabajo pendiente
 
 - [ ] Prueba manual de F4 por el usuario: metadatos y portada de Spotify, volumen por aplicación, modo "preguntar".
+- [ ] Prueba manual de F3 por el usuario: juego en exclusiva + Ctrl+Alt+I, "ocultar" en sin bordes, desenfoque, hover, contracción al cambiar de ventana, varios monitores.
 - [ ] Opcional (requiere al usuario):
   - Spotify Web (S7), Spotify clásico y Windows 10.
   - Juego real y multimonitor (F1-4).
@@ -38,7 +43,7 @@ F4 (gestor de reproductores y controles) terminada en la rama `feat/f4-players`.
 
 ## Próxima acción
 
-Elegir con el usuario F3 o F5 y crear su rama `feat/` desde `develop`.
+Crear `feat/f5-states` desde `develop` cuando el usuario lo pida.
 
 ## Bloqueos y decisiones pendientes
 

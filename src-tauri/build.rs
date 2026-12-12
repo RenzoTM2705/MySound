@@ -16,6 +16,10 @@ fn main() {
             "set_system_volume",
             "set_app_volume",
             "resize_island",
+            "begin_drag",
+            "get_monitors",
+            "move_island_to_monitor",
+            "get_shortcut_status",
         ]),
     ))
     .expect("error en tauri-build");

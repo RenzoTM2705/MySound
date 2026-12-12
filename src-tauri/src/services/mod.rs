@@ -1,6 +1,8 @@
 //! Servicios sin dependencia de ventanas (se prueban con `cargo test`).
 //! Nota: la carpeta prevista como `core/` se llama `services/` para no chocar con el crate `core` de Rust.
 
+pub mod geometry;
+pub mod hotkey;
 pub mod i18n;
 pub mod paths;
 pub mod session_manager;

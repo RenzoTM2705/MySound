@@ -28,6 +28,7 @@
 - `cargo test`/`clippy` fallan sin `dist/` por `generate_context!` — ejecutar antes `pnpm exec vite build` (F2).
 - Un servidor HTTP sin peticiones por rango (p. ej. `python -m http.server`) hace que el audio de una página de prueba no sea saltable: usar un blob (F4).
 - Edge InPrivate oculta los metadatos en GSMTC ("Un sitio está reproduciendo…") (F4).
+- Esperar desde el hilo principal una respuesta de otro hilo que toca ventanas del principal (`ShowWindow` entre hilos) bloquea ambos: atender los eventos del hilo `desktop` con `run_on_main_thread` y no esperar respuestas síncronas (F3).
 - Edge con perfil temporal inició sesión con la cuenta de Windows del usuario — usar siempre `--inprivate` en pruebas automáticas y borrar el perfil (F1-4).
 
 ## Flujo de Git
@@ -50,7 +51,8 @@
 - F1-5 (legal) completado: letras con LRCLIB opt-in (D-13), Musixmatch descartado (X-07), firma SignPath tras la primera versión (D-24).
 - F2 completada (rama `feat/f2-app-base`): app base en la raíz; criterios de aceptación verificados con release portable.
 - F4 completada (rama `feat/f4-players`): isla como mando a distancia (GSMTC, selección de sesión, volumen).
-- Próximo: F3 (ventana flotante) o F5 (estados y animaciones). Pendientes de usuario: prueba manual de F4 con Spotify y navegador, términos de Musixmatch, juego real (F1-4), MFA en GitHub.
+- F3 completada (rama `feat/f3-window`): posición por monitor, arrastre, pantalla completa, atajos, opacidad y desenfoque opcional.
+- Próximo: F5 (estados y animaciones). Pendientes de usuario: prueba manual de F3 (juego en exclusiva, desenfoque, varios monitores) y de F4 con Spotify y navegador, términos de Musixmatch, juego real (F1-4), MFA en GitHub.
 - Bloqueos: ninguno.
 
 ## Mantenimiento
