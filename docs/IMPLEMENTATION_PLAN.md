@@ -147,3 +147,4 @@ Web para compartir temas (`.islatheme`), visualizadores y configuraciones; consu
 | R-10 | Fin de ESU Win10 (oct-2027) | Cierta | Bajo | Revisar soporte entonces |
 | R-11 | Foco robado o parpadeo sobre juegos | Media | Alto | `WS_EX_NOACTIVATE`; pruebas con PresentMon; ocultar en exclusiva |
 | R-12 | Mapeo sesión GSMTC → proceso para captura por proceso | Baja (resuelto F1-2) | Medio | Reglas por AUMID (Store / navegador / PWA) + proceso raíz; fallback a medidor |
+| R-13 | El Acrylic cubre el rectángulo de la ventana: aparece un recuadro teñido tras las esquinas redondeadas (F1-4) | Cierta | Medio (visual) | En F3, elegir entre: esquinas de DWM (`DWMWA_WINDOW_CORNER_PREFERENCE`, solo Win11), región de ventana o Acrylic solo con la isla expandida |

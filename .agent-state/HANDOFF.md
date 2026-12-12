@@ -41,12 +41,19 @@ Documentación F0 + spike F1-1 (GSMTC) completado con scripts PowerShell desecha
 
 ## Próxima acción concreta
 
-F1-4 (detector de pantalla completa) en la rama `spike/f1-4-fullscreen`. Repo Git local: `main` = base (docs + F1-1 + F1-2); `spike/f1-3-window` = F1-3. Sin remoto configurado ni push. Para compilar en una shell nueva: `RUSTUP_HOME`/`CARGO_HOME` en E:\DevTools\Rust (ver `CONTEXT.md`).
+F1-5 (términos legales de letras y SignPath) en la rama `feat/f1-5-legal`, creada desde `develop`.
+
+Git (ver `AGENTS.md` §Git):
+- `main` = base (docs + F1-1 + F1-2); no se toca hasta la versión final.
+- `develop` = integración, con merges `--no-ff` de `feat/f1-3-window` y `feat/f1-4-fullscreen`.
+- Remoto `origin` = GitHub RenzoTM2705/isla-musical.
+
+Para compilar en una shell nueva: `RUSTUP_HOME`/`CARGO_HOME` en E:\DevTools\Rust (ver `CONTEXT.md`).
 
 ## Restricciones para el siguiente agente
 
 - No escribir código de la app ni instalar dependencias sin autorización expresa de la fase.
-- No inicializar Git ni publicar sin petición explícita.
+- Seguir el flujo de ramas de `AGENTS.md`; nunca commit directo en `main` ni force-push.
 - No marcar como verificadas capacidades de reproductores sin medirlas.
 
 ## Contexto mínimo a leer

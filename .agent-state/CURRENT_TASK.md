@@ -19,8 +19,8 @@ F1 — Spikes de viabilidad. F1-1 (GSMTC) terminado; siguiente: F1-2 (captura de
 
 - [x] Rust 1.100.1 (stable MSVC) y VS 2022 Build Tools (C++) instalados en E:\DevTools; compilación de prueba OK (2026-12-12).
 - [x] F1-2 captura de audio en Win11 (`docs/spikes/f1-2-audio.md`): aislamiento verificado, CPU < 0,1 %, mapeo AUMID → proceso OK; D-07 revisada. Falta repetir en Win10.
-- [x] F1-3 ventana Tauri (`docs/spikes/f1-3-window.md`, rama `spike/f1-3-window`): CPU y RAM dentro de objetivo con D-23; foco no robado; D-04 confirmada. Pendiente: DPI alto/mixto y arrastre manual.
-- [ ] F1-4 detector de pantalla completa.
+- [x] F1-3 ventana Tauri (`docs/spikes/f1-3-window.md`, rama `feat/f1-3-window`): CPU y RAM dentro de objetivo con D-23; foco no robado; D-04 confirmada. Pendiente: DPI alto/mixto y arrastre manual.
+- [x] F1-4 detector de pantalla completa (`docs/spikes/f1-4-fullscreen.md`, rama `feat/f1-4-fullscreen`): 4/4 escenarios, ~0,02 % CPU. Pendiente: juego real y multimonitor.
 - [ ] F1-5 términos de letras (LRCLIB, Musixmatch) y SignPath.
 - [ ] Opcional: S7 Spotify Web; Spotify clásico en otra máquina; Windows 10.
 
@@ -35,7 +35,7 @@ F1 — Spikes de viabilidad. F1-1 (GSMTC) terminado; siguiente: F1-2 (captura de
 
 ## Próxima acción
 
-Revisión del usuario de la rama `spike/f1-3-window`; después F1-4 (detector de pantalla completa) en su propia rama `spike/f1-4-fullscreen`.
+F1-5 (términos de letras LRCLIB/Musixmatch y SignPath) en la rama `feat/f1-5-legal`, creada desde `develop`.
 
 ## Bloqueos y decisiones pendientes
 

@@ -122,6 +122,15 @@ No generes ni mezcles lockfiles. No inventes comandos: usa los scripts reales de
 
 ## Git
 - Commits: Conventional Commits en inglés, por ejemplo `feat: add contact form`, `fix: handle submit errors`, `docs: update setup guide`.
+- Ramas:
+  - `main` no se toca hasta la versión final.
+  - `develop` sale de `main` y es la rama de integración.
+  - Cada trabajo va en su propia rama desde `develop`:
+    - `feat/<tema>` para funcionalidades y spikes; puede incluir la documentación que los acompaña;
+    - `fix/<tema>` para correcciones pedidas por separado;
+    - `doc/<tema>` para cambios de documentación pedidos por separado.
+  - Integración en `develop` siempre con `git merge --no-ff`, sin reescribir historial y con el código compilando.
+  - Remoto: `origin` = https://github.com/RenzoTM2705/isla-musical.
 - No hagas commit, push, merge, release ni deploy sin solicitud explícita.
 - No reescribas historial compartido ni uses `git push --force` sin autorización expresa.
 - No incluyas archivos `.env`, credenciales, datos reales de clientes ni artefactos generados innecesarios.

@@ -23,6 +23,11 @@
 - **Exclusiva** (D3D exclusive fullscreen): la aplicación toma el control de la salida de vídeo; el compositor de Windows (DWM) no compone otras ventanas encima. Una ventana topmost no se ve y forzarla puede provocar cambios de modo o pérdida del modo exclusivo del juego. Solo los overlays inyectados (Steam, Discord, NVIDIA) aparecen, y eso exige inyección: **prohibido**.
 - **Sin bordes / ventana a pantalla completa** (incluido el "flip model" con optimizaciones de pantalla completa de Windows 10/11): DWM sigue componiendo, así que una ventana topmost sí se dibuja encima. Puede afectar ligeramente al rendimiento del juego si se anima constantemente → en este modo la isla reduce animaciones y suspende el visualizador por defecto.
 - **Detección**: `SHQueryUserNotificationState` (D3D exclusivo / presentación) + ventana en primer plano que cubre el monitor (geometría) + exclusiones (escritorio, shell). Sondeo cada ~1–2 s **solo** después de un evento de cambio de ventana en primer plano (`SetWinEventHook EVENT_SYSTEM_FOREGROUND`, que no es inyección: es un hook fuera de proceso) y mientras la ventana en primer plano siga siendo candidata.
+- **Medido en F1-4** (`docs/spikes/f1-4-fullscreen.md`):
+  - Hace falta además `EVENT_OBJECT_LOCATIONCHANGE` limitado al proceso en primer plano, porque F11 no cambia el foco.
+  - Clasifica bien maximizada, sin bordes (QUNS = 2), Edge F11 (QUNS = 2) y Direct3D exclusiva (QUNS = 3, que llega ~0,4 s después de "sin bordes").
+  - Latencia de 150 ms (el debounce) y ~0,02 % de CPU del equipo.
+  - La isla topmost se ve sobre sin bordes y sobre Edge F11.
 
 ### 1.3 Matriz de capacidades medida (spike F1-1, 2026-12-12, Windows 11 build 26300)
 Detalle y método en `docs/spikes/f1-1-gsmtc.md`.

@@ -15,7 +15,7 @@
 | D-05 | No usar Spotify Web API/SDK ni APIs no oficiales | C | TRD H1, H2; ronda 1 del usuario | search, lyrics | — |
 | D-06 | Búsqueda V1 por traspaso (deep link/URL) | C | D-05, TRD H8; ronda 1 | features::search | D-05 |
 | D-07 | Visualizador: Win11 = captura por proceso (árbol desde la raíz) → espectro; Win10 = nivel por aplicación con el medidor de sesión (sin captura) por defecto, espectro global opcional con consentimiento. Captura solo con visualizador visible y sesión en Playing; parada tras 3–5 s de silencio; AGC en el núcleo | C en Win11 (spike F1-2); P en Win10 (pendiente de probar) | F1-2: aislamiento verificado, CPU < 0,1 % total, 12 MB; medidor de sesión como alternativa sin captura | audio_capture, visualizer, UX | Prueba en Win10 |
-| D-08 | No dibujar sobre pantalla completa exclusiva; sin inyección; detección por estado + geometría | C | TRD H7; anti-cheat | fullscreen, window_host | — |
+| D-08 | No dibujar sobre pantalla completa exclusiva; sin inyección; detección por estado + geometría. Mecanismo medido en F1-4: WinEvent fuera de proceso (foco global + ubicación del proceso en primer plano), debounce 150 ms, QUNS + cobertura del monitor, sondeo 2 s solo en pantalla completa | C (mecanismo medido 2026-12-12) | TRD H7; anti-cheat; F1-4: 4/4 escenarios bien clasificados, ~0,02 % CPU | fullscreen, window_host | Juego real y multimonitor (F3) |
 | D-09 | Persistencia: JSON versionado (settings/temas), SQLite (historial V1.x) | P | Simple y portable | settings, history | D-04 |
 | D-10 | Temas declarativos validados por esquema; `.islatheme`; sin código | C | Requisito de seguridad | theme, UX | — |
 | D-11 | Sin telemetría; comprobación de actualizaciones desactivable | C | Requisito | updater | — |
@@ -55,6 +55,8 @@ Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), Tauri con `--di
 
 ## Historial de cambios
 - 2026-12-12 — Registro inicial tras la ronda 1 de preguntas (D-04, D-05, D-06, D-15, D-17 confirmadas por el usuario).
+- 2026-12-12 — Spike F1-4: mecanismo de D-08 medido y confirmado; hallazgo colateral R-13 (Acrylic rectangular tras esquinas redondeadas).
+- 2026-12-12 — Flujo de Git: `main` intocable hasta la versión final; integración en `develop` con merges `--no-ff` desde ramas `feat/`, `fix/` y `doc/`.
 - 2026-12-12 — Spike F1-3: D-04 confirmada (Tauri 2) con condiciones; nueva D-23 (configuración de WebView2 y ventana no activable).
 - 2026-12-12 — Spike F1-2: D-07 revisada y confirmada en Win11 (medidor de sesión como opción para Win10). Mapeo AUMID → proceso resuelto (R-12).
 - 2026-12-12 — Spike F1-1: D-01 confirmada; nuevas D-21 y D-22. RI "capacidades reales por reproductor" resuelto (salvo Spotify Web y Spotify clásico).
