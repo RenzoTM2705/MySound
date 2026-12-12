@@ -43,7 +43,8 @@
 ## Estado actual
 - Fase: F1 spikes de viabilidad. F1-1, F1-2 (Win11) y F1-3 completados; D-01, D-04 y D-07 confirmadas.
 - F1-4 (pantalla completa) completado; D-08 con mecanismo medido.
-- Próximo: F1-5 (términos de letras LRCLIB/Musixmatch, SignPath).
+- F1-5 (legal) completado: letras con LRCLIB opt-in (D-13), Musixmatch descartado (X-07), firma SignPath tras la primera versión (D-24).
+- Próximo: cierre de F1 y F2 (base de la app). Pendientes de usuario: términos de Musixmatch, juego real (F1-4), MFA en GitHub.
 - Bloqueos: ninguno.
 
 ## Mantenimiento

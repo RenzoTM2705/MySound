@@ -20,7 +20,7 @@
 | D-10 | Temas declarativos validados por esquema; `.islatheme`; sin código | C | Requisito de seguridad | theme, UX | — |
 | D-11 | Sin telemetría; comprobación de actualizaciones desactivable | C | Requisito | updater | — |
 | D-12 | Portable: datos en `.\data\` con marcador; instalado: `%APPDATA%`/`%LOCALAPPDATA%` | P | Convención | settings, distribución | — |
-| D-13 | Proveedor de letras | PE | TRD H9; riesgo legal R-05 | lyrics | P-04, F1-5 |
+| D-13 | Letras: solo LRCLIB en V1.x, desactivadas por defecto, aviso de derechos al activarlas, consulta bajo demanda con User-Agent identificado, sin caché persistente por defecto, botón "denunciar" (`api/flag`) | P (F1-5, revisar antes de V1.x) | LRCLIB no publica licencia de letras; los derechos son de sus titulares. Musixmatch: clave no protegible en cliente OSS, 30 % en el plan gratuito, script de seguimiento (X-07) | lyrics | `docs/spikes/f1-5-legal.md` |
 | D-14 | Motor de voz | PE | Privacidad y consumo | voice | P-05 |
 | D-15 | Extensión de navegador para pestañas | C (V1.x opcional) | TRD H4; ronda 1 | providers | — |
 | D-16 | Licencia MIT | P | Permisiva; compatible con dependencias previstas | Repo | P-08 |
@@ -28,6 +28,7 @@
 | D-18 | Instalador NSIS por usuario (sin admin) + updater firmado minisign | P | TRD §2.2 | distribución | D-04 |
 | D-19 | La isla es no activable salvo en búsqueda/teclado | C | No robar foco (PRD RF-ISLA-09) | window_host, UX | — |
 | D-20 | Idiomas V1: español e inglés | P | Audiencia hispanohablante + alcance OSS | UI | — |
+| D-24 | Firma: primera versión sin Authenticode (checksums SHA-256 + minisign), solicitar SignPath Foundation después; solo dependencias con licencia OSI, verificadas en CI desde F2 | P (F1-5) | SignPath exige proyecto ya publicado, reputación, MFA, compilación verificable, aprobación manual por versión y ningún componente propietario; el certificado sale a nombre de SignPath Foundation | distribución, CI, D-14 | F10 |
 
 ## Descartado
 | ID | Opción | Motivo |
@@ -38,11 +39,12 @@
 | X-04 | Catálogo musical propio | Sin justificación (requisito) |
 | X-05 | Scraping de letras o APIs no oficiales | Derechos de autor y términos de servicio |
 | X-06 | Flutter | Integración nativa indirecta sin ventaja clara |
+| X-07 | Musixmatch como proveedor de letras | Exige clave de API (no protegible en un cliente OSS sin servidor), plan gratuito con ~30 % de la letra, script de seguimiento (choca con D-11); términos oficiales sin verificar (F1-5) |
 
 ## Pendientes (preguntas no bloqueantes con supuesto provisional)
 | ID | Pregunta | Supuesto provisional | Cuándo se decide |
 |---|---|---|---|
-| P-04 | ¿Qué proveedor de letras? | Interfaz preparada; elegir tras leer términos de LRCLIB y Musixmatch | Antes de V1.x |
+| P-04 | ¿Qué proveedor de letras? | Respondida de forma provisional en D-13 (LRCLIB, opt-in). Falta que el usuario lea musixmatch.com/apiterms | Antes de V1.x |
 | P-05 | ¿Motor de voz? | Local bajo demanda (Windows Speech o whisper.cpp tiny/base); nube solo con clave del usuario | Antes de V1.x |
 | P-07 | ¿Atajo de configuración? | Alt+A como pidió el usuario, con detección de conflicto (choca con Excel/Office) y sugerencia Ctrl+Alt+A | F3 |
 | P-08 | Nombre definitivo y licencia | "Isla Musical" provisional; MIT | Antes de F11 (idealmente F2) |
@@ -51,10 +53,12 @@
 | P-11 | ¿ARM64? | No en V1 | F10 |
 
 ## Requisitos que requieren investigación técnica (RI)
-Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), Tauri con `--disable-gpu` a DPI alto (F3), Acrylic y WebView2 en Win10, rollback del updater (F10), términos de letras (F1-5).
+Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), Tauri con `--disable-gpu` a DPI alto (F3), Acrylic y WebView2 en Win10, rollback del updater (F10), términos oficiales de Musixmatch (no legibles de forma automática en F1-5), aceptación de Tauri/NSIS por SignPath (preguntar al solicitar).
 
 ## Historial de cambios
 - 2026-12-12 — Registro inicial tras la ronda 1 de preguntas (D-04, D-05, D-06, D-15, D-17 confirmadas por el usuario).
+- 2026-12-12 — Spike F1-5: D-13 provisional (LRCLIB opt-in), X-07 (Musixmatch), D-24 (firma tras la primera versión; solo licencias OSI).
+- 2026-12-12 — OpenCode retirado del proyecto (rama `doc/remove-opencode`).
 - 2026-12-12 — Spike F1-4: mecanismo de D-08 medido y confirmado; hallazgo colateral R-13 (Acrylic rectangular tras esquinas redondeadas).
 - 2026-12-12 — Flujo de Git: `main` intocable hasta la versión final; integración en `develop` con merges `--no-ff` desde ramas `feat/`, `fix/` y `doc/`.
 - 2026-12-12 — Spike F1-3: D-04 confirmada (Tauri 2) con condiciones; nueva D-23 (configuración de WebView2 y ventana no activable).
