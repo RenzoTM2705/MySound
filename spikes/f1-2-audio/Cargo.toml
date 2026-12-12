@@ -1,0 +1,9 @@
+[package]
+name = "f1-2-audio"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+rustfft = "6.4.1"
+sysinfo = "0.40.5"
+wasapi = "0.28.0"
