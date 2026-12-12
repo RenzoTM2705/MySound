@@ -21,7 +21,7 @@ F1 — Spikes de viabilidad. F1-1 (GSMTC) terminado; siguiente: F1-2 (captura de
 - [x] F1-2 captura de audio en Win11 (`docs/spikes/f1-2-audio.md`): aislamiento verificado, CPU < 0,1 %, mapeo AUMID → proceso OK; D-07 revisada. Falta repetir en Win10.
 - [x] F1-3 ventana Tauri (`docs/spikes/f1-3-window.md`, rama `feat/f1-3-window`): CPU y RAM dentro de objetivo con D-23; foco no robado; D-04 confirmada. Pendiente: DPI alto/mixto y arrastre manual.
 - [x] F1-4 detector de pantalla completa (`docs/spikes/f1-4-fullscreen.md`, rama `feat/f1-4-fullscreen`): 4/4 escenarios, ~0,02 % CPU. Pendiente: juego real y multimonitor.
-- [ ] F1-5 términos de letras (LRCLIB, Musixmatch) y SignPath.
+- [x] F1-5 términos (`docs/spikes/f1-5-legal.md`, rama `feat/f1-5-legal`): D-13 provisional, X-07, D-24. Musixmatch oficial no legible.
 - [ ] Opcional: S7 Spotify Web; Spotify clásico en otra máquina; Windows 10.
 
 ## Archivos afectados
@@ -35,7 +35,7 @@ F1 — Spikes de viabilidad. F1-1 (GSMTC) terminado; siguiente: F1-2 (captura de
 
 ## Próxima acción
 
-F1-5 (términos de letras LRCLIB/Musixmatch y SignPath) en la rama `feat/f1-5-legal`, creada desde `develop`.
+Cierre de F1 con el usuario y arranque de F2 (base de la app) en una rama `feat/` desde `develop`.
 
 ## Bloqueos y decisiones pendientes
 

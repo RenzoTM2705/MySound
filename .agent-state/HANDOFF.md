@@ -41,7 +41,7 @@ Documentación F0 + spike F1-1 (GSMTC) completado con scripts PowerShell desecha
 
 ## Próxima acción concreta
 
-F1-5 (términos legales de letras y SignPath) en la rama `feat/f1-5-legal`, creada desde `develop`.
+Revisión del cierre de F1 con el usuario; luego F2 (base de la app) en una rama `feat/` desde `develop`. Commits sin trailer Co-Authored-By.
 
 Git (ver `AGENTS.md` §Git):
 - `main` = base (docs + F1-1 + F1-2); no se toca hasta la versión final.

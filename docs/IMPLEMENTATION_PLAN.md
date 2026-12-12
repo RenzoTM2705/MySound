@@ -139,9 +139,9 @@ Web para compartir temas (`.islatheme`), visualizadores y configuraciones; consu
 | R-02 | Cambios en Spotify/Chrome rompen metadatos o timeline (H5) | Media | Medio | Degradación por capacidad; pruebas por versión |
 | R-03 | Tauri/WebView2 supera objetivos de RAM | Media | Alto | Spike medido; plan B WinUI 3 |
 | R-04 | Visualizador no puede aislar el audio del reproductor (Win10; navegador: pestañas y PWA comparten audio — confirmado F1-2) | Alta (Win10) | Medio | Win10: medidor de nivel por app sin captura; global opcional con aviso. Navegador: etiquetar "audio de Chrome" |
-| R-05 | Riesgo legal de letras (licencias, políticas de servicios) | Alta | Alto | Letras en V1.x tras revisión; proveedor licenciado; sin caché |
+| R-05 | Riesgo legal de letras (licencias, políticas de servicios) | Alta | Alto | V1.x: LRCLIB opt-in con aviso de derechos, sin caché persistente, botón de denuncia (D-13); revisar antes de publicar |
 | R-06 | Conflictos de atajos globales (Alt+A) | Alta | Bajo | Detección y sugerencias; desactivables |
-| R-07 | SmartScreen bloquea instalador sin firma | Alta | Medio | SignPath Foundation; instrucciones en README |
+| R-07 | SmartScreen bloquea instalador sin firma | Alta (cierta en la primera versión) | Medio | Primera versión sin firma con checksums y minisign + instrucciones en README; SignPath Foundation después (D-24); MFA en GitHub; licencias OSI vigiladas con `cargo-deny` |
 | R-08 | Curva de aprendizaje de Rust | Media | Medio | Módulos pequeños, revisión de código y ejemplos en spikes |
 | R-09 | Alcance excesivo para un desarrollador | Alta | Alto | MVP (D-17); fases con aceptación estricta |
 | R-10 | Fin de ESU Win10 (oct-2027) | Cierta | Bajo | Revisar soporte entonces |
