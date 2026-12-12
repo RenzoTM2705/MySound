@@ -23,9 +23,15 @@
 - La isla robaba el foco — `window.show()` de Tauri activa la ventana — mostrar con `ShowWindow(SW_SHOWNOACTIVATE)` y `WS_EX_NOACTIVATE` (F1-3).
 - RAM de WebView2 > 140 MB — el proceso GPU pesa 60–80 MB — `--disable-gpu` + `NetworkServiceInProcess2` → 85–93 MB (F1-3, validar DPI alto).
 - `cargo new` crea un repo Git anidado — usar `cargo new --vcs none` dentro del repositorio.
+- Las ventanas de prueba perdían el foco — la consola del ejecutable (Windows Terminal) se lo robaba — usar `#![windows_subsystem = "windows"]` y redirigir la salida (F1-4).
+- Edge con perfil temporal inició sesión con la cuenta de Windows del usuario — usar siempre `--inprivate` en pruebas automáticas y borrar el perfil (F1-4).
 
 ## Flujo de Git
-- Cada bloque de trabajo nuevo va en su propia rama (`spike/…`, `feat/…`, `docs/…`) para subir a GitHub y revisar por PR; `main` contiene la base aprobada. No hacer push ni merge sin petición del usuario.
+- `main` no se toca hasta la versión final; `develop` (desde `main`) integra todo con `git merge --no-ff`.
+- Ramas desde `develop`:
+  - `feat/` para funcionalidades y spikes (con su documentación);
+  - `fix/` y `doc/` solo cuando el usuario lo pide por separado.
+- Remoto `origin` = GitHub RenzoTM2705/isla-musical. Se suben `develop` y las ramas de trabajo; nunca force-push.
 
 ## Preferencias de colaboración
 - Documentación y conversación en español; commits en inglés (Conventional Commits).
@@ -36,7 +42,8 @@
 
 ## Estado actual
 - Fase: F1 spikes de viabilidad. F1-1, F1-2 (Win11) y F1-3 completados; D-01, D-04 y D-07 confirmadas.
-- Próximo: F1-4 (detector de pantalla completa) y F1-5 (términos de letras, SignPath).
+- F1-4 (pantalla completa) completado; D-08 con mecanismo medido.
+- Próximo: F1-5 (términos de letras LRCLIB/Musixmatch, SignPath).
 - Bloqueos: ninguno.
 
 ## Mantenimiento
