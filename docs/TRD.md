@@ -84,7 +84,7 @@ Ver diagrama en `CONTEXT.md`. Tres reglas: (1) la UI no toca Windows; (2) todo d
 ### 3.2 Contrato IPC (borrador)
 Comandos UI → núcleo: `session.select(id)`, `session.setPriority(appId, n)`, `player.playPause()`, `player.next()`, `player.previous()`, `player.seek(ms)`, `volume.setSystem(v)`, `volume.setApp(v)`, `search.open(service, query)`, `settings.get/patch`, `theme.import(path)/export(id)/apply(id)`, `island.setExpanded(bool)`, `visualizer.setVisible(bool)`.
 Eventos núcleo → UI: `sessions.changed`, `track.changed`, `playback.changed`, `timeline.tick` (≤ 1 Hz en compacta, ≤ 4 Hz expandida), `island.state`, `visualizer.frame` (binario, ≤ 60 Hz, solo si visible), `notification`, `settings.changed`, `fullscreen.changed`.
-Los tipos se definen una vez (Rust → TS generados, p. ej. con `specta`/`ts-rs`) **[decidir en F2]**.
+Los tipos se definen una vez en Rust y se generan a TS con `ts-rs` (D-26). Implementados en F2: `get_settings`, `set_settings`, `reset_settings`, `get_app_info`, `open_settings` y el evento `settings-changed`. Cada ventana solo tiene permiso para sus comandos (`capabilities/`).
 
 ## 4. Diseño de módulos
 | Módulo | Responsabilidad | Entradas | Salidas | Notas |

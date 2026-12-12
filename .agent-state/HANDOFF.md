@@ -2,69 +2,39 @@
 
 ## Objetivo de la transferencia
 
-Permitir que cualquier agente continúe el proyecto desde F1 (spikes de viabilidad) sin recorrer la conversación de planificación.
+Permitir que cualquier agente continúe el proyecto tras F2 sin recorrer la conversación.
 
 ## Estado real del proyecto
 
-Documentación F0 + spike F1-1 (GSMTC) completado con scripts PowerShell desechables en `spikes/f1-1-gsmtc/` (ver `docs/spikes/f1-1-gsmtc.md`). No hay código de la app, dependencias, `package.json`, `Cargo.toml` ni repositorio Git. Rust 1.100.1 y VS 2022 Build Tools instalados en `E:\DevTools` (ver `CONTEXT.md` §Entorno de desarrollo). Node 22, pnpm 11, Python 3.12 y Git sí.
-
-## Cambios realizados
-
-- Plantilla copiada desde `E:\Proyectos\Plantillas-Proyectos\Proyectos\` y adaptada a app de escritorio Windows.
-- Documentación F0 completa en `docs/`.
-
-## Archivos modificados
-
-| Archivo | Estado | Notas |
-|---|---|---|
-| `AGENTS.md` | modificado | Reglas de producto no negociables al inicio |
-| `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md` | modificados | — |
-| `docs/PRD.md`, `TRD.md`, `UX.md`, `FLOW.md`, `IMPLEMENTATION_PLAN.md`, `DECISIONS.md` | nuevos | `UX.md` reescrito a partir de `UX_TEMPLATE.md` |
-
-## Decisiones técnicas
-
-- Integración vía Windows GSMTC; sin Spotify Web API (D-01, D-05).
-- Stack provisional Tauri 2 + Rust + React/TS/Tailwind; plan B WinUI 3 (D-04).
-- V1 = MVP; letras, voz, historial, extensión en V1.x (D-17).
-- Ver `docs/DECISIONS.md` para el registro completo.
-
-## Problemas conocidos
-
-- Win10 sin captura por proceso (visualizador global con aviso).
-- Chrome/Edge: probablemente una sesión por navegador (sin verificar).
-
-## Pruebas ejecutadas y resultados
-
-| Comando | Resultado | Notas |
-|---|---|---|
-| — | no ejecutado | No hay código en F0 |
+- **F0 y F1 completas.** La documentación está en `docs/` y los informes de los spikes en `docs/spikes/`. Los prototipos desechables están en `spikes/` y no forman parte de la app.
+- **F2 completa.** La app real está en la raíz:
+  - Rust en `src-tauri/` y React en `src/`.
+  - Arranca en la bandeja con la isla en estado "Sin reproductor".
+  - Tiene una ventana de configuración con idioma y visibilidad de la isla.
+  - Los comandos reales están en `AGENTS.md` §Comandos y la estructura en `CONTEXT.md`.
+- **Git** (ver `AGENTS.md` §Git):
+  - `main` es la base (docs + F1-1 + F1-2) y no se toca hasta la versión final.
+  - `develop` es la rama de integración; cada trabajo se integra con merges `--no-ff`.
+  - Ramas: `feat/f1-3-window`, `feat/f1-4-fullscreen`, `doc/remove-opencode`, `feat/f1-5-legal` y `feat/f2-app-base`.
+  - Remoto `origin` = https://github.com/RenzoTM2705/isla-musical.
+  - Los commits van **sin** trailer `Co-Authored-By`, por petición del usuario.
+  - Nunca hacer force-push sin autorización.
+- **Entorno:** Rust y VS Build Tools están en `E:\DevTools`. En una shell nueva hay que definir `RUSTUP_HOME`, `CARGO_HOME` y `PATH` (ver `CONTEXT.md` §Entorno de desarrollo).
 
 ## Próxima acción concreta
 
-Revisión del cierre de F1 con el usuario; luego F2 (base de la app) en una rama `feat/` desde `develop`. Commits sin trailer Co-Authored-By.
-
-Git (ver `AGENTS.md` §Git):
-- `main` = base (docs + F1-1 + F1-2); no se toca hasta la versión final.
-- `develop` = integración, con merges `--no-ff` de `feat/f1-3-window` y `feat/f1-4-fullscreen`.
-- Remoto `origin` = GitHub RenzoTM2705/isla-musical.
-
-Para compilar en una shell nueva: `RUSTUP_HOME`/`CARGO_HOME` en E:\DevTools\Rust (ver `CONTEXT.md`).
+1. Confirmar que el CI de `feat/f2-app-base` pasa en GitHub.
+2. Elegir con el usuario la fase siguiente:
+   - **F3 (ventana flotante):** arrastre, monitores, DPI, R-13, FullscreenWatcher y atajos.
+   - **F4:** SessionManager + proveedor GSMTC.
 
 ## Restricciones para el siguiente agente
 
-- No escribir código de la app ni instalar dependencias sin autorización expresa de la fase.
-- Seguir el flujo de ramas de `AGENTS.md`; nunca commit directo en `main` ni force-push.
+- Seguir el flujo de ramas de `AGENTS.md`; nunca hacer commits directos en `main`.
 - No marcar como verificadas capacidades de reproductores sin medirlas.
+- No editar `src/ipc/bindings/` a mano: se regenera con `cargo test`.
+- Pedir aprobación antes de añadir dependencias.
 
 ## Contexto mínimo a leer
 
-- `AGENTS.md`
-- `.agent-state/CURRENT_TASK.md`
-- `CONTEXT.md`, `MEMORY.md`
-- `docs/DECISIONS.md`, `docs/IMPLEMENTATION_PLAN.md` (F1), `docs/TRD.md` §1
-
-## Firma
-
-- Fecha: 2026-12-12
-- Transferido por: Architect / Claude Opus 5.5
-- Recibido por: pendiente
+`AGENTS.md`, `CONTEXT.md`, `MEMORY.md`, `docs/DECISIONS.md` y la sección de la fase siguiente en `docs/IMPLEMENTATION_PLAN.md`.

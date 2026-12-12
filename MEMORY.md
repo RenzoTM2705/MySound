@@ -24,6 +24,8 @@
 - RAM de WebView2 > 140 MB — el proceso GPU pesa 60–80 MB — `--disable-gpu` + `NetworkServiceInProcess2` → 85–93 MB (F1-3, validar DPI alto).
 - `cargo new` crea un repo Git anidado — usar `cargo new --vcs none` dentro del repositorio.
 - Las ventanas de prueba perdían el foco — la consola del ejecutable (Windows Terminal) se lo robaba — usar `#![windows_subsystem = "windows"]` y redirigir la salida (F1-4).
+- TypeScript 7 (nativo) rompe typescript-eslint (sin API JS) — fijar TypeScript 6 (F2).
+- `cargo test`/`clippy` fallan sin `dist/` por `generate_context!` — ejecutar antes `pnpm exec vite build` (F2).
 - Edge con perfil temporal inició sesión con la cuenta de Windows del usuario — usar siempre `--inprivate` en pruebas automáticas y borrar el perfil (F1-4).
 
 ## Flujo de Git
@@ -44,7 +46,8 @@
 - Fase: F1 spikes de viabilidad. F1-1, F1-2 (Win11) y F1-3 completados; D-01, D-04 y D-07 confirmadas.
 - F1-4 (pantalla completa) completado; D-08 con mecanismo medido.
 - F1-5 (legal) completado: letras con LRCLIB opt-in (D-13), Musixmatch descartado (X-07), firma SignPath tras la primera versión (D-24).
-- Próximo: cierre de F1 y F2 (base de la app). Pendientes de usuario: términos de Musixmatch, juego real (F1-4), MFA en GitHub.
+- F2 completada (rama `feat/f2-app-base`): app base en la raíz; criterios de aceptación verificados con release portable.
+- Próximo: F3 (ventana) o F4 (reproductores). Pendientes de usuario: términos de Musixmatch, juego real (F1-4), MFA en GitHub.
 - Bloqueos: ninguno.
 
 ## Mantenimiento

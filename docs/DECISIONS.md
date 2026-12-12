@@ -16,10 +16,10 @@
 | D-06 | Búsqueda V1 por traspaso (deep link/URL) | C | D-05, TRD H8; ronda 1 | features::search | D-05 |
 | D-07 | Visualizador: Win11 = captura por proceso (árbol desde la raíz) → espectro; Win10 = nivel por aplicación con el medidor de sesión (sin captura) por defecto, espectro global opcional con consentimiento. Captura solo con visualizador visible y sesión en Playing; parada tras 3–5 s de silencio; AGC en el núcleo | C en Win11 (spike F1-2); P en Win10 (pendiente de probar) | F1-2: aislamiento verificado, CPU < 0,1 % total, 12 MB; medidor de sesión como alternativa sin captura | audio_capture, visualizer, UX | Prueba en Win10 |
 | D-08 | No dibujar sobre pantalla completa exclusiva; sin inyección; detección por estado + geometría. Mecanismo medido en F1-4: WinEvent fuera de proceso (foco global + ubicación del proceso en primer plano), debounce 150 ms, QUNS + cobertura del monitor, sondeo 2 s solo en pantalla completa | C (mecanismo medido 2026-12-12) | TRD H7; anti-cheat; F1-4: 4/4 escenarios bien clasificados, ~0,02 % CPU | fullscreen, window_host | Juego real y multimonitor (F3) |
-| D-09 | Persistencia: JSON versionado (settings/temas), SQLite (historial V1.x) | P | Simple y portable | settings, history | D-04 |
+| D-09 | Persistencia: JSON versionado (settings/temas), SQLite (historial V1.x) | C para settings (F2) | Implementado: `version`, migraciones paso a paso, copia `settings.backup.json`, escritura atómica, archivos corruptos apartados, versión más reciente en solo lectura | settings, history | — |
 | D-10 | Temas declarativos validados por esquema; `.islatheme`; sin código | C | Requisito de seguridad | theme, UX | — |
 | D-11 | Sin telemetría; comprobación de actualizaciones desactivable | C | Requisito | updater | — |
-| D-12 | Portable: datos en `.\data\` con marcador; instalado: `%APPDATA%`/`%LOCALAPPDATA%` | P | Convención | settings, distribución | — |
+| D-12 | Portable: datos en `.\data\` con marcador `portable` junto al exe; instalado: `%APPDATA%\<id>` (config) y `%LOCALAPPDATA%\<id>\logs` | C (F2) | Implementado y probado en release | settings, distribución | — |
 | D-13 | Letras: solo LRCLIB en V1.x, desactivadas por defecto, aviso de derechos al activarlas, consulta bajo demanda con User-Agent identificado, sin caché persistente por defecto, botón "denunciar" (`api/flag`) | P (F1-5, revisar antes de V1.x) | LRCLIB no publica licencia de letras; los derechos son de sus titulares. Musixmatch: clave no protegible en cliente OSS, 30 % en el plan gratuito, script de seguimiento (X-07) | lyrics | `docs/spikes/f1-5-legal.md` |
 | D-14 | Motor de voz | PE | Privacidad y consumo | voice | P-05 |
 | D-15 | Extensión de navegador para pestañas | C (V1.x opcional) | TRD H4; ronda 1 | providers | — |
@@ -28,6 +28,8 @@
 | D-18 | Instalador NSIS por usuario (sin admin) + updater firmado minisign | P | TRD §2.2 | distribución | D-04 |
 | D-19 | La isla es no activable salvo en búsqueda/teclado | C | No robar foco (PRD RF-ISLA-09) | window_host, UX | — |
 | D-20 | Idiomas V1: español e inglés | P | Audiencia hispanohablante + alcance OSS | UI | — |
+| D-25 | Package manager pnpm (fijado en `packageManager`); TypeScript 6 (TS 7 nativo aún sin API para typescript-eslint) | C (F2) | Cierra P-10 | UI, CI | — |
+| D-26 | Tipos IPC Rust → TS con `ts-rs` (se regeneran con `cargo test`; el CI comprueba que estén al día); comandos con permisos por ventana (`AppManifest` + capabilities) | C (F2) | `ts-rs` estable frente a `tauri-specta` en RC; la isla no puede modificar settings | ipc | — |
 | D-24 | Firma: primera versión sin Authenticode (checksums SHA-256 + minisign), solicitar SignPath Foundation después; solo dependencias con licencia OSI, verificadas en CI desde F2 | P (F1-5) | SignPath exige proyecto ya publicado, reputación, MFA, compilación verificable, aprobación manual por versión y ningún componente propietario; el certificado sale a nombre de SignPath Foundation | distribución, CI, D-14 | F10 |
 
 ## Descartado
@@ -49,7 +51,6 @@
 | P-07 | ¿Atajo de configuración? | Alt+A como pidió el usuario, con detección de conflicto (choca con Excel/Office) y sugerencia Ctrl+Alt+A | F3 |
 | P-08 | Nombre definitivo y licencia | "Isla Musical" provisional; MIT | Antes de F11 (idealmente F2) |
 | P-09 | ¿Soporte Windows 10? | Sí, con degradación documentada hasta oct-2027 | Confirmar en revisión de F0 |
-| P-10 | Package manager de Node | pnpm | F2 |
 | P-11 | ¿ARM64? | No en V1 | F10 |
 
 ## Requisitos que requieren investigación técnica (RI)
@@ -57,6 +58,7 @@ Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), Tauri con `--di
 
 ## Historial de cambios
 - 2026-12-12 — Registro inicial tras la ronda 1 de preguntas (D-04, D-05, D-06, D-15, D-17 confirmadas por el usuario).
+- 2026-12-12 — F2 (base de la app): D-09 y D-12 implementados; D-25 (pnpm, TS 6) y D-26 (ts-rs, permisos por ventana); P-10 cerrada.
 - 2026-12-12 — Spike F1-5: D-13 provisional (LRCLIB opt-in), X-07 (Musixmatch), D-24 (firma tras la primera versión; solo licencias OSI).
 - 2026-12-12 — OpenCode retirado del proyecto (rama `doc/remove-opencode`).
 - 2026-12-12 — Spike F1-4: mecanismo de D-08 medido y confirmado; hallazgo colateral R-13 (Acrylic rectangular tras esquinas redondeadas).

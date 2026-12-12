@@ -1,0 +1,127 @@
+//! Isla Musical: núcleo nativo.
+//!
+//! Arranque: rutas de datos → configuración → registro local → instancia única → isla + bandeja.
+//! La app vive en la bandeja: cerrar ventanas no la termina; solo "Salir" la cierra.
+
+mod ipc;
+mod platform;
+mod services;
+mod shell;
+
+use tauri::{Manager, RunEvent};
+use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
+
+use crate::platform::window_host;
+use crate::services::i18n;
+use crate::services::paths::DataDirs;
+use crate::services::settings::{LoadOutcome, SettingsStore};
+use crate::shell::{AppState, actions, tray};
+
+const LOG_FILE: &str = "isla-musical";
+const LOG_MAX_BYTES: u128 = 1_000_000;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let dirs = DataDirs::resolve().unwrap_or_else(|_| DataDirs {
+        config: std::env::temp_dir().join("isla-musical"),
+        logs: std::env::temp_dir().join("isla-musical").join("logs"),
+        portable: false,
+    });
+    let (store, outcome) = match SettingsStore::load(&dirs.config) {
+        Ok(loaded) => loaded,
+        Err(e) => (
+            SettingsStore::memory_only(),
+            LoadOutcome::Unavailable {
+                reason: e.to_string(),
+            },
+        ),
+    };
+
+    let app = tauri::Builder::default()
+        // Debe ir primero: una segunda instancia solo abre la configuración de la primera.
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            log::info!("segunda instancia detectada: se abre la configuración");
+            actions::open_settings(app);
+        }))
+        .plugin(log_plugin(&dirs))
+        .manage(AppState {
+            settings: store,
+            dirs,
+        })
+        .invoke_handler(tauri::generate_handler![
+            ipc::get_settings,
+            ipc::set_settings,
+            ipc::reset_settings,
+            ipc::get_app_info,
+            ipc::open_settings,
+        ])
+        .setup(move |app| {
+            let handle = app.handle();
+            let state = handle.state::<AppState>();
+            log::info!(
+                "inicio v{} (portable: {})",
+                handle.package_info().version,
+                state.dirs.portable
+            );
+            log_outcome(&outcome);
+            let settings = state.settings.get();
+            let locale = i18n::resolve(settings.language);
+            window_host::create_island(handle, settings.island.visible)?;
+            tray::create(handle, locale, settings.island.visible)?;
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("error al construir la app");
+
+    app.run(|_app, event| {
+        // Cerrar la última ventana no sale de la app (vive en la bandeja); `app.exit` sí.
+        if let RunEvent::ExitRequested {
+            code: None, api, ..
+        } = event
+        {
+            api.prevent_exit();
+        }
+    });
+}
+
+fn log_plugin(dirs: &DataDirs) -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    let mut builder = tauri_plugin_log::Builder::new()
+        .clear_targets()
+        .target(Target::new(TargetKind::Folder {
+            path: dirs.logs.clone(),
+            file_name: Some(LOG_FILE.into()),
+        }))
+        .max_file_size(LOG_MAX_BYTES)
+        .rotation_strategy(RotationStrategy::KeepSome(3))
+        .level(log::LevelFilter::Info)
+        .level_for("tao", log::LevelFilter::Warn)
+        .level_for("wry", log::LevelFilter::Warn);
+    if cfg!(debug_assertions) {
+        builder = builder.target(Target::new(TargetKind::Stdout));
+    }
+    builder.build()
+}
+
+/// Sin rutas completas en el registro: contienen el nombre de usuario de Windows.
+fn log_outcome(outcome: &LoadOutcome) {
+    match outcome {
+        LoadOutcome::Created => log::info!("configuración creada con valores por defecto"),
+        LoadOutcome::Loaded => log::info!("configuración cargada"),
+        LoadOutcome::Migrated { from } => {
+            log::info!("configuración migrada desde v{from} (copia en settings.backup.json)")
+        }
+        LoadOutcome::Corrupt { moved_to } => log::warn!(
+            "configuración ilegible apartada como {}; se usan valores por defecto",
+            moved_to
+                .file_name()
+                .map(|n| n.to_string_lossy())
+                .unwrap_or_default()
+        ),
+        LoadOutcome::Newer { found } => log::warn!(
+            "configuración v{found} de una versión más reciente: solo lectura, los cambios no se guardarán"
+        ),
+        LoadOutcome::Unavailable { reason } => {
+            log::error!("carpeta de configuración no disponible ({reason}); solo memoria")
+        }
+    }
+}
