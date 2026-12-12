@@ -5,6 +5,7 @@ import type { Language } from "../../ipc/bindings/Language";
 import type { Settings } from "../../ipc/bindings/Settings";
 import { getAppInfo, resetSettings, setSettings } from "../../ipc/commands";
 import { useSettingsSnapshot } from "../../ipc/useSettings";
+import { PlayersSection } from "./PlayersSection";
 
 const LANGUAGES: Language[] = ["system", "es", "en"];
 
@@ -21,7 +22,8 @@ export function SettingsApp() {
   if (!snapshot) {
     return <p className="p-6 text-sm">…</p>;
   }
-  const t = messages(snapshot.locale).settings;
+  const all = messages(snapshot.locale);
+  const t = all.settings;
 
   const save = async (settings: Settings) => {
     try {
@@ -111,6 +113,13 @@ export function SettingsApp() {
           {t.reset}
         </button>
       </section>
+
+      <PlayersSection
+        value={settings.players}
+        onChange={(players) => void save({ ...settings, players })}
+        t={t}
+        tp={all.players}
+      />
 
       {info && (
         <footer className="mt-8 text-xs text-neutral-600 dark:text-neutral-400">

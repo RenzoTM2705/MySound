@@ -44,6 +44,37 @@ pub fn create_island(app: &AppHandle, visible: bool) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Límites del tamaño que puede pedir la interfaz (px lógicos).
+const ISLAND_MIN: (f64, f64) = (160.0, 36.0);
+const ISLAND_MAX: (f64, f64) = (480.0, 520.0);
+
+/// Cambia el tamaño de la isla conservando su centro horizontal y su borde superior.
+pub fn resize_island(app: &AppHandle, width: f64, height: f64) {
+    let Some(window) = app.get_webview_window(ISLAND) else {
+        return;
+    };
+    if !width.is_finite() || !height.is_finite() {
+        return;
+    }
+    let w = width.clamp(ISLAND_MIN.0, ISLAND_MAX.0).round();
+    let h = height.clamp(ISLAND_MIN.1, ISLAND_MAX.1).round();
+    let result = (|| -> tauri::Result<()> {
+        let scale = window.scale_factor()?;
+        let pos = window.outer_position()?.to_logical::<f64>(scale);
+        let size = window.outer_size()?.to_logical::<f64>(scale);
+        if (size.width - w).abs() < 0.5 && (size.height - h).abs() < 0.5 {
+            return Ok(());
+        }
+        let center = pos.x + size.width / 2.0;
+        window.set_size(LogicalSize::new(w, h))?;
+        window.set_position(LogicalPosition::new(center - w / 2.0, pos.y))?;
+        Ok(())
+    })();
+    if let Err(e) = result {
+        log::warn!("no se pudo redimensionar la isla: {e}");
+    }
+}
+
 pub fn set_island_visible(app: &AppHandle, visible: bool) {
     if let Some(window) = app.get_webview_window(ISLAND) {
         if visible {

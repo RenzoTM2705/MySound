@@ -47,6 +47,59 @@ impl Default for IslandSettings {
     }
 }
 
+/// Cómo elige la isla la sesión a mostrar cuando el usuario no eligió una (RF-INT-06/07).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum SelectionMode {
+    /// La última sesión que empezó a sonar.
+    #[default]
+    LastStarted,
+    /// La de mayor prioridad entre las que suenan.
+    Priority,
+    /// Si suenan varias, la isla pide elegir.
+    Ask,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct PriorityEntry {
+    /// Clave de la aplicación (AppUserModelID).
+    pub app_id: String,
+    /// Nombre guardado para mostrarla aunque no esté abierta.
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export)]
+pub struct PlayerSettings {
+    pub mode: SelectionMode,
+    /// De mayor a menor prioridad.
+    pub priorities: Vec<PriorityEntry>,
+}
+
+/// Límites para que un archivo manipulado no infle la memoria ni la interfaz.
+pub const MAX_PRIORITIES: usize = 32;
+const MAX_TEXT: usize = 256;
+
+impl PlayerSettings {
+    fn sanitize(&mut self) {
+        let mut seen = std::collections::HashSet::new();
+        self.priorities.retain_mut(|p| {
+            p.app_id = truncate(p.app_id.trim(), MAX_TEXT);
+            p.name = truncate(p.name.trim(), MAX_TEXT);
+            !p.app_id.is_empty() && seen.insert(p.app_id.clone())
+        });
+        self.priorities.truncate(MAX_PRIORITIES);
+    }
+}
+
+fn truncate(text: &str, max: usize) -> String {
+    text.chars().take(max).collect()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
 #[ts(export)]
@@ -54,6 +107,14 @@ pub struct Settings {
     pub version: u32,
     pub language: Language,
     pub island: IslandSettings,
+    pub players: PlayerSettings,
+}
+
+impl Settings {
+    /// Normaliza valores que llegan del disco o de la interfaz.
+    pub fn sanitize(&mut self) {
+        self.players.sanitize();
+    }
 }
 
 impl Default for Settings {
@@ -62,6 +123,7 @@ impl Default for Settings {
             version: CURRENT_VERSION,
             language: Language::default(),
             island: IslandSettings::default(),
+            players: PlayerSettings::default(),
         }
     }
 }
@@ -106,6 +168,8 @@ impl SettingsStore {
             Ok(text) => Self::from_text(dir, &path, &text)?,
         };
         let read_only = matches!(outcome, LoadOutcome::Newer { .. });
+        let mut settings = settings;
+        settings.sanitize();
         Ok((
             Self {
                 path: Some(path),
@@ -180,6 +244,7 @@ impl SettingsStore {
     /// Sustituye la configuración. En modo solo lectura, el cambio vale para la sesión pero no se guarda.
     pub fn set(&self, mut settings: Settings) -> Result<Settings, SettingsError> {
         settings.version = CURRENT_VERSION;
+        settings.sanitize();
         if let (false, Some(path)) = (self.read_only, &self.path) {
             write_atomic(path, &settings)?;
         }
@@ -361,6 +426,36 @@ mod tests {
         store.update(|s| s.language = Language::En).unwrap();
         assert_eq!(store.reset().unwrap(), Settings::default());
         assert_eq!(read(d.path())["language"], "system");
+    }
+
+    #[test]
+    fn priorities_are_deduplicated_trimmed_and_capped() {
+        let d = dir();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        let mut s = store.get();
+        s.players.priorities = (0..50)
+            .map(|i| PriorityEntry {
+                app_id: format!(" app{} ", i % 40),
+                name: "x".repeat(1000),
+            })
+            .collect();
+        s.players.priorities.push(PriorityEntry {
+            app_id: "   ".into(),
+            name: "vacío".into(),
+        });
+        let saved = store.set(s).unwrap();
+        assert_eq!(saved.players.priorities.len(), MAX_PRIORITIES);
+        assert_eq!(saved.players.priorities[0].app_id, "app0");
+        assert_eq!(saved.players.priorities[0].name.chars().count(), MAX_TEXT);
+    }
+
+    #[test]
+    fn files_without_players_section_get_defaults() {
+        let d = dir();
+        fs::write(d.path().join(FILE_NAME), r#"{"version":1,"language":"es"}"#).unwrap();
+        let (store, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(outcome, LoadOutcome::Loaded);
+        assert_eq!(store.get().players, PlayerSettings::default());
     }
 
     #[test]

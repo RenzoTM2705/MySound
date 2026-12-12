@@ -1,6 +1,7 @@
 //! Ciclo de vida de la app: estado compartido, acciones de alto nivel y bandeja del sistema.
 
 pub mod actions;
+pub mod players;
 pub mod tray;
 
 use crate::services::paths::DataDirs;

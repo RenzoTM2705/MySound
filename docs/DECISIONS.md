@@ -30,6 +30,7 @@
 | D-20 | Idiomas V1: español e inglés | P | Audiencia hispanohablante + alcance OSS | UI | — |
 | D-25 | Package manager pnpm (fijado en `packageManager`); TypeScript 6 (TS 7 nativo aún sin API para typescript-eslint) | C (F2) | Cierra P-10 | UI, CI | — |
 | D-26 | Tipos IPC Rust → TS con `ts-rs` (se regeneran con `cargo test`; el CI comprueba que estén al día); comandos con permisos por ventana (`AppManifest` + capabilities) | C (F2) | `ts-rs` estable frente a `tauri-specta` en RC; la isla no puede modificar settings | ipc | — |
+| D-27 | Reproductores (F4): proveedor GSMTC en un hilo propio dirigido por eventos; portada reducida a 128 px JPEG en memoria y entregada bajo demanda (`get_artwork`); volumen por aplicación localizando las sesiones de audio por la ruta del ejecutable (exe o paquete de Store); la isla pide su tamaño según el contenido y Rust lo limita y mantiene el centro | C (F4) | Sin sondeo ni datos en disco; evita una dependencia de base64; F1-2 ya resolvió AUMID → proceso | providers, platform::volume, UI | D-01, D-21 |
 | D-24 | Firma: primera versión sin Authenticode (checksums SHA-256 + minisign), solicitar SignPath Foundation después; solo dependencias con licencia OSI, verificadas en CI desde F2 | P (F1-5) | SignPath exige proyecto ya publicado, reputación, MFA, compilación verificable, aprobación manual por versión y ningún componente propietario; el certificado sale a nombre de SignPath Foundation | distribución, CI, D-14 | F10 |
 
 ## Descartado
@@ -58,6 +59,7 @@ Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), Tauri con `--di
 
 ## Historial de cambios
 - 2026-12-12 — Registro inicial tras la ronda 1 de preguntas (D-04, D-05, D-06, D-15, D-17 confirmadas por el usuario).
+- 2026-12-12 — F4 (reproductores): D-02 y D-21 implementados (gracia de 1,5 s); nueva D-27.
 - 2026-12-12 — F2 (base de la app): D-09 y D-12 implementados; D-25 (pnpm, TS 6) y D-26 (ts-rs, permisos por ventana); P-10 cerrada.
 - 2026-12-12 — Spike F1-5: D-13 provisional (LRCLIB opt-in), X-07 (Musixmatch), D-24 (firma tras la primera versión; solo licencias OSI).
 - 2026-12-12 — OpenCode retirado del proyecto (rama `doc/remove-opencode`).

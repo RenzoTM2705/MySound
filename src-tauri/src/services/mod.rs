@@ -3,4 +3,5 @@
 
 pub mod i18n;
 pub mod paths;
+pub mod session_manager;
 pub mod settings;

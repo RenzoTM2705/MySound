@@ -2,11 +2,11 @@
 
 ## Objetivo actual
 
-F2 (base de la app) terminada en la rama `feat/f2-app-base`. Siguiente: F3 (ventana flotante) o F4 (gestor de reproductores); ambas dependen solo de F2.
+F4 (gestor de reproductores y controles) terminada en la rama `feat/f4-players`. Siguiente: F3 (ventana flotante) o F5 (estados, animaciones y Track Transition).
 
 ## Estado
 
-- Fase: F2 completada (2026-12-12). Falta confirmar que el CI de GitHub pase en verde en la rama.
+- Fase: F4 completada (2026-12-12). F2 fusionada en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -22,10 +22,14 @@ F2 (base de la app) terminada en la rama `feat/f2-app-base`. Siguiente: F3 (vent
   - Bandeja, instancia única, settings versionados y registro local.
   - IPC tipado con ts-rs, textos en español e inglés y permisos por ventana.
   - CI de GitHub Actions.
+- [x] F4 reproductores y controles:
+  - `PlayerProvider` + proveedor GSMTC por eventos; `SessionManager` con prioridades, selección manual y gracia.
+  - Isla compacta y expandida con controles por capacidad, progreso interpolado, volumen y lista de reproductores.
+  - Configuración de modo de selección, prioridades y guía de PWA.
 
 ## Trabajo pendiente
 
-- [ ] Confirmar CI en verde en GitHub (primera ejecución del workflow).
+- [ ] Prueba manual de F4 por el usuario: metadatos y portada de Spotify, volumen por aplicación, modo "preguntar".
 - [ ] Opcional (requiere al usuario):
   - Spotify Web (S7), Spotify clásico y Windows 10.
   - Juego real y multimonitor (F1-4).
@@ -34,7 +38,7 @@ F2 (base de la app) terminada en la rama `feat/f2-app-base`. Siguiente: F3 (vent
 
 ## Próxima acción
 
-Elegir con el usuario F3 o F4 y crear su rama `feat/` desde `develop`.
+Elegir con el usuario F3 o F5 y crear su rama `feat/` desde `develop`.
 
 ## Bloqueos y decisiones pendientes
 

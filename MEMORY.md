@@ -26,6 +26,8 @@
 - Las ventanas de prueba perdían el foco — la consola del ejecutable (Windows Terminal) se lo robaba — usar `#![windows_subsystem = "windows"]` y redirigir la salida (F1-4).
 - TypeScript 7 (nativo) rompe typescript-eslint (sin API JS) — fijar TypeScript 6 (F2).
 - `cargo test`/`clippy` fallan sin `dist/` por `generate_context!` — ejecutar antes `pnpm exec vite build` (F2).
+- Un servidor HTTP sin peticiones por rango (p. ej. `python -m http.server`) hace que el audio de una página de prueba no sea saltable: usar un blob (F4).
+- Edge InPrivate oculta los metadatos en GSMTC ("Un sitio está reproduciendo…") (F4).
 - Edge con perfil temporal inició sesión con la cuenta de Windows del usuario — usar siempre `--inprivate` en pruebas automáticas y borrar el perfil (F1-4).
 
 ## Flujo de Git
@@ -47,7 +49,8 @@
 - F1-4 (pantalla completa) completado; D-08 con mecanismo medido.
 - F1-5 (legal) completado: letras con LRCLIB opt-in (D-13), Musixmatch descartado (X-07), firma SignPath tras la primera versión (D-24).
 - F2 completada (rama `feat/f2-app-base`): app base en la raíz; criterios de aceptación verificados con release portable.
-- Próximo: F3 (ventana) o F4 (reproductores). Pendientes de usuario: términos de Musixmatch, juego real (F1-4), MFA en GitHub.
+- F4 completada (rama `feat/f4-players`): isla como mando a distancia (GSMTC, selección de sesión, volumen).
+- Próximo: F3 (ventana flotante) o F5 (estados y animaciones). Pendientes de usuario: prueba manual de F4 con Spotify y navegador, términos de Musixmatch, juego real (F1-4), MFA en GitHub.
 - Bloqueos: ninguno.
 
 ## Mantenimiento
