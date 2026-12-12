@@ -1,0 +1,58 @@
+# DECISIONS — Registro de requisitos y decisiones
+
+> Formato basado en `SKILLS.md` §7. Estados: **C** confirmado · **P** provisional · **PE** pendiente · **D** descartado · **RI** requiere investigación técnica. Cuando una decisión cambie, revisar los módulos de la columna "Impacto" y actualizar `CONTEXT.md`/`MEMORY.md`.
+
+## Decisiones
+| ID | Descripción | Estado | Justificación | Impacto | Dependencias |
+|---|---|---|---|---|---|
+| D-01 | Integración base V1 = Windows GSMTC | C (2026-12-12, spike F1-1) | Sin cuentas ni claves; medido: Spotify Store, Chrome, Edge y PWA exponen metadatos, portada y controles funcionales (< 300 ms) | providers, session_manager | — |
+| D-21 | SessionManager: posición interpolada, gracia 1–2 s ante `Closed`/desaparición, selección propia (no `GetCurrentSession()`), nombre/icono por AUMID | C | Hallazgos F1-1 (posición no en vivo, `Closed` transitorio al cambiar de pista, sesión actual de Windows inestable) | session_manager, UI | D-01 |
+| D-22 | La guía de PWA (YouTube Music / Spotify Web instalados como app) es la vía V1 para separar reproductores del navegador | C | F1-1: la PWA tiene sesión propia `Chrome._crx_<appId>` | Onboarding, UX | D-15 |
+| D-02 | Núcleo separado de integraciones: trait `PlayerProvider` + `Capabilities` | C | Requisito; la UI muestra "no disponible" por capacidad | Todos | — |
+| D-03 | Sin plugins externos en V1; proveedores internos compilados | C | Requisito; seguridad | providers | D-02 |
+| D-04 | Stack: Tauri 2 + Rust + React/TS/Tailwind; plan B C# + WinUI 3 | P → C tras F1 | Experiencia del usuario en TS/React/Tailwind; núcleo nativo eficiente; TRD H11 | Todo | Spike F1-3 |
+| D-05 | No usar Spotify Web API/SDK ni APIs no oficiales | C | TRD H1, H2; ronda 1 del usuario | search, lyrics | — |
+| D-06 | Búsqueda V1 por traspaso (deep link/URL) | C | D-05, TRD H8; ronda 1 | features::search | D-05 |
+| D-07 | Visualizador: Win11 = captura por proceso (árbol desde la raíz) → espectro; Win10 = nivel por aplicación con el medidor de sesión (sin captura) por defecto, espectro global opcional con consentimiento. Captura solo con visualizador visible y sesión en Playing; parada tras 3–5 s de silencio; AGC en el núcleo | C en Win11 (spike F1-2); P en Win10 (pendiente de probar) | F1-2: aislamiento verificado, CPU < 0,1 % total, 12 MB; medidor de sesión como alternativa sin captura | audio_capture, visualizer, UX | Prueba en Win10 |
+| D-08 | No dibujar sobre pantalla completa exclusiva; sin inyección; detección por estado + geometría | C | TRD H7; anti-cheat | fullscreen, window_host | — |
+| D-09 | Persistencia: JSON versionado (settings/temas), SQLite (historial V1.x) | P | Simple y portable | settings, history | D-04 |
+| D-10 | Temas declarativos validados por esquema; `.islatheme`; sin código | C | Requisito de seguridad | theme, UX | — |
+| D-11 | Sin telemetría; comprobación de actualizaciones desactivable | C | Requisito | updater | — |
+| D-12 | Portable: datos en `.\data\` con marcador; instalado: `%APPDATA%`/`%LOCALAPPDATA%` | P | Convención | settings, distribución | — |
+| D-13 | Proveedor de letras | PE | TRD H9; riesgo legal R-05 | lyrics | P-04, F1-5 |
+| D-14 | Motor de voz | PE | Privacidad y consumo | voice | P-05 |
+| D-15 | Extensión de navegador para pestañas | C (V1.x opcional) | TRD H4; ronda 1 | providers | — |
+| D-16 | Licencia MIT | P | Permisiva; compatible con dependencias previstas | Repo | P-08 |
+| D-17 | V1 = MVP; letras, voz, historial y extensión en V1.x | C | Ronda 1; R-09 | Roadmap | — |
+| D-18 | Instalador NSIS por usuario (sin admin) + updater firmado minisign | P | TRD §2.2 | distribución | D-04 |
+| D-19 | La isla es no activable salvo en búsqueda/teclado | C | No robar foco (PRD RF-ISLA-09) | window_host, UX | — |
+| D-20 | Idiomas V1: español e inglés | P | Audiencia hispanohablante + alcance OSS | UI | — |
+
+## Descartado
+| ID | Opción | Motivo |
+|---|---|---|
+| X-01 | Electron | Consumo de RAM/instalador (TRD §2.1) |
+| X-02 | Python en runtime | GIL, empaquetado y RAM; solo para herramientas |
+| X-03 | Overlay inyectado en juegos | Anti-cheat, integridad, requisito explícito |
+| X-04 | Catálogo musical propio | Sin justificación (requisito) |
+| X-05 | Scraping de letras o APIs no oficiales | Derechos de autor y términos de servicio |
+| X-06 | Flutter | Integración nativa indirecta sin ventaja clara |
+
+## Pendientes (preguntas no bloqueantes con supuesto provisional)
+| ID | Pregunta | Supuesto provisional | Cuándo se decide |
+|---|---|---|---|
+| P-04 | ¿Qué proveedor de letras? | Interfaz preparada; elegir tras leer términos de LRCLIB y Musixmatch | Antes de V1.x |
+| P-05 | ¿Motor de voz? | Local bajo demanda (Windows Speech o whisper.cpp tiny/base); nube solo con clave del usuario | Antes de V1.x |
+| P-07 | ¿Atajo de configuración? | Alt+A como pidió el usuario, con detección de conflicto (choca con Excel/Office) y sugerencia Ctrl+Alt+A | F3 |
+| P-08 | Nombre definitivo y licencia | "Isla Musical" provisional; MIT | Antes de F11 (idealmente F2) |
+| P-09 | ¿Soporte Windows 10? | Sí, con degradación documentada hasta oct-2027 | Confirmar en revisión de F0 |
+| P-10 | Package manager de Node | pnpm | F2 |
+| P-11 | ¿ARM64? | No en V1 | F10 |
+
+## Requisitos que requieren investigación técnica (RI)
+Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), RAM real de Tauri (F1-3), blur en Win10 (F1-3), rollback del updater (F10), términos de letras (F1-5).
+
+## Historial de cambios
+- 2026-12-12 — Registro inicial tras la ronda 1 de preguntas (D-04, D-05, D-06, D-15, D-17 confirmadas por el usuario).
+- 2026-12-12 — Spike F1-2: D-07 revisada y confirmada en Win11 (medidor de sesión como opción para Win10). Mapeo AUMID → proceso resuelto (R-12).
+- 2026-12-12 — Spike F1-1: D-01 confirmada; nuevas D-21 y D-22. RI "capacidades reales por reproductor" resuelto (salvo Spotify Web y Spotify clásico).

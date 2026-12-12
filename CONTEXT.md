@@ -1,0 +1,126 @@
+# CONTEXT.md
+
+> Documento vivo de arquitectura. Detalle técnico ampliado en `docs/TRD.md`; decisiones en `docs/DECISIONS.md`.
+
+## Propósito
+Isla flotante para Windows 10/11 que muestra y controla la música que suena en reproductores externos (Spotify Desktop/Web, YouTube Music, YouTube en Chrome/Edge) usando las APIs multimedia del sistema, con visualizador de audio real, temas y atajos, con consumo mínimo de recursos.
+
+## Alcance y usuarios
+- Usuarios principales: usuarios de Windows que escuchan música mientras trabajan, estudian o juegan.
+- Problema: controlar la música sin cambiar de ventana.
+- Incluido V1: ver `docs/PRD.md` §5.
+- Fuera de alcance: reproductor propio, catálogo musical propio, Spotify Web API, inyección en procesos, plugins externos (V2).
+
+## Stack (provisional hasta cerrar el spike F1 — D-04)
+- Framework de escritorio: **Tauri 2** (WebView2).
+- Núcleo: **Rust** (edición 2021+), crate `windows` (WinRT + Win32).
+- UI: **React + TypeScript + Tailwind CSS**, bundler **Vite**.
+- Estado UI: **Zustand**; validación UI: **Zod**.
+- Persistencia: JSON versionado (`serde`) para config/temas; SQLite (`rusqlite`) para historial (V1.x).
+- Audio: WASAPI loopback (process loopback en Win11) + `rustfft`.
+- Instalador: NSIS (bundler de Tauri, instalación por usuario). Portable: exe + carpeta `data/`.
+- Actualizaciones: `tauri-plugin-updater` (firma minisign) + GitHub Releases.
+- Testing: `cargo test`, Vitest + Testing Library, e2e `tauri-driver`.
+- Backend/API: N/A. Analítica: ninguna.
+- Plan B si Tauri no cumple los umbrales de rendimiento: C# (.NET) + WinUI 3.
+
+## Arquitectura
+Capas: **Plataforma Windows (Rust)** → **Núcleo de dominio (Rust)** → **Puente IPC (comandos/eventos Tauri)** → **UI (React)**. La UI no llama a APIs de Windows: solo envía intenciones (`play`, `selectSession`…) y recibe estado ya resuelto.
+
+```mermaid
+flowchart LR
+  subgraph Windows
+    GSMTC[GSMTC sesiones]:::os
+    WASAPI[WASAPI loopback]:::os
+    Win32[Win32: ventanas, hotkeys, DPI, foreground]:::os
+  end
+  subgraph Core[Núcleo Rust]
+    Prov[Providers\nSmtcProvider]
+    SM[SessionManager]
+    FSM[IslandStateMachine]
+    AUD[AudioCapture + FFT]
+    GOV[ResourceGovernor]
+    CFG[Settings/Theme/History]
+  end
+  subgraph UI[UI React en WebView2]
+    Island[Isla]
+    Settings[Configuración]
+    Viz[Visualizador canvas]
+  end
+  GSMTC --> Prov --> SM --> FSM
+  WASAPI --> AUD
+  Win32 --> FSM
+  GOV -. suspende .-> AUD
+  GOV -. suspende .-> Prov
+  FSM -- eventos de estado --> Island
+  AUD -- espectro binario --> Viz
+  Island -- intenciones --> SM
+  Settings <--> CFG
+  classDef os fill:#eee,stroke:#999
+```
+
+Principios:
+1. **Núcleo separado de integraciones**: todo reproductor implementa `PlayerProvider` y declara `Capabilities`; la UI pinta controles según capacidades.
+2. **Dirigido por eventos**: sin sondeo salvo donde Windows no emite eventos (pantalla completa, posición de reproducción), y siempre a baja frecuencia y condicionado.
+3. **Suspensión agresiva**: `ResourceGovernor` detiene captura de audio, animaciones y timers cuando no aportan valor.
+4. **Selección manual > preferencias automáticas**; nunca pausar otros reproductores.
+
+## Revisión de la plantilla `Plantillas-Proyectos`
+Origen: `E:\Proyectos\Plantillas-Proyectos\Proyectos\`. Aplicadas: `AGENTS.md` (adaptado a escritorio), `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `SKILLS.md`, `QUALITY_CHECKLIST.md` y `SECURITY_CHECKLIST.md` (con secciones N/A marcadas), `UX_TEMPLATE.md` → `docs/UX.md`, `.opencode/`, `.agent-state/`. No copiadas por no aplicar: `BACKEND_CHECKLIST.md` (sin servidor), `SEO_LAUNCH_CHECKLIST.md` (no es web; reconsiderar en V2), `README.md` de la plantilla (manual de la maestra). Documentos de `docs/` según la regla de "proyecto con varios módulos": PRD, TRD, UX, FLOW, IMPLEMENTATION_PLAN, DECISIONS.
+
+## Agentes y herramientas
+
+| Agente | Modelo | Permisos | Invocación |
+|---|---|---|---|
+| `architect` | `claude-agent/opus#medium` | Lectura/planificación; edición bajo aprobación | `/agents` o Shift+Tab |
+| `developer` | `opencode/deepseek-v4.1-flash-free` | Edición y shell; destructivo con aprobación | Por defecto |
+| `qa` | `claude-agent/opus#medium` | Solo `QA_REPORT.md` y checks | Auditorías |
+| `context-manager` | `opencode/deepseek-v4.1-flash-free` | Solo docs y `.agent-state/` | Bajo demanda |
+
+## Estructura de carpetas (prevista, se crea en F2)
+```text
+src-tauri/                 # Núcleo Rust
+  src/
+    main.rs                # arranque, tray, single-instance
+    ipc/                   # comandos y eventos Tauri (contrato con la UI)
+    core/                  # session_manager, island_state, governor, settings, theme, history
+    providers/             # PlayerProvider + smtc/
+    platform/windows/      # window_host, fullscreen, hotkeys, audio_capture, volume
+    features/              # search (handoff), lyrics, voice (V1.x)
+src/                       # UI React
+  app/                     # ventanas (island, settings), providers
+  components/              # componentes de UI reutilizables
+  features/                # island, sessions, controls, visualizer, settings, themes, search
+  stores/                  # Zustand
+  ipc/                     # tipos y wrappers de comandos/eventos
+  styles/                  # tokens y Tailwind
+schemas/                   # JSON Schema de settings y temas (fuente única)
+docs/
+```
+No crear carpetas vacías antes de necesitarlas.
+
+## Entorno de desarrollo (máquina del usuario)
+- Windows 11 (build 26300), i5-10400, GTX 1650, 16 GB.
+- Herramientas instaladas en **E:** por falta de espacio en C: (decisión del usuario, 2026-12-12):
+  - Rust (rustup, stable MSVC): `RUSTUP_HOME=E:\DevTools\Rust\rustup`, `CARGO_HOME=E:\DevTools\Rust\cargo` (variables de usuario; `E:\DevTools\Rust\cargo\bin` en el PATH de usuario).
+  - Visual Studio 2022 Build Tools (C++): `E:\DevTools\VS\BuildTools`, caché `E:\DevTools\VS\Cache`, compartidos `E:\DevTools\VS\Shared`. El Windows SDK lo coloca el instalador en su ruta estándar.
+- Node 22, pnpm 11, Python 3.12 (solo herramientas), Git.
+- Reproductores de prueba: Spotify (Microsoft Store), Chrome, Edge, Brave.
+
+## Integraciones y variables de entorno
+| Variable | Uso | Expuesta al cliente | Obligatoria |
+|---|---|---:|---:|
+| `TAURI_SIGNING_PRIVATE_KEY` | Firma de actualizaciones en CI (secreto de GitHub Actions) | No | Sí (solo CI release) |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Contraseña de la clave anterior | No | Sí (solo CI release) |
+
+Ninguna API key en el código ni en el repositorio. Las claves opcionales del usuario (futuras integraciones BYO) se guardarán en Windows Credential Manager.
+
+## Decisiones técnicas
+Registro completo en `docs/DECISIONS.md`. Resumen de lo cerrado: D-01 (GSMTC, medido en F1-1), D-02, D-03, D-05, D-06, D-08, D-10, D-11, D-15, D-17, D-21, D-22. Provisional: D-04 (stack), D-07 (captura de audio), D-09, D-12, D-16.
+
+## Requisitos no funcionales
+- Rendimiento: objetivos medibles en `docs/TRD.md` §6.
+- Accesibilidad: WCAG 2.2 AA aplicado a escritorio; Narrador; teclado; táctil; reduced motion.
+- Seguridad: sin inyección, temas declarativos, updates firmados, sin secretos en repo.
+- Compatibilidad: Windows 10 22H2 y Windows 11; DPI 100–250 %; multi-monitor con DPI mixto.
+- Observabilidad: log local rotativo, sin datos personales ni títulos de canciones a nivel por defecto; sin envío remoto.

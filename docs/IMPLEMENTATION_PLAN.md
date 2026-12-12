@@ -1,0 +1,149 @@
+# IMPLEMENTATION_PLAN — Roadmap, riesgos y aceptación por fase
+
+> Orden basado en dependencias reales. El roadmap original de 20 pasos se reorganizó: investigación, validación de integraciones, validación de audio y selección de arquitectura se fusionan en **F1** (se validan juntas con prototipos desechables); pruebas, optimización y accesibilidad son continuas con cierre formal en **F9**. Cada fase requiere autorización explícita del usuario para empezar.
+
+## Resumen
+| Fase | Nombre | Depende de | Estado |
+|---|---|---|---|
+| F0 | Documentación base | — | Hecha (pendiente de revisión) |
+| F1 | Spikes de viabilidad | F0 | Pendiente de autorización |
+| F2 | Base de la aplicación | F1 | — |
+| F3 | Ventana flotante | F2 | — |
+| F4 | Gestor de reproductores y controles | F2 | — |
+| F5 | Estados, animaciones y Track Transition | F3, F4 | — |
+| F6 | Visualizador | F3, F4 | — |
+| F7 | Configuración y temas | F3 (paralelo a F5/F6) | — |
+| F8 | Búsqueda por traspaso | F4, F5 | — |
+| F9 | Optimización, accesibilidad y pruebas (cierre) | F3–F8 | — |
+| F10 | Instalador, portable, actualizaciones, firma | F2 (inicio), F9 (cierre) | — |
+| F11 | Publicación V1 en GitHub | F9, F10 | — |
+| V1.x | Letras, voz, historial, extensión, estilos extra | F11 | — |
+| V2 | Ecosistema comunitario y plugins | V1.x | Solo documentado |
+
+---
+
+## F0 — Documentación base
+- **Objetivo**: fuente única de verdad del proyecto antes de escribir código.
+- **Alcance**: plantilla copiada y adaptada; PRD, TRD, UX, FLOW, este plan, DECISIONS.
+- **Dependencias**: ninguna.
+- **Tareas**: hechas.
+- **Riesgos**: documentos que envejecen → se actualizan al cerrar cada decisión.
+- **Criterios de aceptación**: el usuario revisa y aprueba; sin placeholders inventados; pendientes marcados.
+- **Resultado**: carpeta `E:\Proyectos\isla-musical\` con documentación.
+
+## F1 — Spikes de viabilidad (código desechable en `spikes/`, no forma parte de la app)
+- **Objetivo**: cerrar D-01 (GSMTC), D-04 (stack), D-07 (captura de audio) y medir lo marcado **[spike]** en `TRD.md`.
+- **Alcance**: 5 spikes pequeños, cada uno con informe en `docs/spikes/<nombre>.md`.
+- **Dependencias**: F0 aprobado; Spotify Desktop, Chrome y Edge instalados; una máquina o VM con Windows 10 22H2.
+- **Tareas**:
+  1. *GSMTC*: CLI en Rust que enumera sesiones y registra eventos, capacidades, latencia y AUMID con los 5 reproductores prioritarios (pestaña y PWA). Rellenar la matriz de `TRD.md` §1.3. Comprobar si varias pestañas generan una o varias sesiones.
+  2. *Audio*: loopback por proceso (Win11) sobre el árbol de procesos de Spotify/Chrome y loopback global (Win10); FFT y CPU a 30/60 Hz.
+  3. *Ventana Tauri*: isla transparente, topmost, no activable, Acrylic, arrastre, DPI mixto, dos monitores, sobre juego sin bordes y exclusivo; medir CPU/RAM/GPU con animación y visualizador falso.
+  4. *Pantalla completa*: detector (estado de notificación + geometría + WinEvent) contra 3–4 casos (juego exclusivo, juego sin bordes, vídeo a pantalla completa en navegador, presentación).
+  5. *Documentación legal*: términos oficiales de LRCLIB y Musixmatch; requisitos de SignPath Foundation.
+- **Riesgos**: Tauri no cumple umbrales → plan B WinUI 3 (spike 3 repetido en C#, +1 semana); Chrome expone menos de lo esperado → reforzar guía PWA y adelantar evaluación de la extensión.
+- **Criterios de aceptación**: matriz de capacidades medida; tabla CPU/RAM vs objetivos de `TRD.md` §6; decisión D-04 confirmada o cambiada con datos.
+- **Resultado**: decisiones cerradas en `DECISIONS.md`; stack definitivo.
+
+## F2 — Base de la aplicación
+- **Objetivo**: esqueleto mantenible con CI.
+- **Alcance**: proyecto Tauri 2 + React/TS/Tailwind; estructura de `CONTEXT.md`; instancia única; bandeja; settings versionados con esquema; logs locales; contrato IPC tipado; i18n es/en; CI (fmt, clippy, tests, lint, typecheck, build).
+- **Dependencias**: F1; confirmación del package manager y de dependencias (requiere aprobación según `AGENTS.md`).
+- **Tareas**: inicializar repos y Git (con autorización), configurar CSP y capacidades mínimas, `SettingsService` con migraciones, generación de tipos Rust→TS.
+- **Riesgos**: curva de Rust → módulos pequeños, revisión por QA en contratos.
+- **Criterios de aceptación**: app arranca a bandeja, instancia única, settings persisten y migran, CI en verde.
+- **Resultado**: base sobre la que crecen todos los módulos.
+
+## F3 — Ventana flotante
+- **Objetivo**: isla nativa robusta sin contenido musical.
+- **Alcance**: `WindowHost` (topmost, no activable, transparencia, blur), arrastre/snapping, bloqueo, tamaño/escala, orientación, multi-monitor y DPI, auto-transparencia, hover/clic/contracción, `FullscreenWatcher`, `HotkeyService` con detección de conflictos.
+- **Dependencias**: F2.
+- **Riesgos**: diferencias Win10/Win11 en blur y DPI; foco robado → pruebas específicas.
+- **Criterios de aceptación**: PRD §8 filas Isla, Foco, Pantalla completa, Atajos.
+- **Resultado**: isla vacía que se comporta correctamente en todos los entornos.
+
+## F4 — Gestor de reproductores y controles
+- **Objetivo**: control real de la música.
+- **Alcance**: trait `PlayerProvider`, `SmtcProvider`, `SessionManager` (prioridades, selección manual, preguntar), controles por capacidad, progreso interpolado, seek, portada, `VolumeService`, guía PWA.
+- **Dependencias**: F2 (F3 para mostrarlo en la isla).
+- **Riesgos**: cambios de comportamiento de reproductores tras actualizaciones (H5) → capacidades dinámicas y pruebas de regresión manuales por versión.
+- **Criterios de aceptación**: PRD §8 filas Integración y Capacidades; pruebas unitarias de session_manager.
+- **Resultado**: isla funcional como mando a distancia.
+
+## F5 — Estados, animaciones y Track Transition
+- **Objetivo**: experiencia visual completa y accesible.
+- **Alcance**: `IslandStateMachine` (13 estados), notificaciones en isla, transiciones, Track Transition configurable, reducir movimiento, anuncios para Narrador.
+- **Dependencias**: F3, F4.
+- **Riesgos**: animaciones costosas → solo transform/opacity, medición en cada PR.
+- **Criterios de aceptación**: cada estado alcanzable en pruebas; CPU en reposo dentro de objetivo con animaciones activadas.
+- **Resultado**: isla con identidad propia.
+
+## F6 — Visualizador
+- **Objetivo**: visualización real y eficiente.
+- **Alcance**: `AudioCapture` (por proceso/global), FFT y bandas en Rust, canal binario, canvas, estilos barras y ondas, parámetros, suspensión, aviso de captura en Win10.
+- **Dependencias**: F3, F4 (PID de la sesión seleccionada); resultados del spike 2.
+- **Riesgos**: mapear sesión GSMTC → PID (AUMID → proceso) puede fallar en PWAs/navegadores con varios procesos → fallback a captura global con aviso o visualizador desactivado.
+- **Criterios de aceptación**: PRD §8 filas Visualizador y Win10; CPU < 3 % a 60 fps.
+- **Resultado**: visualizador sincronizado sin consumo en reposo.
+
+## F7 — Configuración y temas
+- **Objetivo**: personalización completa y segura.
+- **Alcance**: ventana de configuración (secciones de `UX.md` §7), 7 temas, editor Custom, import/export `.islatheme` con validación, fondo con scrim, autoarranque, privacidad (borrar datos).
+- **Dependencias**: F3 (puede ir en paralelo con F5/F6).
+- **Riesgos**: temas que rompen contraste → cálculo automático de scrim y aviso; archivos maliciosos → batería de pruebas.
+- **Criterios de aceptación**: PRD §8 fila Temas; ventana libera memoria al cerrar.
+- **Resultado**: app personalizable.
+
+## F8 — Búsqueda por traspaso
+- **Objetivo**: buscar sin catálogo propio ni APIs restringidas.
+- **Alcance**: panel de búsqueda, selección de servicio, URIs/URLs en lista blanca, estados de búsqueda.
+- **Dependencias**: F4, F5.
+- **Riesgos**: el esquema `spotify:search:` puede cambiar o no abrir la app si no está instalada → detectar y ofrecer Spotify Web.
+- **Criterios de aceptación**: búsqueda abre el servicio correcto con el texto exacto; caracteres especiales codificados.
+- **Resultado**: búsqueda útil y conforme a las políticas.
+
+## F9 — Optimización, accesibilidad y pruebas (cierre)
+- **Objetivo**: cumplir todos los RNF.
+- **Alcance**: perfilado en las dos máquinas, modo bajo consumo, detección de carga, auditoría de accesibilidad, matriz manual completa, e2e de flujos, revisión QA independiente.
+- **Dependencias**: F3–F8.
+- **Riesgos**: objetivos de RAM de WebView2 no alcanzables → documentar valor real y decidir con el usuario.
+- **Criterios de aceptación**: `QUALITY_CHECKLIST.md` y `SECURITY_CHECKLIST.md` aplicables completados; `QA_REPORT.md` aprobado.
+- **Resultado**: candidata a release.
+
+## F10 — Instalador, portable, actualizaciones y firma
+- **Objetivo**: distribución segura (ver `TRD.md` §9).
+- **Alcance**: NSIS por usuario con pregunta de autoarranque y desinstalación con/sin datos; portable; updater firmado; claves en secretos de CI; solicitud a SignPath Foundation; checksums.
+- **Dependencias**: F2 (pipeline temprano), F9 para cierre.
+- **Riesgos**: SmartScreen sin firma Authenticode → documentar en README hasta tener firma; pérdida de la clave del updater → copia segura fuera del repo.
+- **Criterios de aceptación**: PRD §8 fila Distribución en VMs limpias.
+- **Resultado**: artefactos publicables.
+
+## F11 — Publicación V1
+- **Objetivo**: lanzamiento en GitHub.
+- **Alcance**: README (capturas, compatibilidad, limitaciones honestas: pestañas, Win10, pantalla completa), CONTRIBUTING, CODE_OF_CONDUCT, licencia, licencias de terceros, plantillas de issues, política de seguridad, release notes.
+- **Dependencias**: F9, F10. **Publicar requiere autorización explícita.**
+- **Criterios de aceptación**: release instalable desde GitHub por un tercero siguiendo el README.
+
+## V1.x
+Letras (tras P-04 y revisión legal), voz (tras P-05 y spike de motores), historial (SQLite), visualizador circular y espectro, extensión de navegador (Chrome/Edge, Native Messaging, solo lectura de Media Session y comandos, permisos mínimos), resultados de búsqueda en la isla (si hay proveedor viable).
+
+## V2 — Ecosistema comunitario (no implementar)
+Web para compartir temas (`.islatheme`), visualizadores y configuraciones; consultar actualizaciones; descubrir integraciones. Requisitos previos: formato de tema estable, firma/moderación de contenido, sistema de plugins con sandbox (WASM o proceso aislado) y permisos declarados. La app debe seguir funcionando sin la plataforma; la instalación de contenido siempre pasará por la misma validación local.
+
+---
+
+## Registro de riesgos
+| ID | Riesgo | Prob. | Impacto | Mitigación |
+|---|---|---|---|---|
+| R-01 | Reproductores exponen menos capacidades de las esperadas en GSMTC | Media | Alto | Spike F1; capacidades dinámicas; UI honesta |
+| R-02 | Cambios en Spotify/Chrome rompen metadatos o timeline (H5) | Media | Medio | Degradación por capacidad; pruebas por versión |
+| R-03 | Tauri/WebView2 supera objetivos de RAM | Media | Alto | Spike medido; plan B WinUI 3 |
+| R-04 | Visualizador no puede aislar el audio del reproductor (Win10; navegador: pestañas y PWA comparten audio — confirmado F1-2) | Alta (Win10) | Medio | Win10: medidor de nivel por app sin captura; global opcional con aviso. Navegador: etiquetar "audio de Chrome" |
+| R-05 | Riesgo legal de letras (licencias, políticas de servicios) | Alta | Alto | Letras en V1.x tras revisión; proveedor licenciado; sin caché |
+| R-06 | Conflictos de atajos globales (Alt+A) | Alta | Bajo | Detección y sugerencias; desactivables |
+| R-07 | SmartScreen bloquea instalador sin firma | Alta | Medio | SignPath Foundation; instrucciones en README |
+| R-08 | Curva de aprendizaje de Rust | Media | Medio | Módulos pequeños, revisión Architect/QA, ejemplos en spikes |
+| R-09 | Alcance excesivo para un desarrollador | Alta | Alto | MVP (D-17); fases con aceptación estricta |
+| R-10 | Fin de ESU Win10 (oct-2027) | Cierta | Bajo | Revisar soporte entonces |
+| R-11 | Foco robado o parpadeo sobre juegos | Media | Alto | `WS_EX_NOACTIVATE`; pruebas con PresentMon; ocultar en exclusiva |
+| R-12 | Mapeo sesión GSMTC → proceso para captura por proceso | Baja (resuelto F1-2) | Medio | Reglas por AUMID (Store / navegador / PWA) + proceso raíz; fallback a medidor |
