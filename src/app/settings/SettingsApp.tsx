@@ -5,7 +5,9 @@ import type { Language } from "../../ipc/bindings/Language";
 import type { Settings } from "../../ipc/bindings/Settings";
 import { getAppInfo, resetSettings, setSettings } from "../../ipc/commands";
 import { useSettingsSnapshot } from "../../ipc/useSettings";
+import { IslandSection } from "./IslandSection";
 import { PlayersSection } from "./PlayersSection";
+import { ShortcutsSection } from "./ShortcutsSection";
 
 const LANGUAGES: Language[] = ["system", "es", "en"];
 
@@ -113,6 +115,19 @@ export function SettingsApp() {
           {t.reset}
         </button>
       </section>
+
+      <IslandSection
+        value={settings.island}
+        onChange={(island) => void save({ ...settings, island })}
+        onSnapshot={setSnapshot}
+        t={t}
+      />
+
+      <ShortcutsSection
+        value={settings.shortcuts}
+        onChange={(shortcuts) => void save({ ...settings, shortcuts })}
+        t={t}
+      />
 
       <PlayersSection
         value={settings.players}

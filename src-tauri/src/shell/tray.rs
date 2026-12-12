@@ -6,7 +6,7 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Wry};
 
 use crate::services::i18n::{Locale, Text, t};
-use crate::shell::actions;
+use crate::shell::{actions, island};
 
 const TRAY_ID: &str = "main";
 const ID_TOGGLE: &str = "toggle-island";
@@ -39,7 +39,7 @@ pub fn create(app: &AppHandle, locale: Locale, island_visible: bool) -> tauri::R
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
-            ID_TOGGLE => actions::toggle_island(app),
+            ID_TOGGLE => island::toggle_from_shortcut(app),
             ID_SETTINGS => actions::open_settings(app),
             ID_QUIT => {
                 log::info!("salida pedida desde la bandeja");
@@ -54,7 +54,7 @@ pub fn create(app: &AppHandle, locale: Locale, island_visible: bool) -> tauri::R
                 ..
             } = event
             {
-                actions::toggle_island(tray.app_handle());
+                island::toggle_from_shortcut(tray.app_handle());
             }
         });
     if let Some(icon) = app.default_window_icon() {

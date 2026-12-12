@@ -12,6 +12,9 @@
     "allow-set-settings",
     "allow-reset-settings",
     "allow-get-app-info",
-    "allow-get-players"
+    "allow-get-players",
+    "allow-get-monitors",
+    "allow-move-island-to-monitor",
+    "allow-get-shortcut-status"
   ]
 }

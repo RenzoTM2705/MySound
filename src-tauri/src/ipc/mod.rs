@@ -7,12 +7,13 @@ use tauri::{AppHandle, Manager, State};
 use ts_rs::TS;
 
 use crate::platform::volume::{self, VolumeChange, VolumeError, VolumeState};
-use crate::platform::window_host;
+use crate::platform::window_host::{self, Content};
 use crate::providers::identity::{ProcessMatch, identify};
 use crate::providers::{CommandError, PlayerCommand};
 use crate::services::i18n::Locale;
 use crate::services::session_manager::PlayersSnapshot;
 use crate::services::settings::Settings;
+use crate::shell::island::{self, ShortcutStatus};
 use crate::shell::players::Players;
 use crate::shell::{AppState, actions};
 
@@ -20,6 +21,10 @@ use crate::shell::{AppState, actions};
 pub const SETTINGS_CHANGED: &str = "settings-changed";
 /// Evento emitido cuando cambian las sesiones de reproducción o la sesión activa.
 pub const PLAYERS_CHANGED: &str = "players-changed";
+/// Evento a la isla: otra ventana pasó a primer plano (contraer si está expandida).
+pub const ISLAND_COLLAPSE: &str = "island-collapse";
+/// Evento con el resultado del registro de los atajos globales.
+pub const SHORTCUTS_CHANGED: &str = "shortcuts-changed";
 
 #[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -146,8 +151,93 @@ pub async fn set_app_volume(
     volume::set_app(&process_of(&players, Some(&id)), change)
 }
 
-/// La interfaz pide el tamaño que necesita su contenido; Rust lo limita y mantiene la isla centrada.
+/// La interfaz informa del tamaño de su contenido y del radio de sus esquinas (px lógicos);
+/// Rust lo limita y coloca la isla según su posición guardada.
 #[tauri::command]
-pub async fn resize_island(app: AppHandle, width: f64, height: f64) {
-    window_host::resize_island(&app, width, height);
+pub async fn resize_island(app: AppHandle, width: f64, height: f64, radius: f64) {
+    island::resize(
+        &app,
+        Content {
+            width,
+            height,
+            radius,
+        },
+    );
+}
+
+/// Empieza a arrastrar la isla (no hace nada si está bloqueada).
+#[tauri::command]
+pub async fn begin_drag(app: AppHandle) {
+    island::begin_drag(&app);
+}
+
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct MonitorInfo {
+    pub name: String,
+    pub width: u32,
+    pub height: u32,
+    /// Escala en % (100, 125, 150…).
+    pub scale: u32,
+    pub primary: bool,
+    /// La isla está en este monitor.
+    pub current: bool,
+}
+
+#[tauri::command]
+pub async fn get_monitors(app: AppHandle) -> Vec<MonitorInfo> {
+    let Some(window) = window_host::island(&app) else {
+        return Vec::new();
+    };
+    let primary = window
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .and_then(|m| m.name().cloned());
+    let current = window
+        .current_monitor()
+        .ok()
+        .flatten()
+        .and_then(|m| m.name().cloned());
+    window
+        .available_monitors()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|m| {
+            let name = m.name()?.clone();
+            Some(MonitorInfo {
+                width: m.size().width,
+                height: m.size().height,
+                scale: (m.scale_factor() * 100.0).round() as u32,
+                primary: primary.as_ref() == Some(&name),
+                current: current.as_ref() == Some(&name),
+                name,
+            })
+        })
+        .collect()
+}
+
+/// Lleva la isla arriba en el centro del monitor elegido y lo guarda.
+#[tauri::command]
+pub async fn move_island_to_monitor(
+    app: AppHandle,
+    name: String,
+) -> Result<SettingsSnapshot, String> {
+    let window = window_host::island(&app).ok_or("sin isla")?;
+    let state = app.state::<AppState>();
+    let scale = state.settings.get().island.scale;
+    let position =
+        window_host::top_center_on(&window, &name, scale).ok_or("monitor no encontrado")?;
+    let saved = state
+        .settings
+        .update(|s| s.island.position = Some(position))
+        .map_err(|e| e.to_string())?;
+    actions::apply(&app, &saved);
+    Ok(actions::snapshot(&app))
+}
+
+#[tauri::command]
+pub fn get_shortcut_status(app: AppHandle) -> ShortcutStatus {
+    island::shortcut_status(&app)
 }

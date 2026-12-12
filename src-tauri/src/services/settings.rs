@@ -33,17 +33,131 @@ pub enum Language {
     En,
 }
 
+/// Posición guardada de la isla: centro de la isla compacta en fracciones (0–10 000) del área de
+/// trabajo del monitor. Fracciones y no píxeles para sobrevivir a cambios de resolución y escala.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct IslandPosition {
+    /// Nombre de dispositivo del monitor (p. ej. `\\.\DISPLAY1`).
+    pub monitor: String,
+    pub x: u16,
+    pub y: u16,
+}
+
+/// Qué hace la isla sobre una aplicación a pantalla completa **sin bordes** (RF-FS-01).
+/// En exclusiva o modo presentación siempre se oculta (D-08).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum BorderlessBehavior {
+    #[default]
+    Show,
+    Hide,
+}
+
+/// Fondo de la isla. `Acrylic` usa el desenfoque del sistema (Windows 11 22H2 o posterior).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum Backdrop {
+    #[default]
+    Solid,
+    Acrylic,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
 #[ts(export)]
 pub struct IslandSettings {
     /// La isla se muestra (también se cambia desde la bandeja).
     pub visible: bool,
+    /// `None`: arriba en el centro del monitor principal.
+    pub position: Option<IslandPosition>,
+    /// Bloqueada: no se puede arrastrar (RF-ISLA-03).
+    pub locked: bool,
+    /// Escala en % (75–150, RF-ISLA-04).
+    pub scale: u16,
+    /// Opacidad en % (50–100).
+    pub opacity: u8,
+    /// Opacidad tras un rato sin interacción, en % (30–100). Igual a `opacity` = desactivada.
+    pub idle_opacity: u8,
+    /// Expandir al pasar el ratón (RF-ISLA-07).
+    pub hover_expand: bool,
+    /// Contraer tras estos segundos sin el ratón encima (0 = nunca; RF-ISLA-08).
+    pub collapse_seconds: u16,
+    pub borderless: BorderlessBehavior,
+    pub backdrop: Backdrop,
 }
 
 impl Default for IslandSettings {
     fn default() -> Self {
-        Self { visible: true }
+        Self {
+            visible: true,
+            position: None,
+            locked: false,
+            scale: 100,
+            opacity: 100,
+            idle_opacity: 100,
+            hover_expand: false,
+            collapse_seconds: 5,
+            borderless: BorderlessBehavior::Show,
+            backdrop: Backdrop::Solid,
+        }
+    }
+}
+
+impl IslandSettings {
+    fn sanitize(&mut self) {
+        self.scale = (self.scale.clamp(75, 150) / 5) * 5;
+        self.opacity = self.opacity.clamp(50, 100);
+        self.idle_opacity = self.idle_opacity.clamp(30, 100);
+        self.collapse_seconds = self.collapse_seconds.min(600);
+        if let Some(p) = &mut self.position {
+            p.monitor = truncate(p.monitor.trim(), MAX_TEXT);
+            p.x = p.x.min(10_000);
+            p.y = p.y.min(10_000);
+        }
+    }
+}
+
+/// Atajos globales (RF-KEY) como texto `"Ctrl+Alt+A"`; `None` = desactivado.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export)]
+pub struct ShortcutSettings {
+    pub open_settings: Option<String>,
+    pub toggle_island: Option<String>,
+    pub play_pause: Option<String>,
+    pub next: Option<String>,
+    pub previous: Option<String>,
+}
+
+impl Default for ShortcutSettings {
+    fn default() -> Self {
+        Self {
+            // P-07: Alt+A como pidió el usuario; se avisa del conflicto si otra app lo tiene.
+            open_settings: Some("Alt+A".into()),
+            toggle_island: Some("Ctrl+Alt+I".into()),
+            // Los teclados ya tienen teclas multimedia: desactivados por defecto.
+            play_pause: None,
+            next: None,
+            previous: None,
+        }
+    }
+}
+
+impl ShortcutSettings {
+    fn sanitize(&mut self) {
+        for s in [
+            &mut self.open_settings,
+            &mut self.toggle_island,
+            &mut self.play_pause,
+            &mut self.next,
+            &mut self.previous,
+        ] {
+            *s = s.as_deref().and_then(crate::services::hotkey::normalize);
+        }
     }
 }
 
@@ -108,12 +222,15 @@ pub struct Settings {
     pub language: Language,
     pub island: IslandSettings,
     pub players: PlayerSettings,
+    pub shortcuts: ShortcutSettings,
 }
 
 impl Settings {
     /// Normaliza valores que llegan del disco o de la interfaz.
     pub fn sanitize(&mut self) {
+        self.island.sanitize();
         self.players.sanitize();
+        self.shortcuts.sanitize();
     }
 }
 
@@ -124,6 +241,7 @@ impl Default for Settings {
             language: Language::default(),
             island: IslandSettings::default(),
             players: PlayerSettings::default(),
+            shortcuts: ShortcutSettings::default(),
         }
     }
 }
@@ -447,6 +565,30 @@ mod tests {
         assert_eq!(saved.players.priorities.len(), MAX_PRIORITIES);
         assert_eq!(saved.players.priorities[0].app_id, "app0");
         assert_eq!(saved.players.priorities[0].name.chars().count(), MAX_TEXT);
+    }
+
+    #[test]
+    fn island_values_are_clamped_and_shortcuts_normalized() {
+        let d = dir();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        let mut s = store.get();
+        s.island.scale = 999;
+        s.island.opacity = 0;
+        s.island.idle_opacity = 0;
+        s.island.position = Some(IslandPosition {
+            monitor: "m".into(),
+            x: 60_000,
+            y: 5,
+        });
+        s.shortcuts.toggle_island = Some(" alt + ctrl + i ".into());
+        s.shortcuts.next = Some("Ctrl+Nope".into());
+        let saved = store.set(s).unwrap();
+        assert_eq!(saved.island.scale, 150);
+        assert_eq!(saved.island.opacity, 50);
+        assert_eq!(saved.island.idle_opacity, 30);
+        assert_eq!(saved.island.position.unwrap().x, 10_000);
+        assert_eq!(saved.shortcuts.toggle_island.as_deref(), Some("Ctrl+Alt+I"));
+        assert_eq!(saved.shortcuts.next, None);
     }
 
     #[test]

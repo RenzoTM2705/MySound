@@ -12,10 +12,10 @@ mod shell;
 use tauri::{Manager, RunEvent};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind};
 
-use crate::platform::window_host;
 use crate::services::i18n;
 use crate::services::paths::DataDirs;
 use crate::services::settings::{LoadOutcome, SettingsStore};
+use crate::shell::island::{self, IslandRuntime};
 use crate::shell::players::Players;
 use crate::shell::{AppState, actions, tray};
 
@@ -51,6 +51,7 @@ pub fn run() {
             dirs,
         })
         .manage(Players::default())
+        .manage(IslandRuntime::default())
         .invoke_handler(tauri::generate_handler![
             ipc::get_settings,
             ipc::set_settings,
@@ -65,6 +66,10 @@ pub fn run() {
             ipc::set_system_volume,
             ipc::set_app_volume,
             ipc::resize_island,
+            ipc::begin_drag,
+            ipc::get_monitors,
+            ipc::move_island_to_monitor,
+            ipc::get_shortcut_status,
         ])
         .setup(move |app| {
             let handle = app.handle();
@@ -77,7 +82,7 @@ pub fn run() {
             log_outcome(&outcome);
             let settings = state.settings.get();
             let locale = i18n::resolve(settings.language);
-            window_host::create_island(handle, settings.island.visible)?;
+            island::setup(handle)?;
             tray::create(handle, locale, settings.island.visible)?;
             Players::start(handle);
             Ok(())

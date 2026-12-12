@@ -1,15 +1,22 @@
-//! Creación y visibilidad de ventanas (base de F2; F3 añade arrastre, monitores, orientación y blur).
+//! Ventanas de la app (F2 + F3): isla flotante y configuración.
 //!
 //! Reglas medidas en los spikes:
 //! - La isla se crea desde Rust con `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` y `HWND_TOPMOST`, y se muestra
 //!   con `SW_SHOWNOACTIVATE`: `window.show()` de Tauri la activaría y robaría el foco (F1-3, D-19).
-//! - Todas las ventanas usan los mismos argumentos de WebView2 (D-23) para compartir un único entorno
-//!   (argumentos distintos crearían procesos de WebView2 separados).
-//! - La ventana de configuración se crea bajo demanda y se destruye al cerrarla.
+//! - Todas las ventanas usan los mismos argumentos de WebView2 (D-23) para compartir un único entorno.
+//! - La configuración se crea bajo demanda y se destruye al cerrarla.
+//!
+//! Geometría (F3): todo en píxeles físicos del monitor de destino (`services::geometry`), para que la
+//! isla tenga el mismo tamaño lógico en monitores con escalas distintas. La interfaz informa del
+//! tamaño de su contenido en px CSS (= px lógicos) y del radio de sus esquinas.
 
-use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewUrl, WebviewWindow};
+use tauri::{
+    AppHandle, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
+};
 
+use crate::services::geometry::{self, FRACTION, Rect};
 use crate::services::i18n::{Locale, Text, t};
+use crate::services::settings::{Backdrop, IslandPosition, IslandSettings};
 
 pub const ISLAND: &str = "island";
 pub const SETTINGS: &str = "settings";
@@ -18,14 +25,36 @@ pub const SETTINGS: &str = "settings";
 const WEBVIEW_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
      --disable-gpu --enable-features=NetworkServiceInProcess2";
 
-const ISLAND_SIZE: (f64, f64) = (240.0, 44.0);
-const ISLAND_TOP_MARGIN: f64 = 8.0;
+/// Tamaño de la isla compacta (px lógicos a escala 100 %); también el inicial.
+pub const COMPACT_SIZE: (f64, f64) = (300.0, 44.0);
+/// Límites del tamaño que puede pedir la interfaz (px lógicos, ya escalados).
+const ISLAND_MIN: (f64, f64) = (120.0, 28.0);
+const ISLAND_MAX: (f64, f64) = (720.0, 780.0);
 
-pub fn create_island(app: &AppHandle, visible: bool) -> tauri::Result<()> {
+/// Lo que la interfaz mide de sí misma.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Content {
+    pub width: f64,
+    pub height: f64,
+    /// Radio de las esquinas en px lógicos (para recortar el desenfoque, R-13).
+    pub radius: f64,
+}
+
+impl Default for Content {
+    fn default() -> Self {
+        Self {
+            width: COMPACT_SIZE.0,
+            height: COMPACT_SIZE.1,
+            radius: COMPACT_SIZE.1 / 2.0,
+        }
+    }
+}
+
+pub fn create_island(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let window =
         tauri::WebviewWindowBuilder::new(app, ISLAND, WebviewUrl::App("island.html".into()))
             .title("Isla Musical")
-            .inner_size(ISLAND_SIZE.0, ISLAND_SIZE.1)
+            .inner_size(COMPACT_SIZE.0, COMPACT_SIZE.1)
             .transparent(true)
             .decorations(false)
             .always_on_top(true)
@@ -37,52 +66,137 @@ pub fn create_island(app: &AppHandle, visible: bool) -> tauri::Result<()> {
             .additional_browser_args(WEBVIEW_ARGS)
             .build()?;
     apply_island_styles(&window);
-    place_top_center(&window)?;
-    if visible {
-        show_without_activating(&window);
-    }
-    Ok(())
+    Ok(window)
 }
 
-/// Límites del tamaño que puede pedir la interfaz (px lógicos).
-const ISLAND_MIN: (f64, f64) = (160.0, 36.0);
-const ISLAND_MAX: (f64, f64) = (480.0, 520.0);
+pub fn island(app: &AppHandle) -> Option<WebviewWindow> {
+    app.get_webview_window(ISLAND)
+}
 
-/// Cambia el tamaño de la isla conservando su centro horizontal y su borde superior.
-pub fn resize_island(app: &AppHandle, width: f64, height: f64) {
-    let Some(window) = app.get_webview_window(ISLAND) else {
-        return;
-    };
-    if !width.is_finite() || !height.is_finite() {
-        return;
+pub fn set_island_visible(window: &WebviewWindow, visible: bool) {
+    if visible {
+        show_without_activating(window);
+    } else if let Err(e) = window.hide() {
+        log::warn!("no se pudo ocultar la isla: {e}");
     }
-    let w = width.clamp(ISLAND_MIN.0, ISLAND_MAX.0).round();
-    let h = height.clamp(ISLAND_MIN.1, ISLAND_MAX.1).round();
+}
+
+/// Valida lo que pide la interfaz (entrada no confiable).
+pub fn clamp_content(c: Content) -> Option<Content> {
+    if !(c.width.is_finite() && c.height.is_finite() && c.radius.is_finite()) {
+        return None;
+    }
+    let width = c.width.clamp(ISLAND_MIN.0, ISLAND_MAX.0).round();
+    let height = c.height.clamp(ISLAND_MIN.1, ISLAND_MAX.1).round();
+    Some(Content {
+        width,
+        height,
+        radius: c.radius.clamp(0.0, height / 2.0),
+    })
+}
+
+fn same_name(m: &Monitor, name: &str) -> bool {
+    m.name().is_some_and(|n| n == name)
+}
+
+/// Monitor guardado si sigue conectado; si no, el principal (RF-ISLA-11).
+fn target_monitor(window: &WebviewWindow, position: Option<&IslandPosition>) -> Option<Monitor> {
+    let monitors = window.available_monitors().ok()?;
+    position
+        .and_then(|p| monitors.iter().find(|m| same_name(m, &p.monitor)).cloned())
+        .or_else(|| window.primary_monitor().ok().flatten())
+        .or_else(|| monitors.into_iter().next())
+}
+
+fn work_rect(m: &Monitor) -> Rect {
+    let a = m.work_area();
+    Rect {
+        x: a.position.x as f64,
+        y: a.position.y as f64,
+        w: a.size.width as f64,
+        h: a.size.height as f64,
+    }
+}
+
+/// Coloca la isla según la configuración y el tamaño de su contenido.
+pub fn layout(window: &WebviewWindow, island: &IslandSettings, content: Content) {
     let result = (|| -> tauri::Result<()> {
-        let scale = window.scale_factor()?;
-        let pos = window.outer_position()?.to_logical::<f64>(scale);
-        let size = window.outer_size()?.to_logical::<f64>(scale);
-        if (size.width - w).abs() < 0.5 && (size.height - h).abs() < 0.5 {
+        let Some(monitor) = target_monitor(window, island.position.as_ref()) else {
             return Ok(());
-        }
-        let center = pos.x + size.width / 2.0;
-        window.set_size(LogicalSize::new(w, h))?;
-        window.set_position(LogicalPosition::new(center - w / 2.0, pos.y))?;
+        };
+        let scale = monitor.scale_factor();
+        let work = work_rect(&monitor);
+        let size = (content.width * scale, content.height * scale);
+        let compact_h = COMPACT_SIZE.1 * island.scale as f64 / 100.0 * scale;
+        // La posición guardada solo vale si su monitor sigue conectado.
+        let center = island
+            .position
+            .as_ref()
+            .filter(|p| same_name(&monitor, &p.monitor))
+            .map(|p| (p.x as f64 / FRACTION, p.y as f64 / FRACTION));
+        let r = geometry::place(work, size, compact_h, scale, center);
+        // Primero la posición (puede cambiar de monitor y de DPI) y después el tamaño físico.
+        window.set_position(PhysicalPosition::new(
+            r.x.round() as i32,
+            r.y.round() as i32,
+        ))?;
+        window.set_size(PhysicalSize::new(r.w.round() as u32, r.h.round() as u32))?;
+        apply_shape(window, island.backdrop, r.w, r.h, content.radius * scale);
         Ok(())
     })();
     if let Err(e) = result {
-        log::warn!("no se pudo redimensionar la isla: {e}");
+        log::warn!("no se pudo colocar la isla: {e}");
     }
 }
 
-pub fn set_island_visible(app: &AppHandle, visible: bool) {
-    if let Some(window) = app.get_webview_window(ISLAND) {
-        if visible {
-            show_without_activating(&window);
-        } else if let Err(e) = window.hide() {
-            log::warn!("no se pudo ocultar la isla: {e}");
-        }
-    }
+/// Tras arrastrar: ajuste magnético en el monitor donde quedó el centro y posición a guardar.
+pub fn settle_after_drag(window: &WebviewWindow) -> Option<IslandPosition> {
+    let pos = window.outer_position().ok()?;
+    let size = window.outer_size().ok()?;
+    let rect = Rect {
+        x: pos.x as f64,
+        y: pos.y as f64,
+        w: size.width as f64,
+        h: size.height as f64,
+    };
+    let monitor = window
+        .available_monitors()
+        .ok()?
+        .into_iter()
+        .find(|m| work_rect(m).contains(rect.center()))
+        .or_else(|| window.current_monitor().ok().flatten())?;
+    let work = work_rect(&monitor);
+    let snapped = geometry::snap(work, rect, monitor.scale_factor());
+    let (x, y) = geometry::to_fractions(work, snapped);
+    Some(IslandPosition {
+        monitor: monitor.name()?.clone(),
+        x,
+        y,
+    })
+}
+
+/// Posición arriba-centro en un monitor concreto (selector de la configuración).
+pub fn top_center_on(
+    window: &WebviewWindow,
+    monitor_name: &str,
+    scale_pct: u16,
+) -> Option<IslandPosition> {
+    let monitor = window
+        .available_monitors()
+        .ok()?
+        .into_iter()
+        .find(|m| same_name(m, monitor_name))?;
+    let scale = monitor.scale_factor();
+    let work = work_rect(&monitor);
+    let factor = scale_pct as f64 / 100.0 * scale;
+    let compact = (COMPACT_SIZE.0 * factor, COMPACT_SIZE.1 * factor);
+    let r = geometry::place(work, compact, compact.1, scale, None);
+    let (x, y) = geometry::to_fractions(work, r);
+    Some(IslandPosition {
+        monitor: monitor_name.to_string(),
+        x,
+        y,
+    })
 }
 
 /// Abre la configuración o la trae al frente si ya existe.
@@ -95,8 +209,8 @@ pub fn open_settings(app: &AppHandle, locale: Locale) -> tauri::Result<()> {
     }
     tauri::WebviewWindowBuilder::new(app, SETTINGS, WebviewUrl::App("settings.html".into()))
         .title(t(locale, Text::SettingsTitle))
-        .inner_size(560.0, 480.0)
-        .min_inner_size(420.0, 360.0)
+        .inner_size(640.0, 680.0)
+        .min_inner_size(460.0, 400.0)
         .center()
         .focused(true)
         .additional_browser_args(WEBVIEW_ARGS)
@@ -110,25 +224,11 @@ pub fn retitle_settings(app: &AppHandle, locale: Locale) {
     }
 }
 
-fn place_top_center(window: &WebviewWindow) -> tauri::Result<()> {
-    let monitor = window.current_monitor()?.or(window.primary_monitor()?);
-    if let Some(m) = monitor {
-        let scale = m.scale_factor();
-        let area = m.work_area();
-        let x = area.position.x as f64 / scale;
-        let y = area.position.y as f64 / scale;
-        let w = area.size.width as f64 / scale;
-        let (iw, ih) = ISLAND_SIZE;
-        window.set_size(LogicalSize::new(iw, ih))?;
-        window.set_position(LogicalPosition::new(
-            x + (w - iw) / 2.0,
-            y + ISLAND_TOP_MARGIN,
-        ))?;
-    }
-    Ok(())
+/// HWND de la isla como entero (para comparar monitores en el hilo del escritorio).
+pub fn hwnd_of(window: &WebviewWindow) -> Option<isize> {
+    window.hwnd().ok().map(|h| h.0 as isize)
 }
 
-#[cfg(windows)]
 fn apply_island_styles(window: &WebviewWindow) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -159,20 +259,63 @@ fn apply_island_styles(window: &WebviewWindow) {
     }
 }
 
-#[cfg(not(windows))]
-fn apply_island_styles(_window: &WebviewWindow) {}
+/// Fondo del sistema y forma de la ventana (R-13).
+///
+/// - `Solid`: sin efecto de DWM ni región; la interfaz pinta el fondo con esquinas suavizadas.
+/// - `Acrylic`: desenfoque del sistema (`DWMSBT_TRANSIENTWINDOW`, Windows 11 22H2+). DWM lo pinta en
+///   todo el rectángulo, así que se recorta con una región redondeada del radio de la interfaz.
+///   En sistemas sin soporte (Windows 10) la llamada falla y queda el fondo sólido.
+fn apply_shape(window: &WebviewWindow, backdrop: Backdrop, w: f64, h: f64, radius: f64) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::Graphics::Dwm::{
+        DWM_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
+        DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
+    };
+    use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, HRGN, SetWindowRgn};
+    use windows::Win32::UI::Controls::MARGINS;
+
+    let Ok(raw) = window.hwnd() else {
+        return;
+    };
+    let hwnd = HWND(raw.0 as _);
+    unsafe {
+        let (kind, margin) = match backdrop {
+            Backdrop::Solid => (DWMSBT_NONE, 0),
+            Backdrop::Acrylic => (DWMSBT_TRANSIENTWINDOW, -1),
+        };
+        let applied = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_SYSTEMBACKDROP_TYPE,
+            &kind as *const DWM_SYSTEMBACKDROP_TYPE as *const _,
+            size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
+        )
+        .is_ok();
+        let m = MARGINS {
+            cxLeftWidth: margin,
+            cxRightWidth: margin,
+            cyTopHeight: margin,
+            cyBottomHeight: margin,
+        };
+        let _ = DwmExtendFrameIntoClientArea(hwnd, &m);
+        if backdrop == Backdrop::Acrylic && applied {
+            let d = (radius * 2.0).round() as i32;
+            let region = CreateRoundRectRgn(0, 0, w.round() as i32 + 1, h.round() as i32 + 1, d, d);
+            // La ventana pasa a ser dueña de la región: no se libera aquí.
+            let _ = SetWindowRgn(hwnd, Some(region), true);
+        } else {
+            let _ = SetWindowRgn(hwnd, Some(HRGN::default()), true);
+        }
+    }
+}
 
 fn show_without_activating(window: &WebviewWindow) {
-    #[cfg(windows)]
-    {
-        use windows::Win32::Foundation::HWND;
-        use windows::Win32::UI::WindowsAndMessaging::{SW_SHOWNOACTIVATE, ShowWindow};
-        if let Ok(raw) = window.hwnd() {
-            unsafe {
-                let _ = ShowWindow(HWND(raw.0 as _), SW_SHOWNOACTIVATE);
-            }
-            return;
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{SW_SHOWNOACTIVATE, ShowWindow};
+    if let Ok(raw) = window.hwnd() {
+        unsafe {
+            let _ = ShowWindow(HWND(raw.0 as _), SW_SHOWNOACTIVATE);
         }
+        return;
     }
     let _ = window.show();
 }

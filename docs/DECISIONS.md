@@ -11,7 +11,7 @@
 | D-02 | Núcleo separado de integraciones: trait `PlayerProvider` + `Capabilities` | C | Requisito; la UI muestra "no disponible" por capacidad | Todos | — |
 | D-03 | Sin plugins externos en V1; proveedores internos compilados | C | Requisito; seguridad | providers | D-02 |
 | D-04 | Stack: Tauri 2 + Rust + React/TS/Tailwind; plan B C# + WinUI 3 si la RAM privada en compacta supera 120 MB | C (2026-12-12, spike F1-3) | Medido: CPU 0,03 % en reposo y 0,8–1,1 % con visualizador a 60 fps; RAM privada 85–93 MB con la configuración de WebView2 de D-23 (146–165 MB sin ella) | Todo | D-23 |
-| D-23 | WebView2 de la isla con `--disable-gpu` y `NetworkServiceInProcess2`; ventana creada desde Rust y mostrada con `SW_SHOWNOACTIVATE` | P (validar DPI alto en F3) | F1-3: −55 MB de RAM sin pérdida visual y con menos CPU; `window.show()` de Tauri roba el foco | window_host, rendimiento | F3 |
+| D-23 | WebView2 de la isla con `--disable-gpu` y `NetworkServiceInProcess2`; ventana creada desde Rust y mostrada con `SW_SHOWNOACTIVATE` | C (F3: validado en release) | F1-3: −55 MB de RAM sin pérdida visual y con menos CPU; `window.show()` de Tauri roba el foco | window_host, rendimiento | F3 |
 | D-05 | No usar Spotify Web API/SDK ni APIs no oficiales | C | TRD H1, H2; ronda 1 del usuario | search, lyrics | — |
 | D-06 | Búsqueda V1 por traspaso (deep link/URL) | C | D-05, TRD H8; ronda 1 | features::search | D-05 |
 | D-07 | Visualizador: Win11 = captura por proceso (árbol desde la raíz) → espectro; Win10 = nivel por aplicación con el medidor de sesión (sin captura) por defecto, espectro global opcional con consentimiento. Captura solo con visualizador visible y sesión en Playing; parada tras 3–5 s de silencio; AGC en el núcleo | C en Win11 (spike F1-2); P en Win10 (pendiente de probar) | F1-2: aislamiento verificado, CPU < 0,1 % total, 12 MB; medidor de sesión como alternativa sin captura | audio_capture, visualizer, UX | Prueba en Win10 |
@@ -31,6 +31,7 @@
 | D-25 | Package manager pnpm (fijado en `packageManager`); TypeScript 6 (TS 7 nativo aún sin API para typescript-eslint) | C (F2) | Cierra P-10 | UI, CI | — |
 | D-26 | Tipos IPC Rust → TS con `ts-rs` (se regeneran con `cargo test`; el CI comprueba que estén al día); comandos con permisos por ventana (`AppManifest` + capabilities) | C (F2) | `ts-rs` estable frente a `tauri-specta` en RC; la isla no puede modificar settings | ipc | — |
 | D-27 | Reproductores (F4): proveedor GSMTC en un hilo propio dirigido por eventos; portada reducida a 128 px JPEG en memoria y entregada bajo demanda (`get_artwork`); volumen por aplicación localizando las sesiones de audio por la ruta del ejecutable (exe o paquete de Store); la isla pide su tamaño según el contenido y Rust lo limita y mantiene el centro | C (F4) | Sin sondeo ni datos en disco; evita una dependencia de base64; F1-2 ya resolvió AUMID → proceso | providers, platform::volume, UI | D-01, D-21 |
+| D-28 | Ventana (F3): geometría en píxeles físicos y posición como fracciones del área de trabajo de un monitor por nombre; arrastre con el bucle de movimiento del sistema; un hilo `desktop` con hooks WinEvent, `RegisterHotKey` y escucha de pantallas, cuyos eventos se atienden en el hilo principal; atajos sin dependencia nueva (no `tauri-plugin-global-shortcut`); desenfoque opcional recortado con región redondeada (R-13) | C (F3) | Sin sondeo en reposo; mismo tamaño lógico con DPI mixto; el plugin de atajos no informa del conflicto por combinación; tocar ventanas desde otro hilo causó un bloqueo mutuo en las pruebas | platform::desktop, window_host, shell::island | D-08, D-23 |
 | D-24 | Firma: primera versión sin Authenticode (checksums SHA-256 + minisign), solicitar SignPath Foundation después; solo dependencias con licencia OSI, verificadas en CI desde F2 | P (F1-5) | SignPath exige proyecto ya publicado, reputación, MFA, compilación verificable, aprobación manual por versión y ningún componente propietario; el certificado sale a nombre de SignPath Foundation | distribución, CI, D-14 | F10 |
 
 ## Descartado
@@ -59,6 +60,7 @@ Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), Tauri con `--di
 
 ## Historial de cambios
 - 2026-12-12 — Registro inicial tras la ronda 1 de preguntas (D-04, D-05, D-06, D-15, D-17 confirmadas por el usuario).
+- 2026-12-12 — F3 (ventana): D-08 implementada; D-23 validada en release; nueva D-28; R-13 mitigado.
 - 2026-12-12 — F4 (reproductores): D-02 y D-21 implementados (gracia de 1,5 s); nueva D-27.
 - 2026-12-12 — F2 (base de la app): D-09 y D-12 implementados; D-25 (pnpm, TS 6) y D-26 (ts-rs, permisos por ventana); P-10 cerrada.
 - 2026-12-12 — Spike F1-5: D-13 provisional (LRCLIB opt-in), X-07 (Musixmatch), D-24 (firma tras la primera versión; solo licencias OSI).

@@ -1,10 +1,12 @@
 // Envoltorios tipados de los comandos de Rust (src-tauri/src/ipc). Los tipos vienen de ts-rs.
 import { invoke } from "@tauri-apps/api/core";
 import type { AppInfo } from "./bindings/AppInfo";
+import type { MonitorInfo } from "./bindings/MonitorInfo";
 import type { PlayerCommand } from "./bindings/PlayerCommand";
 import type { PlayersSnapshot } from "./bindings/PlayersSnapshot";
 import type { Settings } from "./bindings/Settings";
 import type { SettingsSnapshot } from "./bindings/SettingsSnapshot";
+import type { ShortcutStatus } from "./bindings/ShortcutStatus";
 import type { VolumeChange } from "./bindings/VolumeChange";
 import type { VolumeState } from "./bindings/VolumeState";
 
@@ -28,5 +30,12 @@ export const setSystemVolume = (change: VolumeChange) => invoke<void>("set_syste
 export const setAppVolume = (id: string, change: VolumeChange) =>
   invoke<void>("set_app_volume", { id, change });
 
-export const resizeIsland = (width: number, height: number) =>
-  invoke<void>("resize_island", { width, height });
+/** Tamaño del contenido y radio de sus esquinas en px CSS (= px lógicos). */
+export const resizeIsland = (width: number, height: number, radius: number) =>
+  invoke<void>("resize_island", { width, height, radius });
+/** Debe llamarse con el botón del ratón pulsado. No hace nada si la isla está bloqueada. */
+export const beginDrag = () => invoke<void>("begin_drag");
+export const getMonitors = () => invoke<MonitorInfo[]>("get_monitors");
+export const moveIslandToMonitor = (name: string) =>
+  invoke<SettingsSnapshot>("move_island_to_monitor", { name });
+export const getShortcutStatus = () => invoke<ShortcutStatus>("get_shortcut_status");
