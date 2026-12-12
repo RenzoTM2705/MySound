@@ -142,7 +142,7 @@ Web para compartir temas (`.islatheme`), visualizadores y configuraciones; consu
 | R-05 | Riesgo legal de letras (licencias, políticas de servicios) | Alta | Alto | Letras en V1.x tras revisión; proveedor licenciado; sin caché |
 | R-06 | Conflictos de atajos globales (Alt+A) | Alta | Bajo | Detección y sugerencias; desactivables |
 | R-07 | SmartScreen bloquea instalador sin firma | Alta | Medio | SignPath Foundation; instrucciones en README |
-| R-08 | Curva de aprendizaje de Rust | Media | Medio | Módulos pequeños, revisión Architect/QA, ejemplos en spikes |
+| R-08 | Curva de aprendizaje de Rust | Media | Medio | Módulos pequeños, revisión de código y ejemplos en spikes |
 | R-09 | Alcance excesivo para un desarrollador | Alta | Alto | MVP (D-17); fases con aceptación estricta |
 | R-10 | Fin de ESU Win10 (oct-2027) | Cierta | Bajo | Revisar soporte entonces |
 | R-11 | Foco robado o parpadeo sobre juegos | Media | Alto | `WS_EX_NOACTIVATE`; pruebas con PresentMon; ocultar en exclusiva |
