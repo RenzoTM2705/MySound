@@ -69,12 +69,25 @@ Lee antes de trabajar: `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `docs/DECI
 7. Leer `HANDOFF.md` y `CURRENT_TASK.md`, verificar el repo y continuar desde la próxima acción.
 
 ## Comandos
-**Estado actual (F0): el proyecto todavía no está inicializado.** No existen `package.json`, `Cargo.toml` ni scripts; no ejecutes ninguno de los comandos siguientes hasta que existan. El package manager de Node está **pendiente de confirmar** (pnpm propuesto) al iniciar F1/F2.
+Package manager: **pnpm** (fijado en `package.json` → `packageManager`). Rust en `src-tauri/`.
 
-Previstos (se confirmarán al inicializar):
-- Frontend: `pnpm install`, `pnpm run dev`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test` (Vitest).
-- Núcleo Rust: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, `cargo audit`.
-- App: `pnpm tauri dev`, `pnpm tauri build`.
+| Qué | Comando (desde la raíz salvo indicación) |
+|---|---|
+| Instalar dependencias | `pnpm install` |
+| Desarrollo (app completa) | `pnpm tauri dev` |
+| Tipos TS | `pnpm typecheck` |
+| Lint UI | `pnpm lint` |
+| Tests UI (Vitest) | `pnpm test` |
+| Formato Rust | `cargo fmt --check` (en `src-tauri/`) |
+| Lint Rust | `cargo clippy --all-targets -- -D warnings` (en `src-tauri/`) |
+| Tests Rust + regenerar tipos IPC | `cargo test` (en `src-tauri/`; escribe `src/ipc/bindings/`, que se versiona) |
+| Licencias de dependencias | `cargo deny check licenses bans sources` (en `src-tauri/`) |
+| Compilación release | `pnpm tauri build` (instalador desactivado hasta F10) |
+
+Notas:
+- `cargo test`/`clippy` necesitan `dist/`: ejecutar antes `pnpm exec vite build` (o `pnpm build`).
+- Los tipos de `src/ipc/bindings/` no se editan a mano; el CI falla si no coinciden con Rust.
+- Modo portable para pruebas: crear un archivo vacío `portable` junto al `.exe` (datos en `.\data\`).
 
 No generes ni mezcles lockfiles. No inventes comandos: usa los scripts reales del repositorio.
 

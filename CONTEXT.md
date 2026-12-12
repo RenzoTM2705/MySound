@@ -68,27 +68,30 @@ Principios:
 ## Revisión de la plantilla `Plantillas-Proyectos`
 Origen: `E:\Proyectos\Plantillas-Proyectos\Proyectos\`. Aplicadas: `AGENTS.md` (adaptado a escritorio), `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `SKILLS.md`, `QUALITY_CHECKLIST.md` y `SECURITY_CHECKLIST.md` (con secciones N/A marcadas), `UX_TEMPLATE.md` → `docs/UX.md`, `.agent-state/`. La configuración de OpenCode (`opencode.jsonc`, `.opencode/`) se retiró el 2026-12-12 por no usarse. No copiadas por no aplicar: `BACKEND_CHECKLIST.md` (sin servidor), `SEO_LAUNCH_CHECKLIST.md` (no es web; reconsiderar en V2), `README.md` de la plantilla (manual de la maestra). Documentos de `docs/` según la regla de "proyecto con varios módulos": PRD, TRD, UX, FLOW, IMPLEMENTATION_PLAN, DECISIONS.
 
-## Estructura de carpetas (prevista, se crea en F2)
+## Estructura de carpetas (creada en F2)
 ```text
+island.html, settings.html # una página por ventana (Vite multipágina)
 src-tauri/                 # Núcleo Rust
   src/
-    main.rs                # arranque, tray, single-instance
-    ipc/                   # comandos y eventos Tauri (contrato con la UI)
-    core/                  # session_manager, island_state, governor, settings, theme, history
-    providers/             # PlayerProvider + smtc/
-    platform/windows/      # window_host, fullscreen, hotkeys, audio_capture, volume
-    features/              # search (handoff), lyrics, voice (V1.x)
+    lib.rs                 # arranque: rutas → settings → log → instancia única → isla + bandeja
+    ipc/                   # comandos y eventos Tauri (contrato con la UI; tipos exportados con ts-rs)
+    services/              # lógica sin ventanas y probada: settings, paths (portable), i18n
+                           #   (previsto como core/; renombrado para no chocar con el crate `core`)
+    platform/              # Windows: window_host (F3 añade fullscreen, hotkeys, audio, volume)
+    shell/                 # AppState, acciones compartidas, bandeja
+    (providers/, features/ llegan en F4 y siguientes)
+  capabilities/            # permisos por ventana: la isla solo lee, la configuración escribe
+  deny.toml                # licencias OSI (D-24)
 src/                       # UI React
-  app/                     # ventanas (island, settings), providers
-  components/              # componentes de UI reutilizables
-  features/                # island, sessions, controls, visualizer, settings, themes, search
-  stores/                  # Zustand
-  ipc/                     # tipos y wrappers de comandos/eventos
-  styles/                  # tokens y Tailwind
-schemas/                   # JSON Schema de settings y temas (fuente única)
+  app/island, app/settings # ventanas
+  i18n/                    # textos es/en (es.ts es la fuente de las claves)
+  ipc/                     # envoltorios tipados; bindings/ generado por ts-rs (no editar)
+  styles/                  # Tailwind
+.github/workflows/ci.yml   # CI: UI, Rust y licencias
+spikes/                    # prototipos desechables de F1 (no forman parte de la app)
 docs/
 ```
-No crear carpetas vacías antes de necesitarlas.
+No crear carpetas vacías antes de necesitarlas. `schemas/` (JSON Schema de temas) llega en F7.
 
 ## Entorno de desarrollo (máquina del usuario)
 - Windows 11 (build 26300), i5-10400, GTX 1650, 16 GB.
@@ -107,7 +110,7 @@ No crear carpetas vacías antes de necesitarlas.
 Ninguna API key en el código ni en el repositorio. Las claves opcionales del usuario (futuras integraciones BYO) se guardarán en Windows Credential Manager.
 
 ## Decisiones técnicas
-Registro completo en `docs/DECISIONS.md`. Resumen de lo cerrado: D-01 (GSMTC, F1-1), D-04 (Tauri 2, F1-3), D-07 en Win11 (F1-2), D-02, D-03, D-05, D-06, D-08, D-10, D-11, D-15, D-17, D-21, D-22. Provisional: D-23 (WebView2 sin GPU, validar DPI alto), D-07 (captura de audio), D-09, D-12, D-16.
+Registro completo en `docs/DECISIONS.md`. Resumen de lo cerrado: D-01 (GSMTC, F1-1), D-04 (Tauri 2, F1-3), D-07 en Win11 (F1-2), D-02, D-03, D-05, D-06, D-08, D-10, D-11, D-15, D-17, D-21, D-22. D-09 y D-12 implementados en F2. Provisional: D-23 (WebView2 sin GPU, validar DPI alto), D-07 (captura de audio), D-09, D-12, D-16.
 
 ## Requisitos no funcionales
 - Rendimiento: objetivos medibles en `docs/TRD.md` §6.

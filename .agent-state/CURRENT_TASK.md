@@ -2,46 +2,40 @@
 
 ## Objetivo actual
 
-F1 — Spikes de viabilidad. F1-1 (GSMTC) terminado; siguiente: F1-2 (captura de audio) y F1-3 (ventana Tauri y consumo).
+F2 (base de la app) terminada en la rama `feat/f2-app-base`. Siguiente: F3 (ventana flotante) o F4 (gestor de reproductores); ambas dependen solo de F2.
 
 ## Estado
 
-- Fase: F1 en curso
-- Agente actual: Architect / Developer (spikes)
+- Fase: F2 completada (2026-12-12). Falta confirmar que el CI de GitHub pase en verde en la rama.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
 
 - [x] F0 documentación base.
-- [x] F1-1 GSMTC: matriz de capacidades medida (`docs/spikes/f1-1-gsmtc.md`, `docs/TRD.md` §1.3). D-01 confirmada; D-21 y D-22 nuevas.
+- [x] F1-1 GSMTC (`docs/spikes/f1-1-gsmtc.md`). D-01.
+- [x] F1-2 audio en Win11 (`docs/spikes/f1-2-audio.md`). D-07.
+- [x] F1-3 ventana Tauri (`docs/spikes/f1-3-window.md`). D-04, D-23.
+- [x] F1-4 pantalla completa (`docs/spikes/f1-4-fullscreen.md`). D-08, R-13.
+- [x] F1-5 términos legales (`docs/spikes/f1-5-legal.md`). D-13, D-24, X-07.
+- [x] F2 base de la app:
+  - Tauri 2 + React/TS/Tailwind en la raíz del repositorio.
+  - Bandeja, instancia única, settings versionados y registro local.
+  - IPC tipado con ts-rs, textos en español e inglés y permisos por ventana.
+  - CI de GitHub Actions.
 
 ## Trabajo pendiente
 
-- [x] Rust 1.100.1 (stable MSVC) y VS 2022 Build Tools (C++) instalados en E:\DevTools; compilación de prueba OK (2026-12-12).
-- [x] F1-2 captura de audio en Win11 (`docs/spikes/f1-2-audio.md`): aislamiento verificado, CPU < 0,1 %, mapeo AUMID → proceso OK; D-07 revisada. Falta repetir en Win10.
-- [x] F1-3 ventana Tauri (`docs/spikes/f1-3-window.md`, rama `feat/f1-3-window`): CPU y RAM dentro de objetivo con D-23; foco no robado; D-04 confirmada. Pendiente: DPI alto/mixto y arrastre manual.
-- [x] F1-4 detector de pantalla completa (`docs/spikes/f1-4-fullscreen.md`, rama `feat/f1-4-fullscreen`): 4/4 escenarios, ~0,02 % CPU. Pendiente: juego real y multimonitor.
-- [x] F1-5 términos (`docs/spikes/f1-5-legal.md`, rama `feat/f1-5-legal`): D-13 provisional, X-07, D-24. Musixmatch oficial no legible.
-- [ ] Opcional: S7 Spotify Web; Spotify clásico en otra máquina; Windows 10.
-
-## Archivos afectados
-
-| Archivo | Cambio |
-|---|---|
-| `spikes/f1-1-gsmtc/Probe-Gsmtc.ps1`, `Send-GsmtcCommand.ps1` | Herramientas desechables del spike |
-| `spikes/f1-1-gsmtc/results/*.json` | Resultados (sin títulos) |
-| `docs/spikes/f1-1-gsmtc.md` | Informe |
-| `docs/TRD.md`, `docs/DECISIONS.md`, `MEMORY.md`, `CONTEXT.md` | Actualizados con hallazgos |
+- [ ] Confirmar CI en verde en GitHub (primera ejecución del workflow).
+- [ ] Opcional (requiere al usuario):
+  - Spotify Web (S7), Spotify clásico y Windows 10.
+  - Juego real y multimonitor (F1-4).
+  - Términos oficiales de Musixmatch.
+  - MFA en GitHub.
 
 ## Próxima acción
 
-Cierre de F1 con el usuario y arranque de F2 (base de la app) en una rama `feat/` desde `develop`.
+Elegir con el usuario F3 o F4 y crear su rama `feat/` desde `develop`.
 
 ## Bloqueos y decisiones pendientes
 
-- Ninguno.
-
-## Última actualización
-
-- Fecha: 2026-12-12
-- Actualizado por: Claude Opus 5.5
+Ninguno bloqueante. Preguntas abiertas en `docs/DECISIONS.md` (P-04, P-05, P-07, P-08, P-09, P-11).

@@ -52,7 +52,11 @@
 - **Tareas**: inicializar repos y Git (con autorización), configurar CSP y capacidades mínimas, `SettingsService` con migraciones, generación de tipos Rust→TS.
 - **Riesgos**: curva de Rust → módulos pequeños, revisión por QA en contratos.
 - **Criterios de aceptación**: app arranca a bandeja, instancia única, settings persisten y migran, CI en verde.
-- **Resultado**: base sobre la que crecen todos los módulos.
+- **Resultado (2026-12-12, rama `feat/f2-app-base`)**:
+  - Criterios cumplidos con el ejecutable release en modo portable: arranca en la bandeja sin robar el foco; la segunda instancia sale (código 0) y abre la configuración de la primera; la configuración persiste, migra desde un archivo sin `version` con copia de seguridad y aparta los archivos corruptos; registro rotativo en `logs/`.
+  - Memoria privada de todo el árbol con isla + configuración abiertas: 112,5 MB.
+  - Checks locales en verde: 16 tests Rust + 6 de exportación de tipos, 2 tests UI, typecheck, lint, fmt, clippy `-D warnings`.
+  - Fuera de F2 a propósito: autoarranque e instalador (F10), atajos (F3), temas (F7).
 
 ## F3 — Ventana flotante
 - **Objetivo**: isla nativa robusta sin contenido musical.

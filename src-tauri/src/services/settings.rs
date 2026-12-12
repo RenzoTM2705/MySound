@@ -1,0 +1,372 @@
+//! Configuración versionada (D-09) con migraciones, escritura atómica y copia de seguridad.
+//!
+//! Reglas:
+//! - El archivo `settings.json` lleva `version`. Al cargar una versión anterior se guarda
+//!   `settings.backup.json`, se migra paso a paso y se reescribe.
+//! - Un archivo ilegible o con tipos incorrectos se aparta como `settings.corrupt-<segundos>.json`
+//!   y se usan los valores por defecto.
+//! - Un archivo de una versión **más reciente** no se sobrescribe nunca: la app funciona en memoria
+//!   (`read_only`) para no destruir datos tras una vuelta a una versión anterior.
+//! - Toda escritura es atómica: archivo temporal + `sync_all` + `rename`.
+
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use ts_rs::TS;
+
+pub const CURRENT_VERSION: u32 = 1;
+const FILE_NAME: &str = "settings.json";
+const BACKUP_NAME: &str = "settings.backup.json";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
+pub enum Language {
+    #[default]
+    System,
+    Es,
+    En,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export)]
+pub struct IslandSettings {
+    /// La isla se muestra (también se cambia desde la bandeja).
+    pub visible: bool,
+}
+
+impl Default for IslandSettings {
+    fn default() -> Self {
+        Self { visible: true }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export)]
+pub struct Settings {
+    pub version: u32,
+    pub language: Language,
+    pub island: IslandSettings,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            version: CURRENT_VERSION,
+            language: Language::default(),
+            island: IslandSettings::default(),
+        }
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum SettingsError {
+    #[error("error de E/S: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("error de serialización: {0}")]
+    Json(#[from] serde_json::Error),
+}
+
+/// Resultado de la carga, para registrarlo en el log.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LoadOutcome {
+    Created,
+    Loaded,
+    Migrated { from: u32 },
+    Corrupt { moved_to: PathBuf },
+    Newer { found: u32 },
+    Unavailable { reason: String },
+}
+
+pub struct SettingsStore {
+    path: Option<PathBuf>,
+    current: Mutex<Settings>,
+    read_only: bool,
+}
+
+impl SettingsStore {
+    /// Carga (o crea) la configuración en `dir`.
+    pub fn load(dir: &Path) -> Result<(Self, LoadOutcome), SettingsError> {
+        fs::create_dir_all(dir)?;
+        let path = dir.join(FILE_NAME);
+        let (settings, outcome) = match fs::read_to_string(&path) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                let s = Settings::default();
+                write_atomic(&path, &s)?;
+                (s, LoadOutcome::Created)
+            }
+            Err(e) => return Err(e.into()),
+            Ok(text) => Self::from_text(dir, &path, &text)?,
+        };
+        let read_only = matches!(outcome, LoadOutcome::Newer { .. });
+        Ok((
+            Self {
+                path: Some(path),
+                current: Mutex::new(settings),
+                read_only,
+            },
+            outcome,
+        ))
+    }
+
+    /// Configuración solo en memoria (cuando la carpeta de datos no está disponible).
+    pub fn memory_only() -> Self {
+        Self {
+            path: None,
+            current: Mutex::new(Settings::default()),
+            read_only: true,
+        }
+    }
+
+    fn from_text(
+        dir: &Path,
+        path: &Path,
+        text: &str,
+    ) -> Result<(Settings, LoadOutcome), SettingsError> {
+        let value = match serde_json::from_str::<Value>(text) {
+            Ok(v) if v.is_object() => v,
+            _ => return Self::recover_corrupt(dir, path),
+        };
+        let found = version_of(&value);
+        if found > CURRENT_VERSION {
+            // Se lee lo que se entienda; nunca se escribe.
+            let s = serde_json::from_value::<Settings>(value).unwrap_or_default();
+            return Ok((s, LoadOutcome::Newer { found }));
+        }
+        if found < CURRENT_VERSION {
+            fs::copy(path, dir.join(BACKUP_NAME))?;
+            return match serde_json::from_value::<Settings>(migrate(value, found)) {
+                Ok(s) => {
+                    write_atomic(path, &s)?;
+                    Ok((s, LoadOutcome::Migrated { from: found }))
+                }
+                Err(_) => Self::recover_corrupt(dir, path),
+            };
+        }
+        match serde_json::from_value::<Settings>(value) {
+            Ok(s) => Ok((s, LoadOutcome::Loaded)),
+            Err(_) => Self::recover_corrupt(dir, path),
+        }
+    }
+
+    fn recover_corrupt(dir: &Path, path: &Path) -> Result<(Settings, LoadOutcome), SettingsError> {
+        let secs = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let moved_to = dir.join(format!("settings.corrupt-{secs}.json"));
+        fs::rename(path, &moved_to)?;
+        let s = Settings::default();
+        write_atomic(path, &s)?;
+        Ok((s, LoadOutcome::Corrupt { moved_to }))
+    }
+
+    pub fn get(&self) -> Settings {
+        self.lock().clone()
+    }
+
+    /// `true` si los cambios no se guardan en disco (archivo de una versión más reciente o sin carpeta).
+    pub fn is_read_only(&self) -> bool {
+        self.read_only
+    }
+
+    /// Sustituye la configuración. En modo solo lectura, el cambio vale para la sesión pero no se guarda.
+    pub fn set(&self, mut settings: Settings) -> Result<Settings, SettingsError> {
+        settings.version = CURRENT_VERSION;
+        if let (false, Some(path)) = (self.read_only, &self.path) {
+            write_atomic(path, &settings)?;
+        }
+        *self.lock() = settings.clone();
+        Ok(settings)
+    }
+
+    pub fn update(&self, change: impl FnOnce(&mut Settings)) -> Result<Settings, SettingsError> {
+        let mut s = self.get();
+        change(&mut s);
+        self.set(s)
+    }
+
+    pub fn reset(&self) -> Result<Settings, SettingsError> {
+        self.set(Settings::default())
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, Settings> {
+        // Un pánico con el candado tomado no deja datos a medias: siempre se asigna un valor completo.
+        self.current.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+fn version_of(value: &Value) -> u32 {
+    value
+        .get("version")
+        .and_then(Value::as_u64)
+        .map(|v| u32::try_from(v).unwrap_or(u32::MAX))
+        .unwrap_or(0)
+}
+
+/// Aplica las migraciones en orden desde `from` hasta `CURRENT_VERSION`.
+fn migrate(mut value: Value, from: u32) -> Value {
+    for version in from..CURRENT_VERSION {
+        value = match version {
+            0 => v0_to_v1(value),
+            _ => value,
+        };
+    }
+    if let Some(obj) = value.as_object_mut() {
+        obj.insert("version".into(), CURRENT_VERSION.into());
+    }
+    value
+}
+
+/// v0 = archivo sin campo `version` (anterior al esquema versionado). La forma no cambia.
+fn v0_to_v1(value: Value) -> Value {
+    value
+}
+
+fn write_atomic(path: &Path, settings: &Settings) -> Result<(), SettingsError> {
+    let tmp = path.with_extension("json.tmp");
+    {
+        let mut file = fs::File::create(&tmp)?;
+        file.write_all(&serde_json::to_vec_pretty(settings)?)?;
+        file.sync_all()?;
+    }
+    fs::rename(&tmp, path)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dir() -> tempfile::TempDir {
+        tempfile::tempdir().unwrap()
+    }
+
+    fn read(dir: &Path) -> Value {
+        serde_json::from_str(&fs::read_to_string(dir.join(FILE_NAME)).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn creates_defaults_when_missing() {
+        let d = dir();
+        let (store, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(outcome, LoadOutcome::Created);
+        assert_eq!(store.get(), Settings::default());
+        assert_eq!(read(d.path())["version"], CURRENT_VERSION);
+    }
+
+    #[test]
+    fn persists_changes_across_loads() {
+        let d = dir();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        store
+            .update(|s| {
+                s.language = Language::En;
+                s.island.visible = false;
+            })
+            .unwrap();
+        let (again, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(outcome, LoadOutcome::Loaded);
+        assert_eq!(again.get().language, Language::En);
+        assert!(!again.get().island.visible);
+        assert!(!d.path().join("settings.json.tmp").exists());
+    }
+
+    #[test]
+    fn migrates_unversioned_file_and_keeps_backup() {
+        let d = dir();
+        let legacy = r#"{"language":"es","island":{"visible":false}}"#;
+        fs::write(d.path().join(FILE_NAME), legacy).unwrap();
+        let (store, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(outcome, LoadOutcome::Migrated { from: 0 });
+        assert_eq!(store.get().language, Language::Es);
+        assert!(!store.get().island.visible);
+        assert_eq!(read(d.path())["version"], CURRENT_VERSION);
+        assert_eq!(
+            fs::read_to_string(d.path().join(BACKUP_NAME)).unwrap(),
+            legacy
+        );
+    }
+
+    #[test]
+    fn invalid_json_is_quarantined() {
+        let d = dir();
+        fs::write(d.path().join(FILE_NAME), "{ no es json").unwrap();
+        let (store, outcome) = SettingsStore::load(d.path()).unwrap();
+        let LoadOutcome::Corrupt { moved_to } = outcome else {
+            panic!("se esperaba Corrupt, llegó {outcome:?}");
+        };
+        assert_eq!(fs::read_to_string(moved_to).unwrap(), "{ no es json");
+        assert_eq!(store.get(), Settings::default());
+    }
+
+    #[test]
+    fn wrong_types_are_quarantined() {
+        let d = dir();
+        fs::write(
+            d.path().join(FILE_NAME),
+            r#"{"version":1,"island":{"visible":"sí"}}"#,
+        )
+        .unwrap();
+        let (_, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert!(matches!(outcome, LoadOutcome::Corrupt { .. }));
+    }
+
+    #[test]
+    fn non_object_json_is_quarantined() {
+        let d = dir();
+        fs::write(d.path().join(FILE_NAME), "[1,2,3]").unwrap();
+        let (_, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert!(matches!(outcome, LoadOutcome::Corrupt { .. }));
+    }
+
+    #[test]
+    fn unknown_fields_and_missing_fields_are_tolerated() {
+        let d = dir();
+        fs::write(
+            d.path().join(FILE_NAME),
+            r#"{"version":1,"language":"en","futuro":true}"#,
+        )
+        .unwrap();
+        let (store, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(outcome, LoadOutcome::Loaded);
+        assert_eq!(store.get().language, Language::En);
+        assert!(store.get().island.visible);
+    }
+
+    #[test]
+    fn newer_version_is_never_overwritten() {
+        let d = dir();
+        let newer = r#"{"version":99,"language":"en","nuevo":1}"#;
+        fs::write(d.path().join(FILE_NAME), newer).unwrap();
+        let (store, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(outcome, LoadOutcome::Newer { found: 99 });
+        assert!(store.is_read_only());
+        let changed = store.update(|s| s.language = Language::Es).unwrap();
+        assert_eq!(changed.language, Language::Es);
+        assert_eq!(fs::read_to_string(d.path().join(FILE_NAME)).unwrap(), newer);
+    }
+
+    #[test]
+    fn reset_restores_defaults() {
+        let d = dir();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        store.update(|s| s.language = Language::En).unwrap();
+        assert_eq!(store.reset().unwrap(), Settings::default());
+        assert_eq!(read(d.path())["language"], "system");
+    }
+
+    #[test]
+    fn memory_only_store_never_touches_disk() {
+        let store = SettingsStore::memory_only();
+        assert!(store.is_read_only());
+        assert!(store.update(|s| s.language = Language::En).is_ok());
+    }
+}

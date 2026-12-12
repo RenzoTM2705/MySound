@@ -1,0 +1,37 @@
+[package]
+name = "isla-musical"
+version = "0.1.0"
+description = "Isla flotante para controlar reproductores de música en Windows"
+authors = ["RenzoTM2705"]
+license = "MIT"
+repository = "https://github.com/RenzoTM2705/isla-musical"
+edition = "2024"
+publish = false
+
+[lib]
+name = "isla_musical_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+log = "0.4.35"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-log = "2"
+tauri-plugin-single-instance = "2"
+thiserror = "2.0.21"
+ts-rs = "12.0.1"
+windows = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_Globalization"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+[dev-dependencies]
+tempfile = "3.27.0"
