@@ -75,17 +75,19 @@ src-tauri/                 # Núcleo Rust
   src/
     lib.rs                 # arranque: rutas → settings → log → instancia única → isla + bandeja
     ipc/                   # comandos y eventos Tauri (contrato con la UI; tipos exportados con ts-rs)
-    services/              # lógica sin ventanas y probada: settings, paths (portable), i18n
+    services/              # lógica sin ventanas y probada: settings, paths (portable), i18n, session_manager
                            #   (previsto como core/; renombrado para no chocar con el crate `core`)
-    platform/              # Windows: window_host (F3 añade fullscreen, hotkeys, audio, volume)
-    shell/                 # AppState, acciones compartidas, bandeja
-    (providers/, features/ llegan en F4 y siguientes)
+    providers/             # contrato PlayerProvider, identidad por AUMID y proveedor GSMTC (smtc)
+    platform/              # Windows: window_host, volume (F3 añade fullscreen y hotkeys)
+    shell/                 # AppState, acciones compartidas, bandeja, players (proveedor ↔ gestor ↔ eventos)
+    (features/ llega en F6 y siguientes)
   capabilities/            # permisos por ventana: la isla solo lee, la configuración escribe
   deny.toml                # licencias OSI (D-24)
 src/                       # UI React
   app/island, app/settings # ventanas
   i18n/                    # textos es/en (es.ts es la fuente de las claves)
-  ipc/                     # envoltorios tipados; bindings/ generado por ts-rs (no editar)
+  ipc/                     # envoltorios tipados y hooks; bindings/ generado por ts-rs (no editar)
+  players/                 # utilidades puras de la UI de reproductores (interpolación, etiquetas)
   styles/                  # Tailwind
 .github/workflows/ci.yml   # CI: UI, Rust y licencias
 spikes/                    # prototipos desechables de F1 (no forman parte de la app)

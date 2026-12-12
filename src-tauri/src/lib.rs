@@ -5,6 +5,7 @@
 
 mod ipc;
 mod platform;
+mod providers;
 mod services;
 mod shell;
 
@@ -15,6 +16,7 @@ use crate::platform::window_host;
 use crate::services::i18n;
 use crate::services::paths::DataDirs;
 use crate::services::settings::{LoadOutcome, SettingsStore};
+use crate::shell::players::Players;
 use crate::shell::{AppState, actions, tray};
 
 const LOG_FILE: &str = "isla-musical";
@@ -48,12 +50,21 @@ pub fn run() {
             settings: store,
             dirs,
         })
+        .manage(Players::default())
         .invoke_handler(tauri::generate_handler![
             ipc::get_settings,
             ipc::set_settings,
             ipc::reset_settings,
             ipc::get_app_info,
             ipc::open_settings,
+            ipc::get_players,
+            ipc::player_command,
+            ipc::select_player,
+            ipc::get_artwork,
+            ipc::get_volume,
+            ipc::set_system_volume,
+            ipc::set_app_volume,
+            ipc::resize_island,
         ])
         .setup(move |app| {
             let handle = app.handle();
@@ -68,6 +79,7 @@ pub fn run() {
             let locale = i18n::resolve(settings.language);
             window_host::create_island(handle, settings.island.visible)?;
             tray::create(handle, locale, settings.island.visible)?;
+            Players::start(handle);
             Ok(())
         })
         .build(tauri::generate_context!())

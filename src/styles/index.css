@@ -15,6 +15,38 @@ html.island body {
   overflow: hidden;
 }
 
+/* Deslizadores de la isla (progreso y volumen): finos, legibles sobre fondo oscuro. */
+.island-range {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.island-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.25);
+}
+.island-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: white;
+}
+.island-range:disabled {
+  cursor: not-allowed;
+}
+.island-range:disabled::-webkit-slider-thumb {
+  background: rgb(255 255 255 / 0.4);
+}
+.island-range:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

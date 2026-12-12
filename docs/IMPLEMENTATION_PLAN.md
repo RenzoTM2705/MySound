@@ -73,6 +73,14 @@
 - **Riesgos**: cambios de comportamiento de reproductores tras actualizaciones (H5) → capacidades dinámicas y pruebas de regresión manuales por versión.
 - **Criterios de aceptación**: PRD §8 filas Integración y Capacidades; pruebas unitarias de session_manager.
 - **Resultado**: isla funcional como mando a distancia.
+- **Resultado (2026-12-12, rama `feat/f4-players`)**:
+  - Núcleo: trait `PlayerProvider` (D-02); `SmtcProvider` en un hilo propio dirigido por eventos (sin sondeo; agrupa avisos y relee solo la parte cambiada); `SessionManager` puro con 11 pruebas (última que empezó, prioridad, preguntar, selección manual hasta que la sesión desaparece, gracia de 1,5 s ante `Closed`, nunca toca otras sesiones); `VolumeService` (sistema y sesiones de audio del proceso por ruta del ejecutable, incluidos paquetes de Store).
+  - Interfaz: isla compacta (portada, título, reproducir/pausar) y expandida (portada, progreso interpolado, controles por capacidad con explicación, volumen, lista de reproductores); la ventana se ajusta al contenido (`resize_island`, con límites). Configuración: modo de selección, prioridades por aplicación y guía de PWA (D-22).
+  - Verificado con el release portable: detección de Brave, Edge y Spotify (Store) a la vez; elegir uno no pausa los demás; reproducir/pausar, siguiente y salto llegan al reproductor (registro de la página de prueba); la isla no roba el foco al expandirse ni al pulsar controles; el progreso avanza por interpolación (2:23 → 2:26 en 2,5 s con Spotify).
+  - Consumo con 3 sesiones (Spotify sonando), isla compacta: 0,47 % de un núcleo (0,039 % del sistema) en 30 s; 100,6 MB de memoria privada del árbol. Dentro de los objetivos de TRD §6.1.
+  - Pruebas: 63 Rust (incluye exportación de tipos), 6 UI; clippy `-D warnings`, lint y typecheck limpios.
+  - Pendiente de prueba manual del usuario: metadatos y portada de Spotify en la isla, volumen por aplicación con Spotify y navegador, modo "preguntar" con dos reproductores sonando. Edge InPrivate oculta los metadatos ("Un sitio está reproduciendo…"): es comportamiento de Edge, no de la isla.
+  - Fuera de F4 a propósito: contraer al hacer clic fuera y animaciones (F5), arrastre y posición (F3), actualización en vivo del volumen si cambia desde otra app (se lee al expandir).
 
 ## F5 — Estados, animaciones y Track Transition
 - **Objetivo**: experiencia visual completa y accesible.

@@ -2,13 +2,16 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "settings",
   "description": "Configuración: leer y modificar la configuración",
-  "windows": ["settings"],
+  "windows": [
+    "settings"
+  ],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "allow-get-settings",
     "allow-set-settings",
     "allow-reset-settings",
-    "allow-get-app-info"
+    "allow-get-app-info",
+    "allow-get-players"
   ]
 }

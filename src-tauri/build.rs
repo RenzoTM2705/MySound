@@ -8,6 +8,14 @@ fn main() {
             "reset_settings",
             "get_app_info",
             "open_settings",
+            "get_players",
+            "player_command",
+            "select_player",
+            "get_artwork",
+            "get_volume",
+            "set_system_volume",
+            "set_app_volume",
+            "resize_island",
         ]),
     ))
     .expect("error en tauri-build");

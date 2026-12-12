@@ -7,7 +7,7 @@ use crate::ipc::{SETTINGS_CHANGED, SettingsSnapshot};
 use crate::platform::window_host;
 use crate::services::i18n::{self, Locale};
 use crate::services::settings::Settings;
-use crate::shell::{AppState, tray};
+use crate::shell::{AppState, players, tray};
 
 pub fn current_locale(app: &AppHandle) -> Locale {
     i18n::resolve(app.state::<AppState>().settings.get().language)
@@ -32,6 +32,8 @@ pub fn apply(app: &AppHandle, settings: &Settings) {
     if let Err(e) = app.emit(SETTINGS_CHANGED, snapshot(app)) {
         log::warn!("no se pudo emitir {SETTINGS_CHANGED}: {e}");
     }
+    // La política de selección puede haber cambiado la sesión activa.
+    players::emit(app);
 }
 
 pub fn toggle_island(app: &AppHandle) {
