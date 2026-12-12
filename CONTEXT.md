@@ -11,7 +11,7 @@ Isla flotante para Windows 10/11 que muestra y controla la música que suena en 
 - Incluido V1: ver `docs/PRD.md` §5.
 - Fuera de alcance: reproductor propio, catálogo musical propio, Spotify Web API, inyección en procesos, plugins externos (V2).
 
-## Stack (provisional hasta cerrar el spike F1 — D-04)
+## Stack (confirmado en el spike F1-3 — D-04, con la configuración de WebView2 de D-23)
 - Framework de escritorio: **Tauri 2** (WebView2).
 - Núcleo: **Rust** (edición 2021+), crate `windows` (WinRT + Win32).
 - UI: **React + TypeScript + Tailwind CSS**, bundler **Vite**.
@@ -116,7 +116,7 @@ No crear carpetas vacías antes de necesitarlas.
 Ninguna API key en el código ni en el repositorio. Las claves opcionales del usuario (futuras integraciones BYO) se guardarán en Windows Credential Manager.
 
 ## Decisiones técnicas
-Registro completo en `docs/DECISIONS.md`. Resumen de lo cerrado: D-01 (GSMTC, medido en F1-1), D-02, D-03, D-05, D-06, D-08, D-10, D-11, D-15, D-17, D-21, D-22. Provisional: D-04 (stack), D-07 (captura de audio), D-09, D-12, D-16.
+Registro completo en `docs/DECISIONS.md`. Resumen de lo cerrado: D-01 (GSMTC, F1-1), D-04 (Tauri 2, F1-3), D-07 en Win11 (F1-2), D-02, D-03, D-05, D-06, D-08, D-10, D-11, D-15, D-17, D-21, D-22. Provisional: D-23 (WebView2 sin GPU, validar DPI alto), D-07 (captura de audio), D-09, D-12, D-16.
 
 ## Requisitos no funcionales
 - Rendimiento: objetivos medibles en `docs/TRD.md` §6.

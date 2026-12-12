@@ -10,7 +10,8 @@
 | D-22 | La guía de PWA (YouTube Music / Spotify Web instalados como app) es la vía V1 para separar reproductores del navegador | C | F1-1: la PWA tiene sesión propia `Chrome._crx_<appId>` | Onboarding, UX | D-15 |
 | D-02 | Núcleo separado de integraciones: trait `PlayerProvider` + `Capabilities` | C | Requisito; la UI muestra "no disponible" por capacidad | Todos | — |
 | D-03 | Sin plugins externos en V1; proveedores internos compilados | C | Requisito; seguridad | providers | D-02 |
-| D-04 | Stack: Tauri 2 + Rust + React/TS/Tailwind; plan B C# + WinUI 3 | P → C tras F1 | Experiencia del usuario en TS/React/Tailwind; núcleo nativo eficiente; TRD H11 | Todo | Spike F1-3 |
+| D-04 | Stack: Tauri 2 + Rust + React/TS/Tailwind; plan B C# + WinUI 3 si la RAM privada en compacta supera 120 MB | C (2026-12-12, spike F1-3) | Medido: CPU 0,03 % en reposo y 0,8–1,1 % con visualizador a 60 fps; RAM privada 85–93 MB con la configuración de WebView2 de D-23 (146–165 MB sin ella) | Todo | D-23 |
+| D-23 | WebView2 de la isla con `--disable-gpu` y `NetworkServiceInProcess2`; ventana creada desde Rust y mostrada con `SW_SHOWNOACTIVATE` | P (validar DPI alto en F3) | F1-3: −55 MB de RAM sin pérdida visual y con menos CPU; `window.show()` de Tauri roba el foco | window_host, rendimiento | F3 |
 | D-05 | No usar Spotify Web API/SDK ni APIs no oficiales | C | TRD H1, H2; ronda 1 del usuario | search, lyrics | — |
 | D-06 | Búsqueda V1 por traspaso (deep link/URL) | C | D-05, TRD H8; ronda 1 | features::search | D-05 |
 | D-07 | Visualizador: Win11 = captura por proceso (árbol desde la raíz) → espectro; Win10 = nivel por aplicación con el medidor de sesión (sin captura) por defecto, espectro global opcional con consentimiento. Captura solo con visualizador visible y sesión en Playing; parada tras 3–5 s de silencio; AGC en el núcleo | C en Win11 (spike F1-2); P en Win10 (pendiente de probar) | F1-2: aislamiento verificado, CPU < 0,1 % total, 12 MB; medidor de sesión como alternativa sin captura | audio_capture, visualizer, UX | Prueba en Win10 |
@@ -50,9 +51,10 @@
 | P-11 | ¿ARM64? | No en V1 | F10 |
 
 ## Requisitos que requieren investigación técnica (RI)
-Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), RAM real de Tauri (F1-3), blur en Win10 (F1-3), rollback del updater (F10), términos de letras (F1-5).
+Comportamiento de audio en Windows 10 (F1-2 pendiente en Win10), Tauri con `--disable-gpu` a DPI alto (F3), Acrylic y WebView2 en Win10, rollback del updater (F10), términos de letras (F1-5).
 
 ## Historial de cambios
 - 2026-12-12 — Registro inicial tras la ronda 1 de preguntas (D-04, D-05, D-06, D-15, D-17 confirmadas por el usuario).
+- 2026-12-12 — Spike F1-3: D-04 confirmada (Tauri 2) con condiciones; nueva D-23 (configuración de WebView2 y ventana no activable).
 - 2026-12-12 — Spike F1-2: D-07 revisada y confirmada en Win11 (medidor de sesión como opción para Win10). Mapeo AUMID → proceso resuelto (R-12).
 - 2026-12-12 — Spike F1-1: D-01 confirmada; nuevas D-21 y D-22. RI "capacidades reales por reproductor" resuelto (salvo Spotify Web y Spotify clásico).
