@@ -1,5 +1,6 @@
 // Envoltorios tipados de los comandos de Rust (src-tauri/src/ipc). Los tipos vienen de ts-rs.
 import { invoke, type Channel } from "@tauri-apps/api/core";
+import type { UpdateInfo } from "./bindings/UpdateInfo";
 import type { ActiveTheme } from "./bindings/ActiveTheme";
 import type { AppInfo } from "./bindings/AppInfo";
 import type { Autostart } from "./bindings/Autostart";
@@ -79,6 +80,12 @@ export const getDataInfo = () => invoke<DataInfo>("get_data_info");
 export const openDataFolder = () => invoke<void>("open_data_folder");
 export const openRepository = () => invoke<void>("open_repository");
 export const deleteData = () => invoke<SettingsSnapshot>("delete_data");
+
+// Actualizaciones (F10). `installUpdate` cierra la app si el instalador arranca.
+export const getUpdateInfo = () => invoke<UpdateInfo>("get_update_info");
+export const checkForUpdate = () => invoke<UpdateInfo>("check_for_update");
+export const installUpdate = () => invoke<void>("install_update");
+export const openReleasePage = () => invoke<void>("open_release_page");
 
 // Búsqueda por traspaso (F8). `openSearch` rechaza con un `SearchError`.
 export const getSearchOptions = () => invoke<SearchOptions>("get_search_options");

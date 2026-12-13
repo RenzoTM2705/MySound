@@ -44,6 +44,10 @@ fn main() {
             "get_search_options",
             "open_search",
             "set_island_focus",
+            "get_update_info",
+            "check_for_update",
+            "install_update",
+            "open_release_page",
         ]),
     ))
     .expect("error en tauri-build");

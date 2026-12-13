@@ -255,6 +255,22 @@ pub struct Settings {
     pub visualizer: VisualizerSettings,
     pub appearance: AppearanceSettings,
     pub search: SearchSettings,
+    pub updates: UpdateSettings,
+}
+
+/// Actualizaciones (F10, D-11): la comprobación automática se puede desactivar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export)]
+pub struct UpdateSettings {
+    /// Buscar una versión nueva al arrancar y una vez al día.
+    pub check: bool,
+}
+
+impl Default for UpdateSettings {
+    fn default() -> Self {
+        Self { check: true }
+    }
 }
 
 /// Búsqueda por traspaso (F8).
@@ -406,6 +422,7 @@ impl Default for Settings {
             visualizer: VisualizerSettings::default(),
             appearance: AppearanceSettings::default(),
             search: SearchSettings::default(),
+            updates: UpdateSettings::default(),
         }
     }
 }

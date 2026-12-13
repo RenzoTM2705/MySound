@@ -23,6 +23,7 @@ use crate::services::theme::{Theme, ThemeError};
 use crate::shell::island::{self, ShortcutStatus};
 use crate::shell::players::Players;
 use crate::shell::themes::{self, ActiveTheme, ThemeEntry};
+use crate::shell::updates::{self, UpdateInfo};
 use crate::shell::{AppState, actions, visualizer};
 
 /// Evento emitido a todas las ventanas cuando cambia la configuración.
@@ -43,6 +44,8 @@ pub const FOCUS_ISLAND: &str = "focus-island";
 pub const THEME_CHANGED: &str = "theme-changed";
 /// Evento con el resultado del registro de los atajos globales.
 pub const SHORTCUTS_CHANGED: &str = "shortcuts-changed";
+/// Evento a la configuración con el estado de las actualizaciones (`UpdateInfo`).
+pub const UPDATE_STATUS: &str = "update-status";
 
 #[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -569,4 +572,26 @@ pub fn open_search(
 #[tauri::command]
 pub fn set_island_focus(app: AppHandle, focus: bool) {
     island::set_focus(&app, focus, true);
+}
+
+#[tauri::command]
+pub fn get_update_info(app: AppHandle) -> UpdateInfo {
+    updates::info(&app)
+}
+
+/// Busca una versión nueva ahora (aunque la comprobación automática esté desactivada).
+#[tauri::command]
+pub async fn check_for_update(app: AppHandle) -> UpdateInfo {
+    updates::check(&app).await
+}
+
+/// Descarga, verifica e instala la versión encontrada; la app se cierra para el instalador.
+#[tauri::command]
+pub async fn install_update(app: AppHandle) -> Result<(), String> {
+    updates::install(&app).await
+}
+
+#[tauri::command]
+pub fn open_release_page() {
+    updates::open_release_page();
 }

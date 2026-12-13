@@ -2,11 +2,11 @@
 
 ## Objetivo actual
 
-F9 (optimización, accesibilidad y pruebas) con los cambios de código hechos en la rama `feat/f9-quality`; su aprobación espera la matriz manual de `docs/QA_REPORT.md`. Siguiente: F10 (instalador, portable, actualizaciones y firma).
+F10 (distribución) en la rama `feat/f10-distribution`: instalador NSIS, portable, updater firmado, flujo de release y logo nuevo. Falta que el usuario cree la clave de firma (`docs/RELEASE.md` §1) y las pruebas en VMs limpias. F9 sigue esperando la matriz manual de `docs/QA_REPORT.md`, que el usuario hará después.
 
 ## Estado
 
-- Fase: F9 en curso (2026-12-12): código y mediciones hechos; faltan la matriz manual y la revisión QA (las pruebas de extremo a extremo ya están en `e2e/`). F2 a F8 fusionadas en `develop` con CI en verde.
+- Fase: F10 implementada (2026-12-13), pendiente de clave y VMs. F9 en curso (2026-12-12): código y mediciones hechos; faltan la matriz manual y la revisión QA (las pruebas de extremo a extremo ya están en `e2e/`). F2 a F8 fusionadas en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -46,6 +46,9 @@ F9 (optimización, accesibilidad y pruebas) con los cambios de código hechos en
   - Hecho: script de medición, regulador de cuadros, atajo de teclado con devolución del foco, zonas táctiles, BOM y `docs/QA_REPORT.md`.
   - Hecho también: pruebas de extremo a extremo (`pnpm test:e2e`, ver `e2e/README.md`).
   - Pendiente: matriz manual y revisión QA.
+- [x] F10 distribución (código):
+  - NSIS por usuario (es/en) con pregunta de autoarranque (`src-tauri/windows/hooks.nsh`), portable, updater (D-35) con sección en Configuración y aviso en la isla, `release.yml` (borrador), `docs/RELEASE.md`, logo nuevo.
+  - Pendiente: clave real del updater (la crea el usuario; la pública va en `tauri.conf.json`), VMs limpias y SignPath.
 
 ## Trabajo pendiente
 

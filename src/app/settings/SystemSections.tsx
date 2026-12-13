@@ -1,10 +1,24 @@
+import logo from "../../assets/logo.png";
 import { useEffect, useState } from "react";
 import type { Messages } from "../../i18n/es";
 import type { AppInfo } from "../../ipc/bindings/AppInfo";
 import type { Autostart } from "../../ipc/bindings/Autostart";
 import type { DataInfo } from "../../ipc/bindings/DataInfo";
 import type { SettingsSnapshot } from "../../ipc/bindings/SettingsSnapshot";
-import { deleteData, getAutostart, getDataInfo, openDataFolder, openRepository, setAutostart } from "../../ipc/commands";
+import type { UpdateInfo } from "../../ipc/bindings/UpdateInfo";
+import {
+  checkForUpdate,
+  deleteData,
+  getAutostart,
+  getDataInfo,
+  getUpdateInfo,
+  installUpdate,
+  openDataFolder,
+  openReleasePage,
+  openRepository,
+  setAutostart,
+} from "../../ipc/commands";
+import { onUpdateStatus } from "../../ipc/events";
 import { button, hintClass } from "./controls";
 
 type T = Messages["settings"];
@@ -50,6 +64,92 @@ export function AutostartField({ t }: { t: T }) {
         </p>
       )}
     </div>
+  );
+}
+
+/** Texto del estado de las actualizaciones. */
+export function updateMessage(info: UpdateInfo, t: T): string {
+  const s = info.status;
+  switch (s.kind) {
+    case "notConfigured":
+      return t.updatesNotConfigured;
+    case "idle":
+      return t.updatesIdle.replace("{version}", info.currentVersion);
+    case "checking":
+      return t.updatesChecking;
+    case "upToDate":
+      return t.updatesUpToDate.replace("{version}", info.currentVersion);
+    case "available":
+      return (info.portable ? t.updatesAvailablePortable : t.updatesAvailable).replace("{version}", s.version);
+    case "downloading":
+      return s.percent === null ? t.updatesDownloading : t.updatesDownloadingPercent.replace("{percent}", String(s.percent));
+    case "failed":
+      return t.updatesFailed;
+  }
+}
+
+/** Actualizaciones (F10, D-11): comprobación desactivable, búsqueda manual e instalación a petición. */
+export function UpdatesSection(props: { check: boolean; onCheckChange: (check: boolean) => void; t: T }) {
+  const { check, onCheckChange, t } = props;
+  const [info, setInfo] = useState<UpdateInfo | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    getUpdateInfo().then((i) => alive && setInfo(i), () => undefined);
+    const unlisten = onUpdateStatus((i) => alive && setInfo(i));
+    return () => {
+      alive = false;
+      void unlisten.then((f) => f());
+    };
+  }, []);
+
+  const kind = info?.status.kind;
+  const configured = info !== null && kind !== "notConfigured";
+  const busy = kind === "checking" || kind === "downloading";
+
+  return (
+    <section aria-labelledby="updates" className="mt-8 space-y-3">
+      <h2 id="updates" className="text-lg font-medium">
+        {t.updates}
+      </h2>
+      <label htmlFor="updates-auto" className="flex items-center gap-3 text-sm font-medium">
+        <input
+          id="updates-auto"
+          type="checkbox"
+          checked={check}
+          disabled={!configured}
+          onChange={(e) => onCheckChange(e.target.checked)}
+          aria-describedby="updates-auto-hint"
+          className="size-4"
+        />
+        {t.updatesAuto}
+      </label>
+      <p id="updates-auto-hint" className={hintClass}>
+        {t.updatesAutoHint}
+      </p>
+      {info && (
+        <p role={kind === "failed" ? "alert" : "status"} className="text-sm">
+          {updateMessage(info, t)}
+        </p>
+      )}
+      {configured && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={button} disabled={busy} onClick={() => void checkForUpdate().then(setInfo)}>
+            {t.updatesCheck}
+          </button>
+          {kind === "available" &&
+            (info.portable ? (
+              <button type="button" className={button} onClick={() => void openReleasePage()}>
+                {t.updatesOpenRelease}
+              </button>
+            ) : (
+              <button type="button" className={button} onClick={() => void installUpdate().catch(() => undefined)}>
+                {t.updatesInstall}
+              </button>
+            ))}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -120,11 +220,15 @@ export function AboutSection(props: { info: AppInfo | null; t: T }) {
       <h2 id="about" className="text-lg font-medium">
         {t.about}
       </h2>
-      {info && (
-        <p className="text-sm">
-          Isla Musical {info.version} · {info.portable ? t.modePortable : t.modeInstalled}
-        </p>
-      )}
+      <div className="flex items-center gap-3">
+        {/* Decorativo: el nombre ya está en el texto. */}
+        <img src={logo} alt="" width={48} height={48} className="size-12 rounded-lg" />
+        {info && (
+          <p className="text-sm">
+            Isla Musical {info.version} · {info.portable ? t.modePortable : t.modeInstalled}
+          </p>
+        )}
+      </div>
       <p className={hintClass}>{t.aboutLicense}</p>
       <button type="button" className={button} onClick={() => void openRepository()}>
         {t.aboutRepository}

@@ -83,7 +83,7 @@ Package manager: **pnpm** (fijado en `package.json` → `packageManager`). Rust 
 | Lint Rust | `cargo clippy --all-targets -- -D warnings` (en `src-tauri/`) |
 | Tests Rust + regenerar tipos IPC | `cargo test` (en `src-tauri/`; escribe `src/ipc/bindings/`, que se versiona) |
 | Licencias de dependencias | `cargo deny check licenses bans sources` (en `src-tauri/`) |
-| Compilación release | `pnpm tauri build` (instalador desactivado hasta F10) |
+| Compilación release + instalador NSIS | `pnpm tauri build` (sin firmar; publicar: `docs/RELEASE.md`) |
 
 Notas:
 - `cargo test`/`clippy` necesitan `dist/`: ejecutar antes `pnpm exec vite build` (o `pnpm build`).
