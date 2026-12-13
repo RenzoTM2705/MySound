@@ -42,7 +42,8 @@ export function IslandApp() {
   const players = usePlayers();
   const status = useIslandStatus();
   const island = settings?.settings.island;
-  const { expanded, searching, idle, expand, collapse, collapseIfIdle, peek, handlers } = useIslandBehavior(island);
+  const { expanded, searching, keyboard, idle, expand, collapse, closeSearch, collapseIfIdle, peek, handlers } =
+    useIslandBehavior(island);
   const motion = useMotion(island);
   const [error, setError] = useState<CommandError | null>(null);
   const root = useRef<HTMLElement>(null);
@@ -91,6 +92,15 @@ export function IslandApp() {
     if (previous !== null && trackKey !== null && previous !== trackKey && peekOnChange && playing) peek();
   }, [trackKey, peekOnChange, playing, peek]);
 
+  // Uso con teclado (atajo): foco en el primer control; también cuando la ventana recibe el foco.
+  useEffect(() => {
+    if (!keyboard) return;
+    const first = () => root.current?.querySelector<HTMLElement>("button, input, select")?.focus();
+    first();
+    window.addEventListener("focus", first, { once: true });
+    return () => window.removeEventListener("focus", first);
+  }, [keyboard]);
+
   // Fin de la reproducción: la isla vuelve a compacta (UX §4).
   useEffect(() => {
     if (state === "ended") collapseIfIdle();
@@ -123,6 +133,13 @@ export function IslandApp() {
       data-motion={motion.ui}
       {...themeData(theme)}
       {...handlers}
+      onKeyDown={(e) => {
+        // Esc sale del uso con teclado y devuelve el foco a la ventana anterior.
+        if (e.key === "Escape" && keyboard) {
+          e.preventDefault();
+          collapse();
+        }
+      }}
       style={{
         ...themeVars(theme),
         width: expanded ? EXPANDED_WIDTH : COMPACT_WIDTH,
@@ -168,7 +185,7 @@ export function IslandApp() {
             <RoundButton
               size="sm"
               label={searching ? t.island.searchClose : t.island.search}
-              onClick={() => (searching ? expand("click") : expand("search"))}
+              onClick={() => (searching ? closeSearch() : expand("search"))}
             >
               <SearchIcon />
             </RoundButton>
@@ -180,7 +197,7 @@ export function IslandApp() {
             </RoundButton>
           </header>
 
-          {searching && <SearchPanel onClose={() => expand("click")} t={t.island} />}
+          {searching && <SearchPanel onClose={closeSearch} t={t.island} />}
 
           {notice && notice.state !== "ended" && (
             <p key={notice.seq} className="anim-notice-in text-center text-xs text-fg-muted">
@@ -378,7 +395,7 @@ function Compact(props: {
         <button
           type="button"
           onClick={onExpand}
-          className="rounded-full bg-fg/15 px-3 py-1 text-xs font-medium hover:bg-fg/25 focus-visible:outline-2 focus-visible:outline-focus"
+          className="island-touch rounded-full bg-fg/15 px-3 py-1 text-xs font-medium hover:bg-fg/25 focus-visible:outline-2 focus-visible:outline-focus"
         >
           {t.island.choose}
         </button>

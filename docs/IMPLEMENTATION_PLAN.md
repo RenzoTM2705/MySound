@@ -133,7 +133,8 @@
     | Compacta con mini a 30 fps (modo sistema) | 4,7 % |
     | Expandida a 60 fps (modo sistema) | 9,6 % |
 
-    En la expandida a 60 fps, el 9,6 % se reparte así: núcleo 4,1, renderizador 3,9 y GPU 1,2. **Supera el objetivo de < 3 %**: la FFT es barata; el coste está en entregar y pintar 60 mensajes por segundo en WebView2. Por eso el valor por defecto es 30 fps, y 60 queda como opción con aviso. Optimizarlo (lotes de cuadros, `OffscreenCanvas` o dibujo con WebGL) pasa a F9.
+    En la expandida a 60 fps, el 9,6 % se reparte así: núcleo 4,1, renderizador 3,9 y GPU 1,2.
+    **Corregido en F9:** estas cifras son porcentaje de un núcleo. El objetivo de TRD §6.1 es porcentaje del sistema, y 9,6 % de un núcleo son unos 0,8 % del sistema con 12 hilos, así que 60 fps cumple el objetivo. F9 lo midió con `tools/perf/measure.ps1`: 0,86 %. El valor por defecto sigue en 30 fps por la máquina baja.
   - Pruebas: 109 Rust, 15 UI; clippy `-D warnings`, fmt, lint, typecheck y cargo-deny limpios.
   - Pendiente:
     - Probar en Windows 10: medidor y espectro global (D-07 sigue P en Win10).
@@ -230,6 +231,23 @@
 - **Riesgos**: objetivos de RAM de WebView2 no alcanzables → documentar valor real y decidir con el usuario.
 - **Criterios de aceptación**: `QUALITY_CHECKLIST.md` y `SECURITY_CHECKLIST.md` aplicables completados; `QA_REPORT.md` aprobado.
 - **Resultado**: candidata a release.
+- **Resultado (2026-12-12, rama `feat/f9-quality`; detalle en `docs/QA_REPORT.md`)**:
+  - Medición reproducible en `tools/perf/measure.ps1`: CPU del árbol completo en porcentaje del sistema y memoria privada.
+    - Compacta en reposo: 0,19 % y 104 MB.
+    - Expandida a 60 fps: 0,86 % y 104 MB. Cumple.
+    - La compacta con mini visualizador (0,66 %) se midió con el usuario activo y hay que repetirla en reposo.
+  - Regulador de cuadros (D-33): batería → 30 fps, ahorro de energía → 8 fps, equipo por encima del 85 % durante 10 s → 15 fps (recupera por debajo del 70 %). Solo mide mientras hay captura.
+  - El visualizador ya no calcula el diseño en cada cuadro.
+  - Teclado (D-34):
+    - atajo opcional "Usar la isla con el teclado" (expande, enfoca el primer control; Esc devuelve el foco a la ventana anterior);
+    - la búsqueda también lo devuelve al cerrarse.
+  - Zonas táctiles de 40×40 px con puntero táctil.
+  - Ajustes y temas con marca BOM ya no se descartan.
+  - Pruebas: 152 Rust, 18 UI; clippy, fmt, lint, typecheck y cargo-deny limpios.
+  - **Pendiente para aprobar** (`QA_REPORT.md` §4 y §6):
+    - matriz manual completa y mediciones en reposo y en la máquina baja;
+    - pruebas de extremo a extremo (requieren `tauri-driver`, dependencia nueva por aprobar);
+    - revisión QA independiente.
 
 ## F10 — Instalador, portable, actualizaciones y firma
 - **Objetivo**: distribución segura (ver `TRD.md` §9).

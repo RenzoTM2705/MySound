@@ -245,6 +245,25 @@ pub fn set_island_activatable(window: &WebviewWindow, activatable: bool) {
     }
 }
 
+/// Ventana en primer plano (0 si ninguna).
+pub fn foreground() -> isize {
+    use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+    unsafe { GetForegroundWindow() }.0 as isize
+}
+
+/// Devuelve el primer plano a una ventana que sigue existiendo (solo si la isla lo tiene: Windows
+/// lo permite a la aplicación en primer plano).
+pub fn activate(hwnd: isize) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{IsWindow, SetForegroundWindow};
+    let hwnd = HWND(hwnd as _);
+    unsafe {
+        if IsWindow(Some(hwnd)).as_bool() {
+            let _ = SetForegroundWindow(hwnd);
+        }
+    }
+}
+
 pub fn is_foreground(window: &WebviewWindow) -> bool {
     use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
     let foreground = unsafe { GetForegroundWindow() };

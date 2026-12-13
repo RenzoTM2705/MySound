@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { IslandSettings } from "../../ipc/bindings/IslandSettings";
-import { beginDrag } from "../../ipc/commands";
-import { onFullscreenChanged, onIslandCollapse, onOpenSearch } from "../../ipc/events";
+import { beginDrag, setIslandFocus } from "../../ipc/commands";
+import { onFocusIsland, onFullscreenChanged, onIslandCollapse, onOpenSearch } from "../../ipc/events";
 
 /** Retardo antes de expandir al pasar el ratón (evita expansiones al cruzar la isla). */
 const HOVER_DELAY_MS = 400;
@@ -14,8 +14,11 @@ const DRAG_THRESHOLD_PX = 4;
 /** Una expansión automática (cambio de canción) vuelve a compacta tras este tiempo sin interacción. */
 const AUTO_COLLAPSE_MS = 3000;
 
-/** `search`: panel de búsqueda abierto (no se contrae al salir el ratón). */
-type ExpandedBy = "click" | "hover" | "auto" | "search" | null;
+/**
+ * `search`: panel de búsqueda abierto; `keyboard`: atajo de uso con teclado. En ambos la isla tiene
+ * el foco y no se contrae al salir el ratón.
+ */
+type ExpandedBy = "click" | "hover" | "auto" | "search" | "keyboard" | null;
 
 /**
  * Comportamiento de la isla (F3, RF-ISLA-06/07/08): expandir por clic o por hover, contraer al salir,
@@ -47,6 +50,14 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
     setExpandedBy(by);
   }, []);
   const collapse = useCallback(() => setExpandedBy(null), []);
+  const searchFromKeyboard = useRef(false);
+  /** Cierra la búsqueda volviendo al uso con teclado si se abrió desde ahí. */
+  const closeSearch = useCallback(() => {
+    setExpandedBy((by) => (by === "search" ? (searchFromKeyboard.current ? "keyboard" : "click") : by));
+  }, []);
+  useEffect(() => {
+    if (expandedBy !== "search") searchFromKeyboard.current = expandedBy === "keyboard";
+  }, [expandedBy]);
 
   /** Contrae salvo que el ratón esté encima (fin de canción). */
   const collapseIfIdle = useCallback(() => {
@@ -84,19 +95,31 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
     };
   }, []);
 
-  // Atajo de búsqueda.
+  // Atajos de búsqueda y de uso con teclado.
   useEffect(() => {
     let active = true;
-    let unlisten: (() => void) | undefined;
-    onOpenSearch(() => expand("search")).then((fn) => {
-      if (active) unlisten = fn;
+    const unlisten: (() => void)[] = [];
+    const keep = (fn: () => void) => {
+      if (active) unlisten.push(fn);
       else fn();
-    });
+    };
+    void onOpenSearch(() => expand("search")).then(keep);
+    void onFocusIsland(() => expand("keyboard")).then(keep);
     return () => {
       active = false;
-      unlisten?.();
+      unlisten.forEach((fn) => fn());
     };
   }, [expand]);
+
+  // La isla solo tiene foco con el panel de búsqueda o en uso con teclado (D-19). Al salir de esos
+  // modos lo suelta y Rust lo devuelve a la ventana que lo tenía.
+  const wantsFocus = expandedBy === "search" || expandedBy === "keyboard";
+  const hadFocus = useRef(false);
+  useEffect(() => {
+    if (wantsFocus === hadFocus.current) return;
+    hadFocus.current = wantsFocus;
+    void setIslandFocus(wantsFocus).catch(() => undefined);
+  }, [wantsFocus]);
 
   useEffect(() => {
     let active = true;
@@ -186,9 +209,11 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
   return {
     expanded: expandedBy !== null,
     searching: expandedBy === "search",
+    keyboard: expandedBy === "keyboard",
     idle: idle && expandedBy === null && fadeEnabled,
     expand,
     collapse,
+    closeSearch,
     collapseIfIdle,
     peek,
     handlers: { onPointerEnter, onPointerLeave, onPointerDown, onPointerMove, onPointerUp, onClickCapture },

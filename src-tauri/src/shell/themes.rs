@@ -117,9 +117,10 @@ fn read_user(dir: &Path, id: &str) -> Result<Theme, ThemeError> {
         return Err(ThemeError::TooLarge);
     }
     let bytes = fs::read(&path).map_err(io)?;
-    let theme: Theme = serde_json::from_slice(&bytes).map_err(|e| ThemeError::Format {
-        detail: e.to_string(),
-    })?;
+    let theme: Theme =
+        serde_json::from_slice(theme::strip_bom(&bytes)).map_err(|e| ThemeError::Format {
+            detail: e.to_string(),
+        })?;
     theme.check()?;
     Ok(theme)
 }

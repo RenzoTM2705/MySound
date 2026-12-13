@@ -101,6 +101,10 @@ En F8, solo la isla:
 
 Ajustes nuevos: `search.service` (`auto` / `spotify` / `spotifyWeb` / `youtubeMusic` / `youtube`) y `shortcuts.openSearch`.
 
+En F9:
+- `set_island_focus(false)` devuelve el foco a la ventana que lo tenía si la isla sigue en primer plano (D-34);
+- nuevo evento `focus-island` (atajo `shortcuts.focusIsland`, que añade `focusIsland` a `ShortcutStatus`).
+
 Cada ventana solo tiene permiso para sus comandos (`capabilities/`).
 
 ## 4. Diseño de módulos
@@ -129,6 +133,8 @@ Ortogonales: presentación (`Compact` / `Expanded` / `SessionsPanel` / `SearchPa
 
 ## 6. Estrategia de rendimiento
 ### 6.1 Objetivos (máquina de referencia i5-10400 / GTX 1650 / 16 GB)
+La CPU es porcentaje **del sistema** (todos los hilos, como el Administrador de tareas), sumando el proceso principal y todos sus WebView2. Se mide con `tools/perf/measure.ps1`.
+
 | Escenario | CPU (media 60 s) | RAM (working set privado, todos los procesos) | GPU |
 |---|---|---|---|
 | Compacta, sin reproducción | < 0,3 % | < 120 MB | ~0 % |

@@ -37,6 +37,8 @@ pub const FULLSCREEN_CHANGED: &str = "fullscreen-changed";
 pub const ISLAND_STATE: &str = "island-state";
 /// Evento a la isla: el atajo de búsqueda pide abrir el buscador.
 pub const OPEN_SEARCH: &str = "open-search";
+/// Evento a la isla: el atajo de teclado pide expandirla y enfocar sus controles.
+pub const FOCUS_ISLAND: &str = "focus-island";
 /// Evento a todas las ventanas con el tema activo (`ActiveTheme`).
 pub const THEME_CHANGED: &str = "theme-changed";
 /// Evento con el resultado del registro de los atajos globales.
@@ -552,7 +554,8 @@ pub fn open_search(
     }
     // El texto buscado no se registra (privacidad).
     log::info!("búsqueda abierta en {}", service.id());
-    island::set_focus(&app, false);
+    // El servicio se está abriendo: no se devuelve el foco a la ventana anterior.
+    island::set_focus(&app, false, false);
     players.notify(
         &app,
         crate::services::island_state::IslandState::SearchOpened,
@@ -561,8 +564,9 @@ pub fn open_search(
     Ok(service)
 }
 
-/// La isla toma (o suelta) el foco de teclado mientras el panel de búsqueda está abierto.
+/// La isla toma el foco de teclado (búsqueda, uso con teclado) o lo suelta y lo devuelve a la
+/// ventana que lo tenía.
 #[tauri::command]
 pub fn set_island_focus(app: AppHandle, focus: bool) {
-    island::set_focus(&app, focus);
+    island::set_focus(&app, focus, true);
 }

@@ -8,7 +8,15 @@ import { onShortcutsChanged } from "../../ipc/events";
 import { shortcutFromEvent } from "./shortcut";
 
 type Action = keyof ShortcutSettings;
-const ACTIONS: Action[] = ["openSettings", "toggleIsland", "openSearch", "playPause", "next", "previous"];
+const ACTIONS: Action[] = [
+  "openSettings",
+  "toggleIsland",
+  "focusIsland",
+  "openSearch",
+  "playPause",
+  "next",
+  "previous",
+];
 
 const button =
   "rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 focus-visible:outline-2 dark:border-neutral-600 dark:hover:bg-neutral-800";
@@ -45,6 +53,7 @@ export function ShortcutsSection(props: {
     next: t.shortcutNext,
     previous: t.shortcutPrevious,
     openSearch: t.shortcutOpenSearch,
+    focusIsland: t.shortcutFocusIsland,
   };
 
   const onKeyDown = (action: Action, e: KeyboardEvent) => {

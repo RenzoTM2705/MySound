@@ -153,6 +153,8 @@ pub struct ShortcutSettings {
     pub previous: Option<String>,
     /// Abrir la búsqueda en la isla (F8).
     pub open_search: Option<String>,
+    /// Dar el foco a la isla para usarla con el teclado (F9, RNF-A11Y).
+    pub focus_island: Option<String>,
 }
 
 impl Default for ShortcutSettings {
@@ -167,6 +169,7 @@ impl Default for ShortcutSettings {
             previous: None,
             // Desactivado: cualquier combinación libre puede chocar con otra app.
             open_search: None,
+            focus_island: None,
         }
     }
 }
@@ -180,6 +183,7 @@ impl ShortcutSettings {
             &mut self.next,
             &mut self.previous,
             &mut self.open_search,
+            &mut self.focus_island,
         ] {
             *s = s.as_deref().and_then(crate::services::hotkey::normalize);
         }
@@ -472,6 +476,8 @@ impl SettingsStore {
         path: &Path,
         text: &str,
     ) -> Result<(Settings, LoadOutcome), SettingsError> {
+        // Un editor como el Bloc de notas o PowerShell 5 puede añadir la marca BOM.
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         let value = match serde_json::from_str::<Value>(text) {
             Ok(v) if v.is_object() => v,
             _ => return Self::recover_corrupt(dir, path),
@@ -628,6 +634,16 @@ mod tests {
         assert_eq!(outcome, LoadOutcome::Created);
         assert_eq!(store.get(), Settings::default());
         assert_eq!(read(d.path())["version"], CURRENT_VERSION);
+    }
+
+    #[test]
+    fn accepts_a_utf8_bom() {
+        let d = dir();
+        let text = format!("\u{feff}{{\"version\":{CURRENT_VERSION},\"language\":\"en\"}}");
+        fs::write(d.path().join(FILE_NAME), text).unwrap();
+        let (store, outcome) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(outcome, LoadOutcome::Loaded);
+        assert_eq!(store.get().language, Language::En);
     }
 
     #[test]

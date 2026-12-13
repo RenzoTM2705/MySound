@@ -2,7 +2,7 @@
 
 ## Objetivo de la transferencia
 
-Permitir que cualquier agente continúe el proyecto tras F3 a F8 sin recorrer la conversación.
+Permitir que cualquier agente continúe el proyecto tras F3 a F9 sin recorrer la conversación.
 
 ## Estado real del proyecto
 
@@ -31,11 +31,12 @@ Permitir que cualquier agente continúe el proyecto tras F3 a F8 sin recorrer la
   - `services/theme.rs` (modelo, temas incluidos, validación, `.islatheme`, capa de legibilidad; probado), `platform/image.rs` (WIC), `platform/system.rs` (diálogos, autoarranque, fuentes) y `shell/themes.rs` (almacén y tema activo, evento `theme-changed`).
   - Interfaz: `src/app/theme.ts` (variables CSS), `src/ipc/useTheme.ts`, `src/app/settings/AppearanceSection.tsx`, `SystemSections.tsx` y `controls.tsx`. Los colores de la isla son tokens (`text-fg`, `bg-accent`…): no usar colores fijos.
   - Esquema público en `schemas/theme.schema.json` (una prueba lo mantiene igual al modelo).
+- **F9 (código hecho, aprobación pendiente).** Estado y matriz manual en `docs/QA_REPORT.md`. Medir siempre con `tools/perf/measure.ps1`: la CPU se expresa en porcentaje del sistema; las cifras antiguas "de un núcleo" no se comparan con TRD §6.1 sin dividir entre los hilos. Regulador del visualizador en `services/governor.rs` y `platform/power.rs` (D-33); foco con teclado en `island::set_focus` (D-34).
 - **F8 completa.** Búsqueda por traspaso (D-06, D-32): `services/search.rs` (destinos y codificación; probado), comandos `open_search` / `get_search_options` / `set_island_focus` y `src/app/island/SearchPanel.tsx`. Nunca abrir direcciones que no construya `services::search`.
 - **Git** (ver `AGENTS.md` §Git):
   - `main` es la base (docs + F1-1 + F1-2) y no se toca hasta la versión final.
   - `develop` es la rama de integración; cada trabajo se integra con merges `--no-ff`.
-  - Ramas: `feat/f1-3-window`, `feat/f1-4-fullscreen`, `doc/remove-opencode`, `feat/f1-5-legal`, `feat/f2-app-base`, `feat/f4-players`, `feat/f3-window`, `feat/f5-states`, `feat/f6-visualizer`, `feat/f7-themes` y `feat/f8-search`.
+  - Ramas: `feat/f1-3-window`, `feat/f1-4-fullscreen`, `doc/remove-opencode`, `feat/f1-5-legal`, `feat/f2-app-base`, `feat/f4-players`, `feat/f3-window`, `feat/f5-states`, `feat/f6-visualizer`, `feat/f7-themes`, `feat/f8-search` y `feat/f9-quality`.
   - Remoto `origin` = https://github.com/RenzoTM2705/isla-musical.
   - Los commits van **sin** trailer `Co-Authored-By`, por petición del usuario.
   - Nunca hacer force-push sin autorización.
@@ -43,7 +44,7 @@ Permitir que cualquier agente continúe el proyecto tras F3 a F8 sin recorrer la
 
 ## Próxima acción concreta
 
-1. F9 (optimización, accesibilidad y pruebas) en una rama `feat/` desde `develop`: bajar el coste del visualizador a 60 fps en WebView2, medir CPU en reposo con calma y repasar las pruebas manuales pendientes de F3–F8.
+1. Cerrar F9: matriz manual de `docs/QA_REPORT.md` §4 con el usuario, mediciones en reposo, pruebas de extremo a extremo (si el usuario aprueba `tauri-driver`) y revisión QA. Después, F10 (instalador, portable, actualizaciones y firma) en una rama `feat/` desde `develop`.
 2. No tocar ventanas de Tauri desde el hilo `desktop` ni esperar a ese hilo desde el principal: provocó un bloqueo mutuo en F3.
 
 ## Restricciones para el siguiente agente

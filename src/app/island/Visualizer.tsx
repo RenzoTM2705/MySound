@@ -54,18 +54,23 @@ export function Visualizer(props: {
     const ctx = el?.getContext("2d");
     if (!el || !ctx) return;
     let raf = 0;
-    const draw = () => {
-      raf = 0;
-      const o = options.current;
-      if (!o) return;
+    // Tamaño en píxeles reales: se mide solo cuando cambia (leerlo en cada cuadro fuerza un
+    // cálculo de diseño 60 veces por segundo). Incluye la escala de las animaciones de la isla.
+    let scale = 1;
+    const measure = () => {
       const rect = el.getBoundingClientRect();
-      const scale = (window.devicePixelRatio || 1) * (rect.width / (el.offsetWidth || rect.width || 1));
+      scale = (window.devicePixelRatio || 1) * (rect.width / (el.offsetWidth || rect.width || 1));
       const w = Math.max(1, Math.round(el.offsetWidth * scale));
       const h = Math.max(1, Math.round(el.offsetHeight * scale));
       if (el.width !== w || el.height !== h) {
         el.width = w;
         el.height = h;
       }
+    };
+    const draw = () => {
+      raf = 0;
+      const o = options.current;
+      if (!o) return;
       const data = bars ? groupBands(frame.current, bars) : frame.current;
       paint(ctx, data, { ...o, scale });
     };
@@ -73,6 +78,26 @@ export function Visualizer(props: {
       if (!raf) raf = requestAnimationFrame(draw);
     };
     redraw.current = schedule;
+    const remeasure = () => {
+      measure();
+      schedule();
+    };
+    // Cambios de tamaño, el fin de la animación de entrada (escala) y cambios de DPI.
+    const resized = new ResizeObserver(remeasure);
+    resized.observe(el);
+    document.addEventListener("animationend", remeasure);
+    let dpr: MediaQueryList | null = null;
+    const watchDpr = () => {
+      dpr?.removeEventListener("change", onDpr);
+      dpr = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      dpr.addEventListener("change", onDpr);
+    };
+    const onDpr = () => {
+      watchDpr();
+      remeasure();
+    };
+    watchDpr();
+    measure();
 
     const channel = new Channel<ArrayBuffer>();
     channel.onmessage = (data) => {
@@ -84,6 +109,9 @@ export function Visualizer(props: {
     return () => {
       channel.onmessage = () => undefined;
       redraw.current = () => undefined;
+      resized.disconnect();
+      document.removeEventListener("animationend", remeasure);
+      dpr?.removeEventListener("change", onDpr);
       cancelAnimationFrame(raf);
       stopVisualizer(channel).catch(() => undefined);
     };
