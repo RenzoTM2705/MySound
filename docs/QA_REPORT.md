@@ -1,7 +1,8 @@
 # QA_REPORT.md — Isla Musical V1 (F9)
 
-> Estado: **no aprobado todavía.** Lo automático y lo medido está en verde; falta la matriz manual
-> (sección 4), que necesita a una persona delante del equipo, y la revisión QA independiente.
+> Estado: **no aprobado todavía.** Lo automático (unitarias y extremo a extremo) y lo medido está en
+> verde; faltan la matriz manual (sección 4), que necesita a una persona delante del equipo, y la
+> revisión QA independiente.
 > Fecha: 2026-12-12. Rama: `feat/f9-quality`. Máquina: Windows 11 Pro (compilación 26300), 12 hilos.
 
 ## 1. Pruebas automáticas
@@ -11,7 +12,8 @@
 | Rust (`cargo clippy --all-targets -D warnings`, `cargo fmt --check`) | limpio |
 | Dependencias (`cargo deny`: licencias, prohibiciones, orígenes, avisos) | limpio |
 | Interfaz (`pnpm typecheck`, `pnpm lint`, `pnpm test`) | limpio; 18 pruebas en verde |
-| CI de GitHub (los tres trabajos) | en verde en cada rama fusionada (F2–F8) |
+| CI de GitHub (los tres trabajos) | en verde en cada rama fusionada (F2–F9) |
+| Extremo a extremo (`pnpm test:e2e`, release real en modo portable con tauri-driver y msedgedriver) | 6 flujos en verde, dos ejecuciones seguidas; también en CI |
 
 Lo que cubren: máquina de estados de la isla, prioridades de sesión, capacidades, ajustes con
 migraciones y archivos dañados o con BOM, validación de temas (campos extra, tipos, contraste,
@@ -92,6 +94,13 @@ Ninguna de estas comprobaciones se ha hecho todavía. Cada una necesita a alguie
 
 ## 6. Pendiente para aprobar
 1. Matriz manual (§4) y mediciones en reposo (§2).
-2. Pruebas de extremo a extremo de los flujos. Requieren `tauri-driver` y un cliente WebDriver,
-   que son dependencias nuevas; hace falta aprobarlas antes de añadirlas.
-3. Revisión QA independiente.
+2. Revisión QA independiente.
+
+Las pruebas de extremo a extremo ya están hechas (`e2e/`, aprobadas por el usuario el 2026-12-12):
+- arranque y punto de referencia accesible;
+- permisos por ventana;
+- búsqueda rechazada sin abrir nada;
+- panel de búsqueda con error accesible y Esc;
+- idioma y tema aplicados entre ventanas y guardados.
+
+El atajo de teclado y los flujos con reproductores reales siguen en la matriz manual.

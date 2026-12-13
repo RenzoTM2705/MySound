@@ -6,7 +6,7 @@ F9 (optimización, accesibilidad y pruebas) con los cambios de código hechos en
 
 ## Estado
 
-- Fase: F9 en curso (2026-12-12): código y mediciones hechos; faltan la matriz manual, las pruebas de extremo a extremo y la revisión QA. F2 a F8 fusionadas en `develop` con CI en verde.
+- Fase: F9 en curso (2026-12-12): código y mediciones hechos; faltan la matriz manual y la revisión QA (las pruebas de extremo a extremo ya están en `e2e/`). F2 a F8 fusionadas en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -44,7 +44,8 @@ F9 (optimización, accesibilidad y pruebas) con los cambios de código hechos en
   - Panel en la isla con servicio de destino, URLs en lista fija con texto codificado, Spotify Web si no hay app, aviso "Abierto en …", atajo opcional y servicio por defecto.
 - [ ] F9 optimización, accesibilidad y pruebas:
   - Hecho: script de medición, regulador de cuadros, atajo de teclado con devolución del foco, zonas táctiles, BOM y `docs/QA_REPORT.md`.
-  - Pendiente: matriz manual, pruebas de extremo a extremo y revisión QA.
+  - Hecho también: pruebas de extremo a extremo (`pnpm test:e2e`, ver `e2e/README.md`).
+  - Pendiente: matriz manual y revisión QA.
 
 ## Trabajo pendiente
 
