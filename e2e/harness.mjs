@@ -49,11 +49,18 @@ function tail(file, bytes = 6000) {
  * Estado del sistema cuando la sesión no abre: procesos de la app y de WebView2 (con su línea de
  * órdenes), carpetas de datos de WebView2 y errores de aplicación recientes de Windows.
  */
-function systemState(dir) {
+export function systemState(dir) {
   const script = `
 $ErrorActionPreference = 'SilentlyContinue'
+$ProgressPreference = 'SilentlyContinue'
 '== procesos'
-Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'isla-musical|msedgewebview2' } |
+$all = Get-CimInstance Win32_Process
+$tree = @($all | Where-Object { $_.Name -eq 'isla-musical.exe' } | ForEach-Object { $_.ProcessId })
+do {
+  $n = $tree.Count
+  $tree += @($all | Where-Object { $tree -contains $_.ParentProcessId -and $tree -notcontains $_.ProcessId } | ForEach-Object { $_.ProcessId })
+} while ($tree.Count -gt $n)
+$all | Where-Object { $tree -contains $_.ProcessId } |
   ForEach-Object { "$($_.ProcessId) <- $($_.ParentProcessId) $($_.Name): $($_.CommandLine)" }
 '== datos de WebView2'
 Get-ChildItem -Recurse -Depth 2 -Directory '${dir}' | ForEach-Object { $_.FullName }
@@ -62,11 +69,17 @@ Get-ChildItem "$env:LOCALAPPDATA" -Directory | Where-Object { $_.Name -match 'is
 '== errores de aplicación'
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-10) } -MaxEvents 5 |
   ForEach-Object { "$($_.ProviderName): $($_.Message)" }
+exit 0
 `;
   try {
-    return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8", timeout: 30000 });
+    // Codificado: varias líneas con comillas no sobreviven como argumento normal en Windows.
+    const encoded = Buffer.from(script, "utf16le").toString("base64");
+    return execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded], {
+      encoding: "utf8",
+      timeout: 30000,
+    });
   } catch (e) {
-    return `no se pudo leer el estado: ${e.message}`;
+    return `${e.stdout ?? ""}\n(no se pudo leer todo el estado: ${e.message.split("\n")[0]})`;
   }
 }
 
