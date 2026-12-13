@@ -5,6 +5,6 @@
  */
 export type AppearanceSettings = { 
 /**
- * Id de un tema incluido (`dark`, `glass`…) o de uno del usuario (`u-…`).
+ * Id de un tema incluido (`dark`, `aurora`…) o de uno del usuario (`u-…`).
  */
 theme: string, };

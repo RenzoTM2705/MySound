@@ -5,7 +5,6 @@ import type { BackgroundFit } from "../../ipc/bindings/BackgroundFit";
 import type { ButtonStyle } from "../../ipc/bindings/ButtonStyle";
 import type { Theme } from "../../ipc/bindings/Theme";
 import type { ThemeBase } from "../../ipc/bindings/ThemeBase";
-import type { ThemeBlur } from "../../ipc/bindings/ThemeBlur";
 import type { ThemeColors } from "../../ipc/bindings/ThemeColors";
 import type { ThemeEntry } from "../../ipc/bindings/ThemeEntry";
 import type { ThemeError } from "../../ipc/bindings/ThemeError";
@@ -177,7 +176,6 @@ function builtinName(id: string, t: T): string {
     midnight: "Midnight",
     snow: "Snow",
     aurora: "Aurora",
-    glass: "Glass",
   };
   return names[id] ?? id;
 }
@@ -319,17 +317,6 @@ function ThemeEditor(props: { entry: ThemeEntry; active: ActiveTheme | null; onS
         step={5}
         value={draft.surfaceOpacity}
         onCommit={(v) => update({ surfaceOpacity: v })}
-      />
-      <Select
-        id="theme-blur"
-        label={t.themeBlur}
-        hint={t.themeBlurHint}
-        value={draft.blur}
-        options={[
-          ["none", t.themeBlurNone],
-          ["acrylic", t.themeBlurAcrylic],
-        ]}
-        onChange={(v) => update({ blur: v as ThemeBlur })}
       />
       <Range
         id="theme-radius"

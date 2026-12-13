@@ -25,7 +25,6 @@
 | Midnight | Azul muy oscuro con acento frío |
 | Snow | Blanco frío, acentos grises, máxima legibilidad diurna |
 | Aurora | Oscuro con gradiente sutil verde-violeta solo en bordes/visualizador |
-| Glass | Translúcido con desenfoque del sistema (Acrylic/Mica); en Win10 fallback a translúcido sin desenfoque |
 | Custom | Editable desde cualquier base |
 Todos deben pasar contraste AA; en "Alto contraste" de Windows se ignoran los colores del tema y se usan los del sistema.
 
@@ -82,4 +81,4 @@ Las notificaciones (toasts dentro de la isla) duran 2–4 s, no se apilan más d
 Secciones: General (inicio, idioma, actualizaciones), Isla (posición, monitor, tamaño, orientación, bloqueo, hover, auto-transparencia), Apariencia (tema, colores, fondo, tipografía, bordes, animaciones), Visualizador (estilo, parámetros, método de captura y aviso), Reproductores (prioridades, modo automático, PWAs), Atajos, Pantalla completa, Privacidad (qué datos se guardan, borrar datos), Acerca de (versión, licencias de terceros). Cambios con vista previa en vivo sobre la isla; "Restablecer" por sección.
 
 ## 8. Qué no hacer
-Sin glassmorphism decorativo cuando el tema no es Glass; sin gradientes ruidosos; sin badges falsos; sin animaciones de scroll; sin notificaciones del sistema por defecto; sin controles sin función.
+Sin glassmorphism decorativo (sin desenfoque del sistema, D-37); sin gradientes ruidosos; sin badges falsos; sin animaciones de scroll; sin notificaciones del sistema por defecto; sin controles sin función.

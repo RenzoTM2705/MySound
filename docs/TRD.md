@@ -79,7 +79,7 @@ Ver diagrama en `CONTEXT.md`. Tres reglas: (1) la UI no toca Windows; (2) todo d
 - Proceso principal Rust + procesos de WebView2 (compartidos entre ventanas del mismo entorno).
 - Ventana **Isla**: creada desde Rust; sin bordes, transparente, topmost, `WS_EX_NOACTIVATE` y `WS_EX_TOOLWINDOW` (fuera de la barra de tareas y Alt+Tab); mostrada con `ShowWindow(SW_SHOWNOACTIVATE)` porque `window.show()` de Tauri la activa (F1-3). Se vuelve activable solo cuando se abre el buscador (para recibir teclado) y vuelve a no activable al cerrarlo.
 - Ventana **Configuración**: normal, se crea bajo demanda y se **destruye** al cerrarla (libera memoria).
-- Desenfoque: Acrylic/Mica vía DWM (`DwmSetWindowAttribute`) en Win11; en Win10, desenfoque simulado o color sólido semitransparente **[spike]**.
+- Desenfoque: retirado (D-37). DWM no recorta el desenfoque a la región redondeada; el fondo es un color semitransparente pintado por la interfaz.
 
 ### 3.2 Contrato IPC (borrador)
 Comandos UI → núcleo: `session.select(id)`, `session.setPriority(appId, n)`, `player.playPause()`, `player.next()`, `player.previous()`, `player.seek(ms)`, `volume.setSystem(v)`, `volume.setApp(v)`, `search.open(service, query)`, `settings.get/patch`, `theme.import(path)/export(id)/apply(id)`, `island.setExpanded(bool)`, `visualizer.setVisible(bool)`.
@@ -92,6 +92,7 @@ Los tipos se definen una vez en Rust y se generan a TS con `ts-rs` (D-26). Imple
 - Errores de tema: `ThemeError` etiquetado por `kind`, con `issues` por campo.
 - Evento `theme-changed` (`ActiveTheme`).
 - Configuración v2: `appearance.theme`, `visualizer.themeColor`; se elimina `island.backdrop`.
+- Configuración v3: el tema `glass` pasa a `dark` (D-37). El campo `blur` de los temas se acepta, pero no tiene efecto.
 
 En F8, solo la isla:
 - `get_search_options` (`SearchOptions`: servicio de entrada y si hay app de Spotify);

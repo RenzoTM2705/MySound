@@ -121,7 +121,7 @@ Desactivado / últimos N / completo; borrar todo o entradas; solo local. **C**.
 |---|---|---|
 | RF-CFG-01 | Ventana de configuración independiente, abierta desde engranaje, bandeja o atajo | M |
 | RF-CFG-02 | Cerrar la configuración no detiene la isla; "Salir" en bandeja cierra todo | M |
-| RF-CFG-03 | Temas: Claro, Oscuro, Midnight, Snow, Aurora, Glass, Custom | M |
+| RF-CFG-03 | Temas: Claro, Oscuro, Midnight, Snow, Aurora, Custom (Glass retirado, D-37) | M |
 | RF-CFG-04 | Personalizar colores, transparencia, desenfoque, tipografía (fuentes del sistema), bordes, botones, imagen de fondo, animaciones, tamaño, orientación | M |
 | RF-CFG-05 | Imagen de fondo a toda la isla con capa de legibilidad que garantice contraste de controles | M |
 | RF-CFG-06 | Guardar, importar, exportar y restaurar temas; importación validada por esquema, sin código | M |
