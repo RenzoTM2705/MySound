@@ -46,6 +46,7 @@ pub fn run() {
             actions::open_settings(app);
         }))
         .plugin(log_plugin(&dirs))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState {
             settings: store,
             dirs,
@@ -54,6 +55,7 @@ pub fn run() {
         .manage(IslandRuntime::default())
         .manage(shell::visualizer::Visualizer::default())
         .manage(shell::themes::Themes::default())
+        .manage(shell::updates::Updates::default())
         .invoke_handler(tauri::generate_handler![
             ipc::get_settings,
             ipc::set_settings,
@@ -96,6 +98,10 @@ pub fn run() {
             ipc::get_search_options,
             ipc::open_search,
             ipc::set_island_focus,
+            ipc::get_update_info,
+            ipc::check_for_update,
+            ipc::install_update,
+            ipc::open_release_page,
         ])
         .setup(move |app| {
             // Un fallo interno queda en el registro (en release no hay consola donde verlo).
@@ -123,6 +129,7 @@ pub fn run() {
                 log::warn!("no se pudo crear el icono de la bandeja: {e}");
             }
             Players::start(handle);
+            shell::updates::start(handle);
             log::info!("arranque completo");
             Ok(())
         })

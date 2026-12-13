@@ -4,6 +4,7 @@ import type { IslandStatus } from "./bindings/IslandStatus";
 import type { PlayersSnapshot } from "./bindings/PlayersSnapshot";
 import type { SettingsSnapshot } from "./bindings/SettingsSnapshot";
 import type { ShortcutStatus } from "./bindings/ShortcutStatus";
+import type { UpdateInfo } from "./bindings/UpdateInfo";
 
 /** Deben coincidir con las constantes de src-tauri/src/ipc/mod.rs. */
 export const SETTINGS_CHANGED = "settings-changed";
@@ -15,6 +16,7 @@ export const FULLSCREEN_CHANGED = "fullscreen-changed";
 export const THEME_CHANGED = "theme-changed";
 export const OPEN_SEARCH = "open-search";
 export const FOCUS_ISLAND = "focus-island";
+export const UPDATE_STATUS = "update-status";
 
 export function onSettingsChanged(handler: (snapshot: SettingsSnapshot) => void): Promise<UnlistenFn> {
   return listen<SettingsSnapshot>(SETTINGS_CHANGED, (event) => handler(event.payload));
@@ -54,4 +56,8 @@ export function onOpenSearch(handler: () => void): Promise<UnlistenFn> {
 /** El atajo de uso con teclado pide expandir la isla y enfocar sus controles. */
 export function onFocusIsland(handler: () => void): Promise<UnlistenFn> {
   return listen(FOCUS_ISLAND, () => handler());
+}
+
+export function onUpdateStatus(handler: (info: UpdateInfo) => void): Promise<UnlistenFn> {
+  return listen<UpdateInfo>(UPDATE_STATUS, (event) => handler(event.payload));
 }

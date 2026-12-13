@@ -33,6 +33,10 @@
     "allow-get-data-info",
     "allow-open-data-folder",
     "allow-open-repository",
-    "allow-delete-data"
+    "allow-delete-data",
+    "allow-get-update-info",
+    "allow-check-for-update",
+    "allow-install-update",
+    "allow-open-release-page"
   ]
 }

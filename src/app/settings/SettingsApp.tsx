@@ -10,7 +10,7 @@ import { PlayersSection } from "./PlayersSection";
 import { ShortcutsSection } from "./ShortcutsSection";
 import { VisualizerSection } from "./VisualizerSection";
 import { AppearanceSection } from "./AppearanceSection";
-import { AboutSection, AutostartField, PrivacySection } from "./SystemSections";
+import { AboutSection, AutostartField, PrivacySection, UpdatesSection } from "./SystemSections";
 import { Select } from "./controls";
 import type { SearchPreference } from "../../ipc/bindings/SearchPreference";
 
@@ -173,6 +173,12 @@ export function SettingsApp() {
         onChange={(players) => void save({ ...settings, players })}
         t={t}
         tp={all.players}
+      />
+
+      <UpdatesSection
+        check={settings.updates.check}
+        onCheckChange={(check) => void save({ ...settings, updates: { check } })}
+        t={t}
       />
 
       <PrivacySection onReset={setSnapshot} t={t} />

@@ -5,6 +5,7 @@ import type { Language } from "./Language";
 import type { PlayerSettings } from "./PlayerSettings";
 import type { SearchSettings } from "./SearchSettings";
 import type { ShortcutSettings } from "./ShortcutSettings";
+import type { UpdateSettings } from "./UpdateSettings";
 import type { VisualizerSettings } from "./VisualizerSettings";
 
-export type Settings = { version: number, language: Language, island: IslandSettings, players: PlayerSettings, shortcuts: ShortcutSettings, visualizer: VisualizerSettings, appearance: AppearanceSettings, search: SearchSettings, };
+export type Settings = { version: number, language: Language, island: IslandSettings, players: PlayerSettings, shortcuts: ShortcutSettings, visualizer: VisualizerSettings, appearance: AppearanceSettings, search: SearchSettings, updates: UpdateSettings, };

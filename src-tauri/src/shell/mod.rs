@@ -5,6 +5,7 @@ pub mod island;
 pub mod players;
 pub mod themes;
 pub mod tray;
+pub mod updates;
 pub mod visualizer;
 
 use crate::services::paths::DataDirs;

@@ -105,6 +105,14 @@ En F9:
 - `set_island_focus(false)` devuelve el foco a la ventana que lo tenía si la isla sigue en primer plano (D-34);
 - nuevo evento `focus-island` (atajo `shortcuts.focusIsland`, que añade `focusIsland` a `ShortcutStatus`).
 
+En F10, solo la configuración:
+- `get_update_info` y `check_for_update` (`UpdateInfo`: estado, versión actual y si es portable; estados `notConfigured`, `idle`, `checking`, `upToDate`, `available{version}`, `downloading{percent}`, `failed{reason}`);
+- `install_update` (descarga, verifica la firma y lanza el instalador, que cierra la app; rechaza en portable);
+- `open_release_page`;
+- el evento `update-status` (`UpdateInfo`).
+
+Ajuste nuevo: `updates.check` (activado por defecto; desactivable, D-11). Una actualización encontrada se anuncia en la isla con el aviso `updateAvailable`.
+
 Cada ventana solo tiene permiso para sus comandos (`capabilities/`).
 
 ## 4. Diseño de módulos
@@ -194,5 +202,5 @@ CI (GitHub Actions, runner Windows): fmt, clippy, tests Rust, lint/typecheck/tes
 | WebView2 | Bootstrapper si falta | Requiere WebView2 instalado; se detecta y se explica |
 | Actualizaciones | Automáticas con confirmación | Aviso con enlace a la release (sin auto-reemplazo) |
 | Desinstalación | Conservar datos (por defecto) o borrar todo, mostrando qué se borra: configuración, temas, historial, logs, caché | Borrar la carpeta |
-Recuperación ante fallo de actualización: el updater instala sobre la versión actual; si el instalador falla, la versión anterior permanece; se conservan los settings con copia `settings.backup.json` antes de migrar. Rollback completo de versión: **[investigar F10]**.
+Recuperación ante fallo de actualización: el updater instala sobre la versión actual; si el instalador falla, la versión anterior permanece; se conservan los settings con copia `settings.backup.json` antes de migrar. Rollback completo de versión: no hay vuelta atrás automática. El updater rechaza versiones más antiguas que la instalada y, con `requireSignedVersion`, un paquete cuya firma no lleve la versión anunciada (impide volver a una versión antigua con un `latest.json` manipulado). Para volver atrás, se instala a mano la versión anterior desde Releases (D-35).
 Publicación: GitHub Releases con instalador, portable (zip), firmas, `latest.json` del updater, checksums SHA-256 y notas.
