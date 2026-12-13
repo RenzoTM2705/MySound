@@ -65,7 +65,9 @@ $all | Where-Object { $tree -contains $_.ProcessId } |
 '== datos de WebView2'
 Get-ChildItem -Recurse -Depth 2 -Directory '${dir}' | ForEach-Object { $_.FullName }
 Get-ChildItem "$env:LOCALAPPDATA" -Directory | Where-Object { $_.Name -match 'isla' } |
-  ForEach-Object { $_.FullName; Get-ChildItem -Recurse -Depth 2 $_.FullName -Filter DevToolsActivePort | ForEach-Object { "  " + $_.FullName } }
+  ForEach-Object { Get-ChildItem -Recurse -Depth 2 $_.FullName | ForEach-Object { "  " + $_.FullName } }
+'== variables de WebView2'
+Get-ChildItem env: | Where-Object { $_.Name -match 'WEBVIEW2|TAURI' } | ForEach-Object { "$($_.Name)=$($_.Value)" }
 '== errores de aplicación'
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-10) } -MaxEvents 5 |
   ForEach-Object { "$($_.ProviderName): $($_.Message)" }
@@ -196,6 +198,10 @@ export async function startApp() {
   };
 
   let browser;
+  // Si la sesión tarda, foto del sistema mientras la app sigue viva (msedgedriver la cierra al
+  // rendirse, y entonces ya no queda nada que ver).
+  let pendingState = "";
+  const snapshot = setTimeout(() => (pendingState = systemState(dir)), 25000);
   try {
     await waitForPort(PORT, 15000);
     browser = await withTimeout(
@@ -215,13 +221,15 @@ export async function startApp() {
       `No se abrió la sesión WebDriver en ${SESSION_TIMEOUT_MS / 1000} s`,
     );
   } catch (e) {
-    report("estado del sistema", systemState(dir));
+    clearTimeout(snapshot);
+    report("estado del sistema", pendingState || systemState(dir));
     report("msedgedriver", tail(driverLogFile) || driverLog);
     report("registro de la app", appLog(dataDir));
     await cleanup(browser);
     throw e;
   }
 
+  clearTimeout(snapshot);
   return {
     browser,
     dataDir,
