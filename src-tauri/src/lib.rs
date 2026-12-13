@@ -1,4 +1,4 @@
-//! Isla Musical: núcleo nativo.
+//! MySound: núcleo nativo.
 //!
 //! Arranque: rutas de datos → configuración → registro local → instancia única → isla + bandeja.
 //! La app vive en la bandeja: cerrar ventanas no la termina; solo "Salir" la cierra.
@@ -19,14 +19,14 @@ use crate::shell::island::{self, IslandRuntime};
 use crate::shell::players::Players;
 use crate::shell::{AppState, actions, tray};
 
-const LOG_FILE: &str = "isla-musical";
+const LOG_FILE: &str = "mysound";
 const LOG_MAX_BYTES: u128 = 1_000_000;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let dirs = DataDirs::resolve().unwrap_or_else(|_| DataDirs {
-        config: std::env::temp_dir().join("isla-musical"),
-        logs: std::env::temp_dir().join("isla-musical").join("logs"),
+        config: std::env::temp_dir().join("mysound"),
+        logs: std::env::temp_dir().join("mysound").join("logs"),
         portable: false,
     });
     let (store, outcome) = match SettingsStore::load(&dirs.config) {

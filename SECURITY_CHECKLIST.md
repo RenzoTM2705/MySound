@@ -1,6 +1,6 @@
 # SECURITY_CHECKLIST.md
 
-> **Aplicabilidad en Isla Musical:** aplica Secretos (claves de firma del updater solo en secretos de CI), Entradas/archivos (importación de temas e imágenes), errores y logs, dependencias, CSP de la WebView. **N/A**: SQL/RLS/autorización de servidor, sesiones/cookies, CORS, rate limiting, checkout/pagos/cupones, admin y roles — motivo: no hay servidor ni cuentas. Amenazas específicas en `docs/TRD.md` §7.
+> **Aplicabilidad en MySound:** aplica Secretos (claves de firma del updater solo en secretos de CI), Entradas/archivos (importación de temas e imágenes), errores y logs, dependencias, CSP de la WebView. **N/A**: SQL/RLS/autorización de servidor, sesiones/cookies, CORS, rate limiting, checkout/pagos/cupones, admin y roles — motivo: no hay servidor ni cuentas. Amenazas específicas en `docs/TRD.md` §7.
 
 ## Secretos y configuración
 - [ ] `.env*` local está ignorado; `.env.example` contiene solo nombres y placeholders.

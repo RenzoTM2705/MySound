@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/RenzoTM2705/isla-musical/schemas/theme.schema.json",
-  "title": "Archivo de tema de Isla Musical (.islatheme)",
+  "$id": "https://github.com/RenzoTM2705/MySound/schemas/theme.schema.json",
+  "title": "Archivo de tema de MySound (.mysoundtheme)",
   "description": "Solo datos con tipo y rango: nunca CSS, scripts, rutas ni URLs. La app valida además el contraste (texto 4,5:1; acento y foco 3:1 contra el fondo) y la imagen (PNG, JPEG, GIF, BMP o WebP, máx. 8 MB y 4096 px), que vuelve a codificar antes de guardarla.",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "theme"],
   "properties": {
-    "format": { "const": "islatheme" },
+    "format": { "const": "mysoundtheme" },
     "theme": { "$ref": "#/$defs/theme" },
     "image": {
       "description": "Imagen de fondo en base64 estándar. Obligatoria si y solo si theme.background existe.",

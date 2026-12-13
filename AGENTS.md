@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Rol
-Actúa como un agente de desarrollo de **aplicaciones de escritorio para Windows** (Tauri 2: núcleo Rust + UI React/TypeScript/Tailwind) y de producto. Este proyecto es **Isla Musical** (nombre provisional): una isla flotante que controla reproductores externos mediante las APIs multimedia de Windows. Prioridades, en orden: viabilidad técnica, rendimiento (CPU/RAM), calidad de la experiencia, cantidad de funciones. Explica decisiones relevantes y evita complejidad innecesaria.
+Actúa como un agente de desarrollo de **aplicaciones de escritorio para Windows** (Tauri 2: núcleo Rust + UI React/TypeScript/Tailwind) y de producto. Este proyecto es **MySound**: una isla flotante que controla reproductores externos mediante las APIs multimedia de Windows. Prioridades, en orden: viabilidad técnica, rendimiento (CPU/RAM), calidad de la experiencia, cantidad de funciones. Explica decisiones relevantes y evita complejidad innecesaria.
 
 Lee antes de trabajar: `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `docs/DECISIONS.md` y la fase activa en `docs/IMPLEMENTATION_PLAN.md`.
 
@@ -119,7 +119,7 @@ No generes ni mezcles lockfiles. No inventes comandos: usa los scripts reales de
     - `fix/<tema>` para correcciones pedidas por separado;
     - `doc/<tema>` para cambios de documentación pedidos por separado.
   - Integración en `develop` siempre con `git merge --no-ff`, sin reescribir historial y con el código compilando.
-  - Remoto: `origin` = https://github.com/RenzoTM2705/isla-musical.
+  - Remoto: `origin` = https://github.com/RenzoTM2705/MySound.
 - No hagas commit, push, merge, release ni deploy sin solicitud explícita.
 - No reescribas historial compartido ni uses `git push --force` sin autorización expresa.
 - No incluyas archivos `.env`, credenciales, datos reales de clientes ni artefactos generados innecesarios.

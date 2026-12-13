@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import { remote } from "webdriverio";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const RELEASE = join(root, "src-tauri", "target", "release", "isla-musical.exe");
+const RELEASE = join(root, "src-tauri", "target", "release", "mysound.exe");
 const PORT = 4444;
 /** Límite para abrir la sesión (arrancar la app y conectar con su WebView2). */
 const SESSION_TIMEOUT_MS = 60000;
@@ -55,7 +55,7 @@ $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference = 'SilentlyContinue'
 '== procesos'
 $all = Get-CimInstance Win32_Process
-$tree = @($all | Where-Object { $_.Name -eq 'isla-musical.exe' } | ForEach-Object { $_.ProcessId })
+$tree = @($all | Where-Object { $_.Name -eq 'mysound.exe' } | ForEach-Object { $_.ProcessId })
 do {
   $n = $tree.Count
   $tree += @($all | Where-Object { $tree -contains $_.ParentProcessId -and $tree -notcontains $_.ProcessId } | ForEach-Object { $_.ProcessId })
@@ -158,7 +158,7 @@ export async function startApp() {
   }
 
   const dir = mkdtempSync(join(tmpdir(), "isla-e2e-"));
-  const exe = join(dir, "isla-musical.exe");
+  const exe = join(dir, "mysound.exe");
   copyFileSync(RELEASE, exe);
   writeFileSync(join(dir, "portable"), "");
   mkdirSync(join(dir, "data"));

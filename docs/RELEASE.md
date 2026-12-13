@@ -8,21 +8,21 @@ Las actualizaciones se firman con minisign. La app lleva la clave **pública** (
 
 1. Crear el par de claves, con contraseña, en una carpeta fuera del repositorio:
    ```powershell
-   pnpm tauri signer generate -w "$env:USERPROFILE\.tauri\isla-musical.key"
+   pnpm tauri signer generate -w "$env:USERPROFILE\.tauri\mysound.key"
    ```
-2. Guardar una copia de `isla-musical.key` y de la contraseña fuera del equipo (gestor de contraseñas). **Si se pierden, las versiones instaladas no podrán actualizarse automáticamente nunca más**: habría que publicar una con clave nueva y pedir a todos que la instalen a mano.
+2. Guardar una copia de `mysound.key` y de la contraseña fuera del equipo (gestor de contraseñas). **Si se pierden, las versiones instaladas no podrán actualizarse automáticamente nunca más**: habría que publicar una con clave nueva y pedir a todos que la instalen a mano.
 3. Subir la privada y su contraseña como secretos del repositorio (GitHub → Settings → Secrets and variables → Actions):
-   - `TAURI_SIGNING_PRIVATE_KEY`: el contenido de `isla-musical.key`;
+   - `TAURI_SIGNING_PRIVATE_KEY`: el contenido de `mysound.key`;
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: la contraseña.
    Con la CLI de GitHub, sin que el valor pase por la terminal:
    ```powershell
-   Get-Content "$env:USERPROFILE\.tauri\isla-musical.key" -Raw | gh secret set TAURI_SIGNING_PRIVATE_KEY -R RenzoTM2705/isla-musical
+   Get-Content "$env:USERPROFILE\.tauri\mysound.key" -Raw | gh secret set TAURI_SIGNING_PRIVATE_KEY -R RenzoTM2705/MySound
    ```
    ```powershell
-   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD -R RenzoTM2705/isla-musical
+   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD -R RenzoTM2705/MySound
    ```
    (el segundo comando pide la contraseña sin mostrarla).
-4. Copiar el contenido de `isla-musical.key.pub` (es público) en `plugins.updater.pubkey` de `src-tauri/tauri.conf.json`, en una rama `feat/` como cualquier cambio.
+4. Copiar el contenido de `mysound.key.pub` (es público) en `plugins.updater.pubkey` de `src-tauri/tauri.conf.json`, en una rama `feat/` como cualquier cambio.
 
 Sin clave pública la app no busca actualizaciones (Configuración → Actualizaciones lo indica).
 
@@ -31,8 +31,8 @@ Sin clave pública la app no busca actualizaciones (Configuración → Actualiza
 1. En `develop`, subir la versión en `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y `package.json`.
 2. Crear y subir la etiqueta: `git tag v0.2.0` y `git push origin v0.2.0`.
 3. El flujo **Release** comprueba que la etiqueta coincide con la versión y que existen la clave pública y el secreto. Después compila el instalador firmado y crea un **borrador** de release con:
-   - `Isla-Musical_<v>_x64-setup.exe` y su `.sig`;
-   - `Isla-Musical_<v>_x64-portable.zip` (el ejecutable con el marcador `portable`);
+   - `MySound_<v>_x64-setup.exe` y su `.sig`;
+   - `MySound_<v>_x64-portable.zip` (el ejecutable con el marcador `portable`);
    - `latest.json` (lo que consulta el updater);
    - `SHA256SUMS.txt`.
 4. Revisar el borrador, escribir las notas y publicarlo. Las apps instaladas lo verán en su siguiente comprobación (al arrancar y una vez al día).
@@ -41,10 +41,10 @@ Sin clave pública la app no busca actualizaciones (Configuración → Actualiza
 
 ## Comprobaciones antes de publicar (PRD §8, VMs limpias Win10 22H2 y Win11)
 
-- Instalar sin permisos de administrador; responder Sí y No a "Iniciar con Windows" y comprobar `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\IslaMusical`.
+- Instalar sin permisos de administrador; responder Sí y No a "Iniciar con Windows" y comprobar `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MySound`.
 - Actualizar desde la versión anterior: sin preguntas, se conserva la configuración y el autoarranque.
 - Una firma inválida (alterar un byte del instalador o del `.sig`) se rechaza sin instalar nada.
-- Desinstalar con y sin "borrar datos de la app": sin la casilla quedan `%APPDATA%\io.github.renzotm2705.islamusical` y `%LOCALAPPDATA%\…`; el autoarranque se quita siempre.
+- Desinstalar con y sin "borrar datos de la app": sin la casilla quedan `%APPDATA%\io.github.renzotm2705.mysound` y `%LOCALAPPDATA%\…`; el autoarranque se quita siempre.
 - Portable: descomprimir, arrancar, comprobar que los datos van a `.\data\` y que "Actualizaciones" solo ofrece abrir la página de descarga.
 - `SHA256SUMS.txt` coincide con los archivos descargados (`Get-FileHash`).
 

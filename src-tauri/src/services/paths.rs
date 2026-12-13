@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 
 /// Identificador de la app; debe coincidir con `identifier` de `tauri.conf.json`.
-pub const APP_IDENTIFIER: &str = "io.github.renzotm2705.islamusical";
+pub const APP_IDENTIFIER: &str = "io.github.renzotm2705.mysound";
 /// Nombre del archivo marcador que activa el modo portable.
 pub const PORTABLE_MARKER: &str = "portable";
 

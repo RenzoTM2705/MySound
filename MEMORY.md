@@ -36,7 +36,7 @@
 - Ramas desde `develop`:
   - `feat/` para funcionalidades y spikes (con su documentación);
   - `fix/` y `doc/` solo cuando el usuario lo pide por separado.
-- Remoto `origin` = GitHub RenzoTM2705/isla-musical. Se suben `develop` y las ramas de trabajo; nunca force-push.
+- Remoto `origin` = GitHub RenzoTM2705/MySound. Se suben `develop` y las ramas de trabajo; nunca force-push.
 
 ## Preferencias de colaboración
 - Documentación y conversación en español; commits en inglés (Conventional Commits).

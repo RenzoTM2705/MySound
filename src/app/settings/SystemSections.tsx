@@ -225,7 +225,7 @@ export function AboutSection(props: { info: AppInfo | null; t: T }) {
         <img src={logo} alt="" width={48} height={48} className="size-12 rounded-lg" />
         {info && (
           <p className="text-sm">
-            Isla Musical {info.version} · {info.portable ? t.modePortable : t.modeInstalled}
+            MySound {info.version} · {info.portable ? t.modePortable : t.modeInstalled}
           </p>
         )}
       </div>

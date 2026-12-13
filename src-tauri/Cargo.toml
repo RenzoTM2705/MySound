@@ -1,15 +1,15 @@
 [package]
-name = "isla-musical"
+name = "mysound"
 version = "0.1.0"
 description = "Isla flotante para controlar reproductores de música en Windows"
 authors = ["RenzoTM2705"]
 license = "MIT"
-repository = "https://github.com/RenzoTM2705/isla-musical"
+repository = "https://github.com/RenzoTM2705/MySound"
 edition = "2024"
 publish = false
 
 [lib]
-name = "isla_musical_lib"
+name = "mysound_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

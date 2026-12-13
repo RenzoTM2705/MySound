@@ -3,7 +3,7 @@
 > Brief congelado como referencia de alcance. El detalle vive en `docs/PRD.md`. Lo desconocido se marca `Por definir`.
 
 ## Resumen
-- Nombre: **Isla Musical** (provisional, pendiente P-08).
+- Nombre: **MySound** (decidido el 2026-12-13; antes "Isla Musical", ver D-36).
 - Tipo: aplicación de escritorio para Windows 10 y 11, gratuita y de código abierto (GitHub).
 - Objetivo: controlar reproductores musicales externos desde una isla flotante animada y ligera, sin abrir sus ventanas.
 - Audiencia: usuarios de Windows que escuchan música en Spotify Desktop, Spotify Web, YouTube Music o YouTube (Chrome/Edge) mientras trabajan o juegan.
@@ -18,7 +18,7 @@
 - Acción secundaria: cambiar de canción, de reproductor y buscar.
 
 ## Contenido y marca
-- Nombre comercial: Por definir (P-08). No debe empezar por "Spot" ni imitar marcas de Spotify/YouTube.
+- Nombre comercial: MySound (D-36). No debe empezar por "Spot" ni imitar marcas de Spotify/YouTube.
 - Tono: discreto, moderno, minimalista.
 - Logo/identidad: Por definir.
 - Colores/tipografía: tipografía del sistema (Segoe UI Variable / Segoe UI); temas en `docs/UX.md`.

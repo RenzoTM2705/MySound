@@ -2,7 +2,7 @@
 
 > Checklist base. Marca N/A con motivo. No declares algo verificado si no lo probaste.
 >
-> **Aplicabilidad en Isla Musical (app de escritorio, sin backend):** aplica Funcionalidad (estados), Diseño (sin overflow, DPI en lugar de breakpoints), Accesibilidad, Seguridad (secretos, dependencias), Operación (CI, errores de consola). **N/A**: rutas/404/página de gracias, SEO y compartir, RLS/servidor, headers HTTP/TLS/cookies, analítica, Search Console — motivo: no es un sitio web ni tiene servidor. Criterios específicos en `docs/PRD.md` §8.
+> **Aplicabilidad en MySound (app de escritorio, sin backend):** aplica Funcionalidad (estados), Diseño (sin overflow, DPI en lugar de breakpoints), Accesibilidad, Seguridad (secretos, dependencias), Operación (CI, errores de consola). **N/A**: rutas/404/página de gracias, SEO y compartir, RLS/servidor, headers HTTP/TLS/cookies, analítica, Search Console — motivo: no es un sitio web ni tiene servidor. Criterios específicos en `docs/PRD.md` §8.
 
 ## Funcionalidad
 - [ ] Todas las rutas esperadas cargan.

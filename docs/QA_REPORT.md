@@ -1,4 +1,4 @@
-# QA_REPORT.md — Isla Musical V1 (F9)
+# QA_REPORT.md — MySound V1 (F9)
 
 > Estado: **no aprobado todavía.** Lo automático (unitarias y extremo a extremo) y lo medido está en
 > verde; faltan la matriz manual (sección 4), que necesita a una persona delante del equipo, y la

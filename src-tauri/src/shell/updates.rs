@@ -23,7 +23,7 @@ use crate::shell::AppState;
 use crate::shell::players::Players;
 
 /// Página de descargas (también para la versión portable).
-pub const RELEASES_URL: &str = "https://github.com/RenzoTM2705/isla-musical/releases/latest";
+pub const RELEASES_URL: &str = "https://github.com/RenzoTM2705/MySound/releases/latest";
 /// Primera comprobación tras arrancar (no compite con el arranque) y después una vez al día.
 const FIRST_CHECK: Duration = Duration::from_secs(60);
 const INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);

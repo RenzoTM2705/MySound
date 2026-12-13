@@ -1,4 +1,4 @@
-# UX — Isla Musical
+# UX — MySound
 
 > Adaptado de `UX_TEMPLATE.md` de la plantilla maestra (§1, §2, §5, §6 aplicables; estructura de página y ficha de producto N/A por no ser web). Valores exactos (ms, px) son **iniciales** y se ajustan con prototipos en F1/F5.
 
@@ -30,7 +30,7 @@
 Todos deben pasar contraste AA; en "Alto contraste" de Windows se ignoran los colores del tema y se usan los del sistema.
 
 ### 2.2 Formato de tema (resumen; esquema en `schemas/theme.schema.json`)
-`.islatheme` = un JSON `{ "format": "islatheme", "theme": { "schemaVersion": 1, "name", "author", "base": "dark|light", "colors": { surface, surfaceAlt, text, textMuted, accent, accentAlt?, danger, focus }, "surfaceOpacity", "blur": "none|acrylic", "radius", "font": { "family": "<fuente del sistema>", "scale" }, "buttons": "filled|ghost", "background"?: { "fit": "cover|contain", "scrim" } }, "image"?: "<base64>" }` (D-31). Sin CSS, scripts, rutas ni URLs; campos desconocidos rechazados. Las animaciones y el visualizador se configuran aparte (Isla y Visualizador), no en el tema.
+`.mysoundtheme` = un JSON `{ "format": "mysoundtheme", "theme": { "schemaVersion": 1, "name", "author", "base": "dark|light", "colors": { surface, surfaceAlt, text, textMuted, accent, accentAlt?, danger, focus }, "surfaceOpacity", "blur": "none|acrylic", "radius", "font": { "family": "<fuente del sistema>", "scale" }, "buttons": "filled|ghost", "background"?: { "fit": "cover|contain", "scrim" } }, "image"?: "<base64>" }` (D-31). Sin CSS, scripts, rutas ni URLs; campos desconocidos rechazados. Las animaciones y el visualizador se configuran aparte (Isla y Visualizador), no en el tema.
 
 ## 3. Anatomía y tamaños (escala 100 %)
 | Modo | Tamaño inicial | Contenido |

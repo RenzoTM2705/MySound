@@ -1,9 +1,9 @@
 //! Temas declarativos (D-10, RF-CFG-03…06): modelo, temas incluidos, validación y formato de
-//! intercambio `.islatheme`.
+//! intercambio `.mysoundtheme`.
 //!
 //! Un tema solo contiene datos con tipo y rango: colores `#rrggbb`, números acotados, enumerados y
 //! el nombre de una fuente del sistema. Nunca CSS, scripts, rutas ni URLs. Los campos desconocidos
-//! se rechazan. El archivo `.islatheme` es un JSON con el tema y, si tiene fondo, la imagen en
+//! se rechazan. El archivo `.mysoundtheme` es un JSON con el tema y, si tiene fondo, la imagen en
 //! base64; la imagen se comprueba por su firma y la decodifica y vuelve a codificar Windows
 //! (`platform::image`), así que lo que se guarda nunca es el archivo original.
 
@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 pub const SCHEMA_VERSION: u32 = 1;
-/// Archivo `.islatheme` completo (tema + imagen en base64).
+/// Archivo `.mysoundtheme` completo (tema + imagen en base64).
 pub const MAX_FILE_BYTES: usize = 12 * 1024 * 1024;
 /// El tema sin la imagen.
 pub const MAX_THEME_BYTES: usize = 256 * 1024;
@@ -23,7 +23,7 @@ pub const MIN_TEXT_CONTRAST: f64 = 4.5;
 pub const MIN_UI_CONTRAST: f64 = 3.0;
 /// Opacidad de la capa de legibilidad que nunca se supera (la imagen debe seguir viéndose algo).
 pub const MAX_SCRIM: u8 = 95;
-const FORMAT: &str = "islatheme";
+const FORMAT: &str = "mysoundtheme";
 const MAX_NAME: usize = 40;
 const MAX_FONT: usize = 64;
 
@@ -115,7 +115,7 @@ pub struct Theme {
     pub radius: u8,
     pub font: ThemeFont,
     pub buttons: ButtonStyle,
-    /// Imagen de fondo a toda la isla; la imagen va aparte (archivo o base64 en `.islatheme`).
+    /// Imagen de fondo a toda la isla; la imagen va aparte (archivo o base64 en `.mysoundtheme`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub background: Option<ThemeBackground>,
@@ -155,7 +155,7 @@ pub enum IssueKind {
 pub enum ThemeError {
     #[error("archivo demasiado grande")]
     TooLarge,
-    /// No es un `.islatheme`: JSON roto, campos que sobran o tipos incorrectos.
+    /// No es un `.mysoundtheme`: JSON roto, campos que sobran o tipos incorrectos.
     #[error("formato no válido: {detail}")]
     Format { detail: String },
     #[error("tema no válido")]
@@ -193,7 +193,7 @@ fn make(
     Theme {
         schema_version: SCHEMA_VERSION,
         name: name.into(),
-        author: "Isla Musical".into(),
+        author: "MySound".into(),
         base,
         colors: ThemeColors {
             surface: c[0].into(),
@@ -488,7 +488,7 @@ pub fn luma_percentiles(bgra: &[u8]) -> (f64, f64) {
     (at(0.02), at(0.98))
 }
 
-/// Archivo de intercambio `.islatheme`.
+/// Archivo de intercambio `.mysoundtheme`.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct ThemeFile {
@@ -503,7 +503,7 @@ pub fn strip_bom(bytes: &[u8]) -> &[u8] {
     bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes)
 }
 
-/// Lee un `.islatheme`: tema validado e imagen (aún sin decodificar, solo con firma comprobada).
+/// Lee un `.mysoundtheme`: tema validado e imagen (aún sin decodificar, solo con firma comprobada).
 pub fn parse_file(bytes: &[u8]) -> Result<(Theme, Option<Vec<u8>>), ThemeError> {
     if bytes.len() > MAX_FILE_BYTES {
         return Err(ThemeError::TooLarge);
@@ -676,7 +676,7 @@ mod tests {
         let image = image
             .map(|i| format!(",\"image\":\"{i}\""))
             .unwrap_or_default();
-        format!("{{\"format\":\"islatheme\",\"theme\":{theme_json}{image}}}").into_bytes()
+        format!("{{\"format\":\"mysoundtheme\",\"theme\":{theme_json}{image}}}").into_bytes()
     }
 
     fn dark_json() -> String {
@@ -721,7 +721,7 @@ mod tests {
         let other = file_with(&dark_json(), None);
         let other = String::from_utf8(other)
             .unwrap()
-            .replace("islatheme", "zip");
+            .replace("mysoundtheme", "zip");
         assert!(matches!(
             parse_file(other.as_bytes()),
             Err(ThemeError::Format { .. })

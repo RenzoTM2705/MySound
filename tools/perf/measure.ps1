@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Mide CPU y memoria de Isla Musical (TRD §6.3): el proceso principal y todos sus WebView2.
+  Mide CPU y memoria de MySound (TRD §6.3): el proceso principal y todos sus WebView2.
 
 .DESCRIPTION
   Suma el tiempo de CPU de todo el árbol de procesos durante -Seconds y lo divide entre el
@@ -20,8 +20,8 @@ param(
 $ErrorActionPreference = "Stop"
 
 if (-not $ProcessId) {
-    $main = Get-Process -Name "isla-musical" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $main) { throw "Isla Musical no está en ejecución." }
+    $main = Get-Process -Name "mysound" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $main) { throw "MySound no está en ejecución." }
     $ProcessId = $main.Id
 }
 

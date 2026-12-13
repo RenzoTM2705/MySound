@@ -50,7 +50,7 @@ pub fn t(locale: Locale, text: Text) -> &'static str {
     use Locale::*;
     use Text::*;
     match (locale, text) {
-        (_, Tooltip) => "Isla Musical",
+        (_, Tooltip) => "MySound",
         (Es, ShowIsland) => "Mostrar isla",
         (En, ShowIsland) => "Show island",
         (Es, HideIsland) => "Ocultar isla",
@@ -59,16 +59,16 @@ pub fn t(locale: Locale, text: Text) -> &'static str {
         (En, OpenSettings) => "Settings…",
         (Es, Quit) => "Salir",
         (En, Quit) => "Quit",
-        (Es, SettingsTitle) => "Isla Musical: configuración",
-        (En, SettingsTitle) => "Isla Musical: settings",
+        (Es, SettingsTitle) => "MySound: configuración",
+        (En, SettingsTitle) => "MySound: settings",
         (Es, ImportTheme) => "Importar tema",
         (En, ImportTheme) => "Import theme",
         (Es, ExportTheme) => "Exportar tema",
         (En, ExportTheme) => "Export theme",
         (Es, ChooseBackground) => "Elegir imagen de fondo",
         (En, ChooseBackground) => "Choose background image",
-        (Es, ThemeFiles) => "Temas de Isla Musical",
-        (En, ThemeFiles) => "Isla Musical themes",
+        (Es, ThemeFiles) => "Temas de MySound",
+        (En, ThemeFiles) => "MySound themes",
         (Es, ImageFiles) => "Imágenes",
         (En, ImageFiles) => "Images",
     }

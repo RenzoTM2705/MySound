@@ -366,7 +366,7 @@ pub fn delete(app: &AppHandle, id: &str) -> Result<(), ThemeError> {
     Ok(())
 }
 
-/// Importa un `.islatheme` como tema propio nuevo.
+/// Importa un `.mysoundtheme` como tema propio nuevo.
 pub fn import(app: &AppHandle, bytes: &[u8]) -> Result<String, ThemeError> {
     let (theme, image_data) = theme::parse_file(bytes)?;
     let background = image_data.map(image::process).transpose()?;
@@ -382,7 +382,7 @@ pub fn import(app: &AppHandle, bytes: &[u8]) -> Result<String, ThemeError> {
     Ok(id)
 }
 
-/// Contenido del `.islatheme` de un tema y nombre de archivo sugerido.
+/// Contenido del `.mysoundtheme` de un tema y nombre de archivo sugerido.
 pub fn export(app: &AppHandle, id: &str) -> Result<(String, Vec<u8>), ThemeError> {
     let theme = load(app, id)?;
     let image = if theme.background.is_some() && theme::is_user_id(id) {

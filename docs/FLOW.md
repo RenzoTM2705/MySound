@@ -88,7 +88,7 @@ Reproductor suena → isla muestra la canción en compacta → hover/clic → ex
 Expandida → botón búsqueda (o atajo) → la isla se vuelve activable y enfoca el campo → escribe → elige servicio (por defecto el de la sesión activa) → Enter → se abre el buscador del servicio → toast "Abierto en …" → isla vuelve a no activable.
 
 ### 5.4 Personalizar un tema
-Bandeja/engranaje/atajo → Configuración → Apariencia → editar (vista previa en vivo) → Guardar como → Exportar `.islatheme`. Importar: elegir archivo → validación en Rust → vista previa → aplicar o mensaje de error concreto.
+Bandeja/engranaje/atajo → Configuración → Apariencia → editar (vista previa en vivo) → Guardar como → Exportar `.mysoundtheme`. Importar: elegir archivo → validación en Rust → vista previa → aplicar o mensaje de error concreto.
 
 ### 5.5 Juego en pantalla completa
 Juego exclusivo → isla se oculta → música sigue controlable por atajos globales → al salir, la isla reaparece. Juego sin bordes → según opción: visible, reducida (sin visualizador) u oculta.
