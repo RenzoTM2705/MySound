@@ -10,17 +10,17 @@ abrir nada), panel de búsqueda con teclado, cambio de idioma y de tema entre ve
   no escribas en otra ventana mientras se ejecutan.
 
 ## Herramientas (una vez)
-1. `tauri-driver`, el puente WebDriver oficial de Tauri:
-   ```powershell
-   cargo install tauri-driver --locked
-   ```
-2. `msedgedriver` de la misma versión que el runtime de WebView2. El script lo descarga de
-   Microsoft y solo lo acepta si la firma es válida y de Microsoft. Escribe la ruta en la salida:
-   ```powershell
-   $env:MSEDGEDRIVER = .\e2e\install-msedgedriver.ps1
-   ```
-   Repite este paso cuando WebView2 se actualice: el script avisa con la versión nueva y el
-   controlador antiguo deja de coincidir.
+`msedgedriver` de la misma versión que el runtime de WebView2. El script lo descarga de
+Microsoft y solo lo acepta si la firma es válida y de Microsoft. Escribe la ruta en la salida:
+```powershell
+$env:MSEDGEDRIVER = .\e2e\install-msedgedriver.ps1
+```
+Repite este paso cuando WebView2 se actualice: el controlador tiene que ser de la misma versión.
+
+En Windows, `tauri-driver` solo traduce las capacidades de WebDriver para msedgedriver. El arnés
+hace esa traducción directamente (y define `TAURI_WEBVIEW_AUTOMATION`, como `tauri-driver`), así que
+no hace falta instalarlo. A cambio, el registro detallado de msedgedriver queda disponible para
+diagnosticar fallos.
 
 Los paquetes npm `edgedriver` y `geckodriver` llegan como dependencias de `webdriverio`, pero sus
 scripts de instalación están desactivados en `pnpm-workspace.yaml`, porque descargarían

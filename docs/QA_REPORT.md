@@ -13,7 +13,7 @@
 | Dependencias (`cargo deny`: licencias, prohibiciones, orígenes, avisos) | limpio |
 | Interfaz (`pnpm typecheck`, `pnpm lint`, `pnpm test`) | limpio; 18 pruebas en verde |
 | CI de GitHub (los tres trabajos) | en verde en cada rama fusionada (F2–F9) |
-| Extremo a extremo (`pnpm test:e2e`, release real en modo portable con tauri-driver y msedgedriver) | 6 flujos en verde, dos ejecuciones seguidas; también en CI |
+| Extremo a extremo (`pnpm test:e2e`, release real en modo portable con msedgedriver) | 6 flujos en verde, dos ejecuciones seguidas; también en CI |
 
 Lo que cubren: máquina de estados de la isla, prioridades de sesión, capacidades, ajustes con
 migraciones y archivos dañados o con BOM, validación de temas (campos extra, tipos, contraste,

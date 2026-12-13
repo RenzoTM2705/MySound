@@ -1,6 +1,8 @@
 // Arnés de pruebas de extremo a extremo (F9): copia el ejecutable de release a una carpeta temporal
-// en modo portable (no toca la configuración real), arranca tauri-driver con msedgedriver y abre
-// una sesión WebDriver con WebdriverIO. Ver e2e/README.md.
+// en modo portable (no toca la configuración real), arranca msedgedriver y abre una sesión
+// WebDriver con WebdriverIO. En Windows, tauri-driver solo traduce las capacidades para
+// msedgedriver: se hace aquí directamente, con el registro detallado de msedgedriver disponible
+// para diagnosticar. Ver e2e/README.md.
 import { spawn } from "node:child_process";
 import {
   appendFileSync,
@@ -31,6 +33,16 @@ function withTimeout(promise, ms, message) {
     timer = setTimeout(() => fail(new Error(message)), ms);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+/** Final de un archivo de registro (el detallado de msedgedriver es largo). */
+function tail(file, bytes = 6000) {
+  try {
+    const text = readFileSync(file, "utf8");
+    return text.slice(-bytes);
+  } catch {
+    return "";
+  }
 }
 
 /** Registros de la app de prueba (sin títulos ni artistas: la app nunca los registra). */
@@ -88,7 +100,7 @@ function waitForPort(port, timeoutMs) {
         ok();
       });
       socket.on("error", () => {
-        if (Date.now() > deadline) fail(new Error(`tauri-driver no respondió en el puerto ${port}`));
+        if (Date.now() > deadline) fail(new Error(`msedgedriver no respondió en el puerto ${port}`));
         else setTimeout(attempt, 200);
       });
     };
@@ -104,8 +116,6 @@ export async function startApp() {
   if (!nativeDriver || !existsSync(nativeDriver)) {
     throw new Error("No se encuentra msedgedriver.exe: define MSEDGEDRIVER o añádelo al PATH (e2e/README.md).");
   }
-  const tauriDriver = process.env.TAURI_DRIVER ?? which("tauri-driver.exe");
-  if (!tauriDriver) throw new Error("No se encuentra tauri-driver.exe (cargo install tauri-driver --locked).");
 
   const dir = mkdtempSync(join(tmpdir(), "isla-e2e-"));
   const exe = join(dir, "isla-musical.exe");
@@ -115,8 +125,11 @@ export async function startApp() {
   writeFileSync(join(dir, "data", "settings.json"), JSON.stringify(SEED));
 
   const dataDir = join(dir, "data");
-  const driver = spawn(tauriDriver, ["--port", String(PORT), "--native-driver", nativeDriver], {
+  const driverLogFile = join(dir, "msedgedriver.log");
+  // TAURI_WEBVIEW_AUTOMATION: lo mismo que pone tauri-driver (la app lo hereda de msedgedriver).
+  const driver = spawn(nativeDriver, [`--port=${PORT}`, "--verbose", `--log-path=${driverLogFile}`], {
     stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, TAURI_WEBVIEW_AUTOMATION: "true" },
   });
   let driverLog = "";
   driver.stdout.on("data", (d) => (driverLog += d));
@@ -154,13 +167,17 @@ export async function startApp() {
         logLevel: "error",
         connectionRetryTimeout: SESSION_TIMEOUT_MS,
         connectionRetryCount: 0,
-        capabilities: { browserName: "wry", "tauri:options": { application: exe } },
+        capabilities: {
+          browserName: "webview2",
+          "ms:edgeChromium": true,
+          "ms:edgeOptions": { binary: exe, args: [] },
+        },
       }),
       SESSION_TIMEOUT_MS + 5000,
       `No se abrió la sesión WebDriver en ${SESSION_TIMEOUT_MS / 1000} s`,
     );
   } catch (e) {
-    report("tauri-driver", driverLog);
+    report("msedgedriver", tail(driverLogFile) || driverLog);
     report("registro de la app", appLog(dataDir));
     await cleanup(browser);
     throw e;
@@ -172,7 +189,7 @@ export async function startApp() {
     readSettings: () => JSON.parse(readFileSync(join(dataDir, "settings.json"), "utf8")),
     /** Registros para diagnosticar un fallo. */
     diagnostics() {
-      report("tauri-driver", driverLog);
+      report("msedgedriver", tail(driverLogFile) || driverLog);
       report("registro de la app", appLog(dataDir));
     },
     stop: () => cleanup(browser),
@@ -182,11 +199,13 @@ export async function startApp() {
 /** Llama a un comando de Tauri desde la ventana actual y devuelve `{ ok }` o `{ error }`. */
 export function invoke(browser, command, args = {}) {
   return browser.execute(
-    (cmd, a) =>
-      window.__TAURI_INTERNALS__.invoke(cmd, a).then(
-        (ok) => ({ ok: ok ?? null }),
-        (error) => ({ error: typeof error === "string" ? error : JSON.stringify(error) }),
-      ),
+    async (cmd, a) => {
+      try {
+        return { ok: (await window.__TAURI_INTERNALS__.invoke(cmd, a)) ?? null };
+      } catch (error) {
+        return { error: typeof error === "string" ? error : JSON.stringify(error) };
+      }
+    },
     command,
     args,
   );

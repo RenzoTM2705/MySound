@@ -62,10 +62,9 @@ jobs:
       - name: Compilación release (sin instalador)
         run: pnpm tauri build --no-bundle
       # Pruebas de extremo a extremo con el ejecutable recién compilado (e2e/README.md).
-      - name: Herramientas e2e (tauri-driver y msedgedriver firmado)
+      - name: Herramientas e2e (msedgedriver firmado)
         shell: pwsh
         run: |
-          cargo install tauri-driver --locked
           $driver = ./e2e/install-msedgedriver.ps1 -Destination "$env:RUNNER_TEMP\msedgedriver"
           "MSEDGEDRIVER=$driver" >> $env:GITHUB_ENV
       - name: Pruebas e2e
