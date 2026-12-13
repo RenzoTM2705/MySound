@@ -1,4 +1,5 @@
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { IslandStatus } from "./bindings/IslandStatus";
 import type { PlayersSnapshot } from "./bindings/PlayersSnapshot";
 import type { SettingsSnapshot } from "./bindings/SettingsSnapshot";
 import type { ShortcutStatus } from "./bindings/ShortcutStatus";
@@ -8,6 +9,8 @@ export const SETTINGS_CHANGED = "settings-changed";
 export const PLAYERS_CHANGED = "players-changed";
 export const ISLAND_COLLAPSE = "island-collapse";
 export const SHORTCUTS_CHANGED = "shortcuts-changed";
+export const ISLAND_STATE = "island-state";
+export const FULLSCREEN_CHANGED = "fullscreen-changed";
 
 export function onSettingsChanged(handler: (snapshot: SettingsSnapshot) => void): Promise<UnlistenFn> {
   return listen<SettingsSnapshot>(SETTINGS_CHANGED, (event) => handler(event.payload));
@@ -24,4 +27,13 @@ export function onIslandCollapse(handler: () => void): Promise<UnlistenFn> {
 
 export function onShortcutsChanged(handler: (status: ShortcutStatus) => void): Promise<UnlistenFn> {
   return listen<ShortcutStatus>(SHORTCUTS_CHANGED, (event) => handler(event.payload));
+}
+
+export function onIslandState(handler: (status: IslandStatus) => void): Promise<UnlistenFn> {
+  return listen<IslandStatus>(ISLAND_STATE, (event) => handler(event.payload));
+}
+
+/** Hay (`true`) o deja de haber una aplicación a pantalla completa. */
+export function onFullscreenChanged(handler: (active: boolean) => void): Promise<UnlistenFn> {
+  return listen<boolean>(FULLSCREEN_CHANGED, (event) => handler(event.payload));
 }

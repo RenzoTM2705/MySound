@@ -70,6 +70,7 @@ pub fn run() {
             ipc::get_monitors,
             ipc::move_island_to_monitor,
             ipc::get_shortcut_status,
+            ipc::get_island_state,
         ])
         .setup(move |app| {
             let handle = app.handle();

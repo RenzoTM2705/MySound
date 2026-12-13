@@ -1,6 +1,7 @@
 // Envoltorios tipados de los comandos de Rust (src-tauri/src/ipc). Los tipos vienen de ts-rs.
 import { invoke } from "@tauri-apps/api/core";
 import type { AppInfo } from "./bindings/AppInfo";
+import type { IslandStatus } from "./bindings/IslandStatus";
 import type { MonitorInfo } from "./bindings/MonitorInfo";
 import type { PlayerCommand } from "./bindings/PlayerCommand";
 import type { PlayersSnapshot } from "./bindings/PlayersSnapshot";
@@ -23,6 +24,7 @@ export const playerCommand = (id: string, command: PlayerCommand) =>
   invoke<void>("player_command", { id, command });
 /** `null` vuelve a la selección automática. */
 export const selectPlayer = (id: string | null) => invoke<void>("select_player", { id });
+export const getIslandState = () => invoke<IslandStatus>("get_island_state");
 export const getArtwork = (id: string) => invoke<string | null>("get_artwork", { id });
 
 export const getVolume = (id: string | null) => invoke<VolumeState>("get_volume", { id });

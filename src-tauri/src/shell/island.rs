@@ -13,7 +13,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 use ts_rs::TS;
 
-use crate::ipc::{ISLAND_COLLAPSE, SHORTCUTS_CHANGED};
+use crate::ipc::{FULLSCREEN_CHANGED, ISLAND_COLLAPSE, SHORTCUTS_CHANGED};
 use crate::platform::desktop::{
     self, DesktopEvent, DesktopHandle, Fullscreen, FullscreenKind, RegisterError,
 };
@@ -355,7 +355,14 @@ fn on_desktop_event(app: &AppHandle, event: DesktopEvent) {
     match event {
         DesktopEvent::Fullscreen(fs) => {
             let rt = runtime(app);
-            *lock(&rt.fullscreen) = fs;
+            let was = std::mem::replace(&mut *lock(&rt.fullscreen), fs);
+            // La isla no se expande sola sobre pantalla completa (UX §4).
+            let active = fs.kind != FullscreenKind::None;
+            if active != (was.kind != FullscreenKind::None)
+                && let Some(window) = window_host::island(app)
+            {
+                let _ = window.emit(FULLSCREEN_CHANGED, active);
+            }
             if fs.kind == FullscreenKind::None {
                 rt.forced.store(false, Ordering::Relaxed);
             }

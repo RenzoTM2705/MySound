@@ -101,6 +101,14 @@
 - **Riesgos**: animaciones costosas → solo transform/opacity, medición en cada PR.
 - **Criterios de aceptación**: cada estado alcanzable en pruebas; CPU en reposo dentro de objetivo con animaciones activadas.
 - **Resultado**: isla con identidad propia.
+- **Resultado (2026-12-12, rama `feat/f5-states`)**:
+  - Núcleo: `services::island_state` (máquina pura, 14 pruebas) con los 13 estados de RF-EST. Estado base (sin reproductor, conectando, sonando, en pausa, error de integración, incompatible) y avisos transitorios (detectado, finalizado, búsqueda, micrófono, actualización) que no se apilan y caducan solos. Sin temporizadores propios: el hilo del proveedor despierta en el próximo vencimiento (D-29).
+  - Reglas: "detectado" solo si la sesión apareció hace < 15 s y es la primera vez que pasa a ser la activa (nada en los 3 s de arranque); "finalizado" si la misma sesión sonaba y se detiene, o se pausa al final de la pista (posición o fin previsto); "conectando" como máximo 5 s; "incompatible" si no publica ningún control.
+  - Interfaz: filas de estado y avisos en la compacta, mensajes en la expandida, Track Transition (portada que se desliza y textos con fundido cruzado; completa / fundido / desactivada), entrada animada al expandir y contraer, vuelta a compacta al terminar la reproducción, expansión breve opcional al cambiar de canción (nunca sobre pantalla completa ni mientras se arrastra) y región viva para Narrador (canción o estado). Solo `transform` y `opacity`; nada infinito salvo "conectando".
+  - Movimiento reducido: ajuste propio o "Efectos de animación" de Windows (`prefers-reduced-motion` en WebView2) → fundidos de 120 ms sin desplazamientos.
+  - Verificado con el release portable y una sesión GSMTC de prueba sin ventana ni sonido (`MediaPlayer` con volumen interno 0): sin aviso por la sesión ya abierta al arrancar; detectado → sonando; cambio de pista con transición; salto al final → finalizado → en pausa; al cerrar la sesión vuelve a la anterior; expansión automática y vuelta a compacta a los ~3 s; `data-motion="reduced"` con el ajuste. CPU en reposo con la isla compacta: 0,16 % de un núcleo en 20 s.
+  - Pruebas: 96 Rust, 12 UI; clippy `-D warnings`, fmt, lint, typecheck y cargo-deny limpios.
+  - Pendiente: los avisos de búsqueda (F8), actualización (F10) y micrófono (V1.x) ya se muestran, pero solo los emitirán esas fases; la opción "solo notificaciones" sobre pantalla completa sin bordes (RF-FS-01) y el reinicio del visualizador (F6) siguen fuera. Prueba manual del usuario: Narrador, aspecto de las animaciones y "Efectos de animación" de Windows desactivado.
 
 ## F6 — Visualizador
 - **Objetivo**: visualización real y eficiente.

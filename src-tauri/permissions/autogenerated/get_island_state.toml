@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-island-state"
+description = "Enables the get_island_state command without any pre-configured scope."
+commands.allow = ["get_island_state"]
+
+[[permission]]
+identifier = "deny-get-island-state"
+description = "Denies the get_island_state command without any pre-configured scope."
+commands.deny = ["get_island_state"]
