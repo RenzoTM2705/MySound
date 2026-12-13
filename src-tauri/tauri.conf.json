@@ -51,7 +51,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkyODlFM0REQTQ4NjJEODcKUldTSExZYWszZU9Ka3BpdlRTb1hFYzJBUFdGWDZtNWR0eCtST3k2RzlsV0thVm9lNm5YZWlDT3cK",
       "endpoints": [
         "https://github.com/RenzoTM2705/MySound/releases/latest/download/latest.json"
       ],

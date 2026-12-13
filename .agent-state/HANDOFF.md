@@ -9,7 +9,7 @@ Permitir que cualquier agente continúe el proyecto tras F3 a F9 sin recorrer la
 - **F10 implementada** (`feat/f10-distribution`, D-35):
   - Instalador NSIS con ganchos en `src-tauri/windows/hooks.nsh` y updater en `src-tauri/src/shell/updates.rs`.
   - Sección "Actualizaciones" en Configuración y publicación con `.github/workflows/release.yml`, que crea un borrador; los pasos están en `docs/RELEASE.md`.
-  - `plugins.updater.pubkey` está vacía hasta que el usuario cree la clave, y sin ella la app no busca actualizaciones.
+  - `plugins.updater.pubkey` tiene la clave pública real (2026-12-13); la privada y su contraseña las guarda el usuario fuera del repositorio.
   - Los secretos del usuario se pasan con el mod de Claude Code "boveda": se usan por nombre con `{{secreto:NOMBRE}}`, y `/secreto` lista los guardados.
 
 - **F0 y F1 completas.** La documentación está en `docs/` y los informes de los spikes en `docs/spikes/`. Los prototipos desechables están en `spikes/` y no forman parte de la app.
