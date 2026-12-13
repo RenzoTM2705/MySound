@@ -2,7 +2,12 @@
 
 ## Objetivo actual
 
-F10 (distribución) en la rama `feat/f10-distribution`: instalador NSIS, portable, updater firmado, flujo de release y logo nuevo. Falta que el usuario cree la clave de firma (`docs/RELEASE.md` §1) y las pruebas en VMs limpias. F9 sigue esperando la matriz manual de `docs/QA_REPORT.md`, que el usuario hará después.
+F11 (publicación) en la rama `feat/f11-publication`: licencia, README, guías, plantillas, licencias de terceros y notas de versión, sin publicar nada. Antes, en `fix/qa-feedback-1` (fusionada), las correcciones de la primera prueba manual del usuario y la retirada del tema Glass (D-37).
+
+Pendiente:
+- F9: matriz manual de `docs/QA_REPORT.md` (la hará el usuario).
+- F10: pruebas en VMs limpias.
+- Publicar `v0.1.0`: requiere autorización expresa.
 
 ## Estado
 

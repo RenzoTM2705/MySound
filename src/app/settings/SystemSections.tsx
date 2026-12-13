@@ -17,6 +17,7 @@ import {
   openReleasePage,
   openRepository,
   setAutostart,
+  thirdPartyLicenses,
 } from "../../ipc/commands";
 import { onUpdateStatus } from "../../ipc/events";
 import { button, hintClass } from "./controls";
@@ -233,6 +234,26 @@ export function AboutSection(props: { info: AppInfo | null; t: T }) {
       <button type="button" className={button} onClick={() => void openRepository()}>
         {t.aboutRepository}
       </button>
+      <ThirdPartyLicenses t={t} />
     </section>
+  );
+}
+
+/** Licencias de las dependencias: el texto (unos 550 KB) se pide solo al abrir el desplegable. */
+function ThirdPartyLicenses({ t }: { t: T }) {
+  const [text, setText] = useState<string | null>(null);
+  const load = (open: boolean) => {
+    if (open && text === null) void thirdPartyLicenses().then(setText, () => setText(""));
+  };
+  return (
+    <details onToggle={(e) => load(e.currentTarget.open)}>
+      <summary className="cursor-pointer text-sm">{t.aboutThirdParty}</summary>
+      <pre
+        tabIndex={0}
+        className="mt-2 max-h-80 overflow-auto rounded-md bg-black/5 p-3 text-xs whitespace-pre-wrap dark:bg-white/5"
+      >
+        {text ?? t.aboutThirdPartyLoading}
+      </pre>
+    </details>
   );
 }

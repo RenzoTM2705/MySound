@@ -112,6 +112,8 @@ En F10, solo la configuración:
 - `open_release_page`;
 - el evento `update-status` (`UpdateInfo`).
 
+En F11, solo la configuración: `third_party_licenses()` devuelve el texto de `THIRD_PARTY_LICENSES.txt`, incluido en el ejecutable al compilar.
+
 Ajuste nuevo: `updates.check` (activado por defecto; desactivable, D-11). Una actualización encontrada se anuncia en la isla con el aviso `updateAvailable`.
 
 Cada ventana solo tiene permiso para sus comandos (`capabilities/`).

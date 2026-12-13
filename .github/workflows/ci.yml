@@ -59,6 +59,8 @@ jobs:
         run: cargo test
       - name: Tipos TypeScript generados al día
         run: git diff --exit-code -- src/ipc/bindings
+      - name: Licencias de terceros al día
+        run: node tools/third-party-licenses.mjs --check
       # Incluye el instalador NSIS (sin firmar) para comprobar la configuración y los ganchos.
       - name: Compilación release e instalador
         run: pnpm tauri build

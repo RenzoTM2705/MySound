@@ -263,6 +263,17 @@
 - **Alcance**: README (capturas, compatibilidad, limitaciones honestas: pestañas, Win10, pantalla completa), CONTRIBUTING, CODE_OF_CONDUCT, licencia, licencias de terceros, plantillas de issues, política de seguridad, release notes.
 - **Dependencias**: F9, F10. **Publicar requiere autorización explícita.**
 - **Criterios de aceptación**: release instalable desde GitHub por un tercero siguiendo el README.
+- **Estado (2026-12-13, rama `feat/f11-publication`)**: preparado, sin publicar.
+  - Hecho:
+    - `LICENSE` (MIT), README con compatibilidad y limitaciones, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` y `SECURITY.md` (avisos privados de GitHub);
+    - plantillas de issues y de pull request;
+    - `CHANGELOG.md`, cuya sección de cada versión es la nota de su release;
+    - `THIRD_PARTY_LICENSES.txt`, generado por `tools/third-party-licenses.mjs` (el CI comprueba que está al día), visible en Configuración → Acerca de e incluido en la versión portable.
+  - Pendiente:
+    - capturas para el README;
+    - activar los avisos privados de seguridad en GitHub (Settings → Security);
+    - cerrar F9 y F10;
+    - publicar `v0.1.0` (requiere autorización expresa).
 
 ## V1.x
 Letras (tras P-04 y revisión legal), voz (tras P-05 y spike de motores), historial (SQLite), visualizador circular y espectro, extensión de navegador (Chrome/Edge, Native Messaging, solo lectura de Media Session y comandos, permisos mínimos), resultados de búsqueda en la isla (si hay proveedor viable).

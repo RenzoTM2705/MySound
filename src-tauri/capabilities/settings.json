@@ -37,6 +37,7 @@
     "allow-get-update-info",
     "allow-check-for-update",
     "allow-install-update",
-    "allow-open-release-page"
+    "allow-open-release-page",
+    "allow-third-party-licenses"
   ]
 }

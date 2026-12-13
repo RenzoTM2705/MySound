@@ -252,6 +252,8 @@ export const es = {
     about: "Acerca de",
     aboutLicense: "Software libre con licencia MIT. Sin anuncios ni telemetría.",
     aboutRepository: "Ver el proyecto en GitHub",
+    aboutThirdParty: "Licencias de terceros",
+    aboutThirdPartyLoading: "Cargando…",
     shortcuts: "Atajos de teclado",
     shortcutsHint: "Funcionan en todo Windows. Si otra aplicación ya usa una combinación, no se registra y se avisa aquí.",
     shortcutOpenSettings: "Abrir la configuración",

@@ -86,6 +86,7 @@ export const getUpdateInfo = () => invoke<UpdateInfo>("get_update_info");
 export const checkForUpdate = () => invoke<UpdateInfo>("check_for_update");
 export const installUpdate = () => invoke<void>("install_update");
 export const openReleasePage = () => invoke<void>("open_release_page");
+export const thirdPartyLicenses = () => invoke<string>("third_party_licenses");
 
 // Búsqueda por traspaso (F8). `openSearch` rechaza con un `SearchError`.
 export const getSearchOptions = () => invoke<SearchOptions>("get_search_options");

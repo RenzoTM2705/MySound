@@ -1,0 +1,22 @@
+name: Propuesta
+description: Una idea o mejora.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué necesitas
+      description: El problema o la situación, antes que la solución.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Cómo lo imaginas
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Encaje con el proyecto
+      options:
+        - label: Funciona con los controles multimedia de Windows, sin APIs de Spotify o YouTube ni inyección en otros programas.
+          required: true

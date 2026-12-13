@@ -1,0 +1,55 @@
+name: Error
+description: Algo no funciona como debería.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasa
+      description: Qué esperabas y qué ocurrió.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abre Spotify y reproduce una canción
+        2. Expande la isla
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de MySound
+      description: Configuración → Acerca de.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Instalación
+      options: [Instalador, Portable, Compilada desde el código]
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows
+      description: Edición y compilación (Win + R → winver).
+      placeholder: Windows 11 Pro 24H2 (26100)
+    validations:
+      required: true
+  - type: input
+    id: player
+    attributes:
+      label: Reproductor
+      description: Aplicación y, si es un navegador, cuál y si es pestaña o aplicación instalada.
+      placeholder: Spotify de Microsoft Store / YouTube en una pestaña de Edge
+  - type: textarea
+    id: log
+    attributes:
+      label: Registro
+      description: Opcional. Configuración → Privacidad → Registros. No incluye títulos ni artistas, pero revísalo antes de pegarlo.
+      render: text
