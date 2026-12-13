@@ -3,6 +3,7 @@
 // una sesión WebDriver con WebdriverIO. Ver e2e/README.md.
 import { spawn } from "node:child_process";
 import {
+  appendFileSync,
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -45,16 +46,14 @@ function appLog(dataDir) {
 }
 
 /**
- * En GitHub Actions, los registros también se escriben como anotación: se pueden leer sin entrar
- * en los registros del trabajo.
+ * Muestra un registro de diagnóstico. Con `E2E_DIAGNOSTICS` (CI) también lo guarda en ese archivo:
+ * `e2e/annotate.mjs` lo convierte en anotaciones de GitHub, que se leen sin abrir el trabajo.
  */
 export function report(title, text) {
   if (!text) return;
   console.error(`--- ${title} ---\n${text}`);
-  if (process.env.GITHUB_ACTIONS) {
-    const escaped = text.slice(-6000).replace(/%/g, "%25").replace(/\r/g, "").replace(/\n/g, "%0A");
-    console.log(`::error title=${title}::${escaped}`);
-  }
+  const file = process.env.E2E_DIAGNOSTICS;
+  if (file) appendFileSync(file, JSON.stringify({ title, text: text.slice(-6000) }) + "\n");
 }
 
 /** Configuración inicial: sin atajos globales (no quitan combinaciones al equipo) y en español. */

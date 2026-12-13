@@ -70,7 +70,17 @@ jobs:
           "MSEDGEDRIVER=$driver" >> $env:GITHUB_ENV
       - name: Pruebas e2e
         timeout-minutes: 8
-        run: pnpm test:e2e
+        shell: pwsh
+        env:
+          E2E_DIAGNOSTICS: ${{ runner.temp }}/e2e-diagnostics.jsonl
+        run: >
+          node --test --test-concurrency=1
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=tap --test-reporter-destination="$env:RUNNER_TEMP/e2e.tap"
+          e2e/flows.test.mjs
+      - name: Anotar fallos e2e
+        if: failure()
+        run: node e2e/annotate.mjs "${{ runner.temp }}/e2e.tap" "${{ runner.temp }}/e2e-diagnostics.jsonl"
 
   licenses:
     name: Licencias y avisos de seguridad (cargo-deny)
