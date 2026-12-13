@@ -9,10 +9,12 @@ import { IslandSection } from "./IslandSection";
 import { PlayersSection } from "./PlayersSection";
 import { ShortcutsSection } from "./ShortcutsSection";
 import { VisualizerSection } from "./VisualizerSection";
+import { AppearanceSection } from "./AppearanceSection";
+import { AboutSection, AutostartField, PrivacySection } from "./SystemSections";
 
 const LANGUAGES: Language[] = ["system", "es", "en"];
 
-/** Ventana de configuración (base de F2: idioma y visibilidad; F7 añade temas y comportamiento). */
+/** Ventana de configuración (UX §7): general, apariencia, isla, visualizador, atajos, reproductores, privacidad y acerca de. */
 export function SettingsApp() {
   const [snapshot, setSnapshot] = useSettingsSnapshot();
   const [info, setInfo] = useState<AppInfo | null>(null);
@@ -89,6 +91,8 @@ export function SettingsApp() {
           </select>
         </div>
 
+        <AutostartField t={t} />
+
         <div className="flex items-start gap-3">
           <input
             id="show-island"
@@ -117,6 +121,12 @@ export function SettingsApp() {
         </button>
       </section>
 
+      <AppearanceSection
+        activeId={settings.appearance.theme}
+        onActivate={(theme) => void save({ ...settings, appearance: { ...settings.appearance, theme } })}
+        t={t}
+      />
+
       <IslandSection
         value={settings.island}
         onChange={(island) => void save({ ...settings, island })}
@@ -143,11 +153,8 @@ export function SettingsApp() {
         tp={all.players}
       />
 
-      {info && (
-        <footer className="mt-8 text-xs text-neutral-600 dark:text-neutral-400">
-          {t.version} {info.version} · {info.portable ? t.modePortable : t.modeInstalled}
-        </footer>
-      )}
+      <PrivacySection onReset={setSnapshot} t={t} />
+      <AboutSection info={info} t={t} />
     </main>
   );
 }

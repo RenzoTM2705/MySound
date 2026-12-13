@@ -39,12 +39,12 @@ export function Progress(props: {
   }, [hasTimeline]);
 
   if (!timeline) {
-    return <p className="text-xs text-white/50">{t.noTimeline}</p>;
+    return <p className="text-xs text-fg-muted">{t.noTimeline}</p>;
   }
   const position = drag ?? positionAt(timeline, playing, now);
 
   return (
-    <div className="flex items-center gap-2 text-[11px] tabular-nums text-white/70">
+    <div className="flex items-center gap-2 text-[11px] tabular-nums text-fg-muted">
       <span className="w-10 text-right">{formatTime(position)}</span>
       <input
         ref={input}

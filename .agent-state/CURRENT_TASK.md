@@ -2,11 +2,11 @@
 
 ## Objetivo actual
 
-F6 (visualizador) terminada en la rama `feat/f6-visualizer`. Siguiente: F7 (configuración y temas).
+F7 (configuración y temas) terminada en la rama `feat/f7-themes`. Siguiente: F8 (búsqueda por traspaso).
 
 ## Estado
 
-- Fase: F6 completada (2026-12-12). F2, F4, F3 y F5 fusionadas en `develop` con CI en verde.
+- Fase: F7 completada (2026-12-12). F2, F4, F3, F5 y F6 fusionadas en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -37,6 +37,9 @@ F6 (visualizador) terminada en la rama `feat/f6-visualizer`. Siguiente: F7 (conf
 - [x] F6 visualizador:
   - Captura por proceso (Win11), medidor (Win10) o sistema (opcional), FFT propia, AGC y canal binario.
   - Canvas de barras y ondas, mini visualizador en la compacta y sección de configuración. A 60 fps supera el objetivo de CPU (por WebView2): 30 por defecto, optimización en F9.
+- [x] F7 configuración y temas:
+  - Seis temas con contraste AA, temas propios con editor en vivo, `.islatheme` validado (JSON + imagen recodificada), capa de legibilidad automática.
+  - Iniciar con Windows, privacidad (borrar datos) y acerca de. Configuración v2.
 
 ## Trabajo pendiente
 

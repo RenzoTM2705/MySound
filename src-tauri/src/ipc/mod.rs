@@ -8,16 +8,20 @@ use tauri::{AppHandle, Manager, State};
 use ts_rs::TS;
 
 use crate::platform::audio_capture::{self, CaptureMethod};
+use crate::platform::system::{self, Autostart, Filter};
 use crate::platform::volume::{self, VolumeChange, VolumeError, VolumeState};
 use crate::platform::window_host::{self, Content};
 use crate::providers::identity::{ProcessMatch, identify};
 use crate::providers::{CommandError, PlayerCommand};
 use crate::services::i18n::Locale;
+use crate::services::i18n::{Text, t};
 use crate::services::island_state::IslandStatus;
 use crate::services::session_manager::PlayersSnapshot;
 use crate::services::settings::Settings;
+use crate::services::theme::{Theme, ThemeError};
 use crate::shell::island::{self, ShortcutStatus};
 use crate::shell::players::Players;
+use crate::shell::themes::{self, ActiveTheme, ThemeEntry};
 use crate::shell::{AppState, actions, visualizer};
 
 /// Evento emitido a todas las ventanas cuando cambia la configuración.
@@ -30,6 +34,8 @@ pub const ISLAND_COLLAPSE: &str = "island-collapse";
 pub const FULLSCREEN_CHANGED: &str = "fullscreen-changed";
 /// Evento a la isla con su estado (RF-EST): base y aviso transitorio.
 pub const ISLAND_STATE: &str = "island-state";
+/// Evento a todas las ventanas con el tema activo (`ActiveTheme`).
+pub const THEME_CHANGED: &str = "theme-changed";
 /// Evento con el resultado del registro de los atajos globales.
 pub const SHORTCUTS_CHANGED: &str = "shortcuts-changed";
 
@@ -288,4 +294,212 @@ pub async fn move_island_to_monitor(
 #[tauri::command]
 pub fn get_shortcut_status(app: AppHandle) -> ShortcutStatus {
     island::shortcut_status(&app)
+}
+
+// --- Temas (F7) ---
+
+#[tauri::command]
+pub fn get_theme(app: AppHandle) -> ActiveTheme {
+    themes::active(&app)
+}
+
+/// Imagen de fondo (JPEG) del tema activo; vacía si no tiene.
+#[tauri::command]
+pub fn get_theme_background(app: AppHandle) -> tauri::ipc::Response {
+    tauri::ipc::Response::new(themes::background(&app).unwrap_or_default())
+}
+
+#[tauri::command]
+pub fn list_themes(app: AppHandle) -> Vec<ThemeEntry> {
+    themes::list(&app)
+}
+
+#[tauri::command]
+pub fn save_theme(app: AppHandle, id: String, theme: Theme) -> Result<(), ThemeError> {
+    themes::save(&app, &id, &theme)
+}
+
+/// Copia editable de un tema; devuelve el id de la copia (no la activa).
+#[tauri::command]
+pub fn duplicate_theme(app: AppHandle, id: String, name: String) -> Result<String, ThemeError> {
+    themes::duplicate(&app, &id, &name)
+}
+
+#[tauri::command]
+pub fn delete_theme(app: AppHandle, id: String) -> Result<(), ThemeError> {
+    themes::delete(&app, &id)
+}
+
+/// Dueña de los diálogos: la ventana de configuración (así son modales para ella).
+fn dialog_owner(app: &AppHandle) -> Option<isize> {
+    app.get_webview_window(window_host::SETTINGS)
+        .as_ref()
+        .and_then(window_host::hwnd_of)
+}
+
+fn read_limited(path: &std::path::Path, max: usize) -> Result<Vec<u8>, ThemeError> {
+    let len = std::fs::metadata(path).map_err(|_| ThemeError::Io)?.len();
+    if len > max as u64 {
+        return Err(ThemeError::TooLarge);
+    }
+    std::fs::read(path).map_err(|_| ThemeError::Io)
+}
+
+/// Pide un `.islatheme` con el diálogo del sistema y lo importa. `None`: cancelado.
+/// Asíncronos: el diálogo no debe bloquear el hilo principal.
+#[tauri::command]
+pub async fn import_theme(app: AppHandle) -> Result<Option<String>, ThemeError> {
+    let locale = actions::current_locale(&app);
+    let filter = Filter {
+        name: t(locale, Text::ThemeFiles).into(),
+        pattern: "*.islatheme",
+    };
+    let Some(path) = system::open_file(
+        dialog_owner(&app),
+        t(locale, Text::ImportTheme).into(),
+        filter,
+    ) else {
+        return Ok(None);
+    };
+    let bytes = read_limited(&path, crate::services::theme::MAX_FILE_BYTES)?;
+    let id = themes::import(&app, &bytes)?;
+    log::info!("tema importado");
+    Ok(Some(id))
+}
+
+/// Guarda un tema como `.islatheme`. `false`: cancelado.
+#[tauri::command]
+pub async fn export_theme(app: AppHandle, id: String) -> Result<bool, ThemeError> {
+    let (name, bytes) = themes::export(&app, &id)?;
+    let locale = actions::current_locale(&app);
+    let filter = Filter {
+        name: t(locale, Text::ThemeFiles).into(),
+        pattern: "*.islatheme",
+    };
+    let Some(path) = system::save_file(
+        dialog_owner(&app),
+        t(locale, Text::ExportTheme).into(),
+        filter,
+        format!("{name}.islatheme"),
+        "islatheme",
+    ) else {
+        return Ok(false);
+    };
+    std::fs::write(&path, bytes).map_err(|_| ThemeError::Io)?;
+    Ok(true)
+}
+
+/// Elige una imagen de fondo para un tema propio. `false`: cancelado.
+#[tauri::command]
+pub async fn choose_theme_background(app: AppHandle, id: String) -> Result<bool, ThemeError> {
+    let locale = actions::current_locale(&app);
+    let filter = Filter {
+        name: t(locale, Text::ImageFiles).into(),
+        pattern: "*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif",
+    };
+    let Some(path) = system::open_file(
+        dialog_owner(&app),
+        t(locale, Text::ChooseBackground).into(),
+        filter,
+    ) else {
+        return Ok(false);
+    };
+    let data = read_limited(&path, crate::services::theme::MAX_IMAGE_BYTES).map_err(|e| {
+        if e == ThemeError::TooLarge {
+            ThemeError::ImageTooLarge
+        } else {
+            e
+        }
+    })?;
+    themes::set_background(&app, &id, data)?;
+    Ok(true)
+}
+
+#[tauri::command]
+pub fn clear_theme_background(app: AppHandle, id: String) -> Result<(), ThemeError> {
+    themes::clear_background(&app, &id)
+}
+
+#[tauri::command]
+pub async fn list_fonts() -> Vec<String> {
+    system::font_families()
+}
+
+// --- General, privacidad y acerca de (F7) ---
+
+#[tauri::command]
+pub fn get_autostart() -> Autostart {
+    system::autostart()
+}
+
+#[tauri::command]
+pub fn set_autostart(enabled: bool) -> Result<Autostart, String> {
+    system::set_autostart(enabled).map_err(|e| {
+        log::warn!("no se pudo cambiar el autoarranque: {e}");
+        e.to_string()
+    })
+}
+
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct DataInfo {
+    pub config_dir: String,
+    pub logs_dir: String,
+    pub portable: bool,
+}
+
+#[tauri::command]
+pub fn get_data_info(state: State<'_, AppState>) -> DataInfo {
+    DataInfo {
+        config_dir: state.dirs.config.display().to_string(),
+        logs_dir: state.dirs.logs.display().to_string(),
+        portable: state.dirs.portable,
+    }
+}
+
+#[tauri::command]
+pub fn open_data_folder(state: State<'_, AppState>) {
+    system::shell_open(&state.dirs.config.display().to_string());
+}
+
+#[tauri::command]
+pub fn open_repository() {
+    system::shell_open(system::REPOSITORY_URL);
+}
+
+/// Privacidad → borrar datos: temas propios, copias de la configuración, registros antiguos y
+/// autoarranque; la configuración vuelve a los valores predeterminados.
+#[tauri::command]
+pub fn delete_data(app: AppHandle, state: State<'_, AppState>) -> Result<SettingsSnapshot, String> {
+    themes::delete_all(&app);
+    if system::autostart() == Autostart::On {
+        let _ = system::set_autostart(false);
+    }
+    remove_files(&state.dirs.config, |name| {
+        name.starts_with("settings.") && name != "settings.json"
+    });
+    // El registro en uso está abierto y no se puede borrar: se borra lo demás.
+    remove_files(&state.dirs.logs, |name| name.ends_with(".log"));
+    let saved = state.settings.reset().map_err(|e| e.to_string())?;
+    log::info!("datos borrados a petición del usuario");
+    actions::apply(&app, &saved);
+    Ok(actions::snapshot(&app))
+}
+
+fn remove_files(dir: &std::path::Path, matches: impl Fn(&str) -> bool) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let wanted = path.is_file()
+            && path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(&matches);
+        if wanted {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
 }

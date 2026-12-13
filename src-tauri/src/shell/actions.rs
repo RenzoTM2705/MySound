@@ -7,7 +7,7 @@ use crate::ipc::{SETTINGS_CHANGED, SettingsSnapshot};
 use crate::platform::window_host;
 use crate::services::i18n::{self, Locale};
 use crate::services::settings::Settings;
-use crate::shell::{AppState, island, players, tray};
+use crate::shell::{AppState, island, players, themes, tray};
 
 pub fn current_locale(app: &AppHandle) -> Locale {
     i18n::resolve(app.state::<AppState>().settings.get().language)
@@ -26,6 +26,7 @@ pub fn snapshot(app: &AppHandle) -> SettingsSnapshot {
 /// Propaga la configuración vigente a ventanas, bandeja e interfaz.
 pub fn apply(app: &AppHandle, settings: &Settings) {
     let locale = i18n::resolve(settings.language);
+    themes::refresh(app);
     island::apply_settings(app, settings);
     window_host::retitle_settings(app, locale);
     tray::refresh(app, locale, settings.island.visible);

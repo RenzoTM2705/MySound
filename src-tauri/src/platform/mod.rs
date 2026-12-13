@@ -2,5 +2,7 @@
 
 pub mod audio_capture;
 pub mod desktop;
+pub mod image;
+pub mod system;
 pub mod volume;
 pub mod window_host;

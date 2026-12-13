@@ -5,9 +5,8 @@ import type { VisualizerSettings } from "../../ipc/bindings/VisualizerSettings";
 import type { VisualizerSource } from "../../ipc/bindings/VisualizerSource";
 import type { VisualizerStyle } from "../../ipc/bindings/VisualizerStyle";
 import { getVisualizerInfo } from "../../ipc/commands";
+import { Check, field, hintClass, Range } from "./controls";
 
-const field = "rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-600 dark:bg-neutral-800";
-const hintClass = "max-w-lg text-sm text-neutral-600 dark:text-neutral-400";
 
 /** Visualizador (F6): estilo, origen del audio con su método real (RF-VIS-07) y parámetros. */
 export function VisualizerSection(props: {
@@ -116,71 +115,34 @@ export function VisualizerSection(props: {
             {t.visInCompact}
           </label>
 
-          <Slider id="vis-bands" label={t.visBands} unit="" min={8} max={64} step={4} value={value.bands} onCommit={(v) => set("bands", v)} />
-          <Slider id="vis-height" label={t.visHeight} unit=" px" min={16} max={64} step={4} value={value.height} onCommit={(v) => set("height", v)} />
+          <Range id="vis-bands" label={t.visBands} unit="" min={8} max={64} step={4} value={value.bands} onCommit={(v) => set("bands", v)} />
+          <Range id="vis-height" label={t.visHeight} unit=" px" min={16} max={64} step={4} value={value.height} onCommit={(v) => set("height", v)} />
           {value.style === "bars" ? (
-            <Slider id="vis-gap" label={t.visGap} unit=" px" min={0} max={8} step={1} value={value.gap} onCommit={(v) => set("gap", v)} />
+            <Range id="vis-gap" label={t.visGap} unit=" px" min={0} max={8} step={1} value={value.gap} onCommit={(v) => set("gap", v)} />
           ) : (
-            <Slider id="vis-thickness" label={t.visThickness} unit=" px" min={1} max={6} step={1} value={value.thickness} onCommit={(v) => set("thickness", v)} />
+            <Range id="vis-thickness" label={t.visThickness} unit=" px" min={1} max={6} step={1} value={value.thickness} onCommit={(v) => set("thickness", v)} />
           )}
-          <Slider id="vis-sensitivity" label={t.visSensitivity} unit=" %" min={25} max={300} step={25} value={value.sensitivity} onCommit={(v) => set("sensitivity", v)} />
-          <Slider id="vis-smoothing" label={t.visSmoothing} unit=" %" min={0} max={95} step={5} value={value.smoothing} onCommit={(v) => set("smoothing", v)} />
-          <Slider id="vis-intensity" label={t.visIntensity} unit=" %" min={30} max={100} step={5} value={value.intensity} onCommit={(v) => set("intensity", v)} />
+          <Range id="vis-sensitivity" label={t.visSensitivity} unit=" %" min={25} max={300} step={25} value={value.sensitivity} onCommit={(v) => set("sensitivity", v)} />
+          <Range id="vis-smoothing" label={t.visSmoothing} unit=" %" min={0} max={95} step={5} value={value.smoothing} onCommit={(v) => set("smoothing", v)} />
+          <Range id="vis-intensity" label={t.visIntensity} unit=" %" min={30} max={100} step={5} value={value.intensity} onCommit={(v) => set("intensity", v)} />
 
-          <div className="flex items-center gap-3">
-            <label htmlFor="vis-color" className="text-sm font-medium">
-              {t.visColor}
-            </label>
-            <input
-              id="vis-color"
-              type="color"
-              value={value.color}
-              onChange={(e) => set("color", e.target.value)}
-              className="h-8 w-12 cursor-pointer rounded border border-neutral-300 dark:border-neutral-600"
-            />
-          </div>
+          <Check id="vis-theme-color" label={t.visThemeColor} checked={value.themeColor} onChange={(v) => set("themeColor", v)} />
+          {!value.themeColor && (
+            <div className="flex items-center gap-3">
+              <label htmlFor="vis-color" className="text-sm font-medium">
+                {t.visColor}
+              </label>
+              <input
+                id="vis-color"
+                type="color"
+                value={value.color}
+                onChange={(e) => set("color", e.target.value)}
+                className="h-8 w-12 cursor-pointer rounded border border-neutral-300 dark:border-neutral-600"
+              />
+            </div>
+          )}
         </>
       )}
     </section>
-  );
-}
-
-/** Deslizador que guarda al soltar (no en cada movimiento). */
-function Slider(props: {
-  id: string;
-  label: string;
-  unit: string;
-  min: number;
-  max: number;
-  step: number;
-  value: number;
-  onCommit: (v: number) => void;
-}) {
-  const [draft, setDraft] = useState<number | null>(null);
-  const shown = draft ?? props.value;
-  const commit = () => {
-    if (draft !== null && draft !== props.value) props.onCommit(draft);
-    setDraft(null);
-  };
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={props.id} className="text-sm font-medium">
-        {props.label}: {shown}
-        {props.unit}
-      </label>
-      <input
-        id={props.id}
-        type="range"
-        min={props.min}
-        max={props.max}
-        step={props.step}
-        value={shown}
-        onChange={(e) => setDraft(Number(e.target.value))}
-        onPointerUp={commit}
-        onKeyUp={commit}
-        onBlur={commit}
-        className="w-72"
-      />
-    </div>
   );
 }

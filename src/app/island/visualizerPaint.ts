@@ -3,6 +3,8 @@ import type { VisualizerStyle } from "../../ipc/bindings/VisualizerStyle";
 export type PaintOptions = {
   style: VisualizerStyle;
   color: string;
+  /** Segundo color: degradado horizontal de `color` a `color2`. */
+  color2?: string;
   /** 0–1 */
   alpha: number;
   /** px CSS; se multiplican por `scale` */
@@ -45,8 +47,15 @@ export function paint(ctx: CanvasRenderingContext2D, frame: Uint8Array, o: Paint
   ctx.clearRect(0, 0, width, height);
   if (frame.length === 0) return;
   ctx.globalAlpha = o.alpha;
-  ctx.fillStyle = o.color;
-  ctx.strokeStyle = o.color;
+  let paintStyle: string | CanvasGradient = o.color;
+  if (o.color2 && o.color2 !== o.color) {
+    const gradient = ctx.createLinearGradient(0, 0, width, 0);
+    gradient.addColorStop(0, o.color);
+    gradient.addColorStop(1, o.color2);
+    paintStyle = gradient;
+  }
+  ctx.fillStyle = paintStyle;
+  ctx.strokeStyle = paintStyle;
   if (o.style === "bars") {
     for (const b of barLayout(frame, width, height, o.gap * o.scale)) {
       ctx.fillRect(b.x, b.y, b.w, b.h);

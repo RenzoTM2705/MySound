@@ -1,4 +1,5 @@
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { ActiveTheme } from "./bindings/ActiveTheme";
 import type { IslandStatus } from "./bindings/IslandStatus";
 import type { PlayersSnapshot } from "./bindings/PlayersSnapshot";
 import type { SettingsSnapshot } from "./bindings/SettingsSnapshot";
@@ -11,6 +12,7 @@ export const ISLAND_COLLAPSE = "island-collapse";
 export const SHORTCUTS_CHANGED = "shortcuts-changed";
 export const ISLAND_STATE = "island-state";
 export const FULLSCREEN_CHANGED = "fullscreen-changed";
+export const THEME_CHANGED = "theme-changed";
 
 export function onSettingsChanged(handler: (snapshot: SettingsSnapshot) => void): Promise<UnlistenFn> {
   return listen<SettingsSnapshot>(SETTINGS_CHANGED, (event) => handler(event.payload));
@@ -36,4 +38,8 @@ export function onIslandState(handler: (status: IslandStatus) => void): Promise<
 /** Hay (`true`) o deja de haber una aplicación a pantalla completa. */
 export function onFullscreenChanged(handler: (active: boolean) => void): Promise<UnlistenFn> {
   return listen<boolean>(FULLSCREEN_CHANGED, (event) => handler(event.payload));
+}
+
+export function onThemeChanged(handler: (theme: ActiveTheme) => void): Promise<UnlistenFn> {
+  return listen<ActiveTheme>(THEME_CHANGED, (event) => handler(event.payload));
 }

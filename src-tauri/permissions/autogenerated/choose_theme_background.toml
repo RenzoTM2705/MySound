@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-choose-theme-background"
+description = "Enables the choose_theme_background command without any pre-configured scope."
+commands.allow = ["choose_theme_background"]
+
+[[permission]]
+identifier = "deny-choose-theme-background"
+description = "Denies the choose_theme_background command without any pre-configured scope."
+commands.deny = ["choose_theme_background"]

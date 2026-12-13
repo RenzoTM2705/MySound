@@ -51,7 +51,7 @@ export function Volume(props: { sessionId: string | null; appName: string; isBro
             }}
           />
         ) : (
-          <p className="pl-9 text-[11px] text-white/50">{t.noAppVolume.replace("{app}", appName)}</p>
+          <p className="pl-9 text-[11px] text-fg-muted">{t.noAppVolume.replace("{app}", appName)}</p>
         ))}
     </div>
   );
@@ -80,7 +80,7 @@ function Row(props: {
         onChange={(e) => onChange({ level: Number(e.target.value) / 100 })}
         className="island-range min-w-0 flex-1"
       />
-      <span className="w-8 text-right text-[11px] tabular-nums text-white/60">{Math.round(value.level * 100)}</span>
+      <span className="w-8 text-right text-[11px] tabular-nums text-fg-muted">{Math.round(value.level * 100)}</span>
     </div>
   );
 }

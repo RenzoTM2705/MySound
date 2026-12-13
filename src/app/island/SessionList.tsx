@@ -12,12 +12,12 @@ export function SessionList({ players, t }: { players: PlayersSnapshot; t: Messa
   return (
     <section aria-label={t.sessions} className="space-y-1">
       <div className="flex items-center justify-between">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wide text-white/50">{t.sessions}</h2>
+        <h2 className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">{t.sessions}</h2>
         {players.manual && (
           <button
             type="button"
             onClick={() => void selectPlayer(null)}
-            className="rounded-full px-2 py-0.5 text-[11px] text-white/70 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+            className="rounded-full px-2 py-0.5 text-[11px] text-fg-muted hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-focus"
           >
             {t.automatic}
           </button>
@@ -33,22 +33,22 @@ export function SessionList({ players, t }: { players: PlayersSnapshot; t: Messa
                 aria-pressed={active}
                 onClick={() => void selectPlayer(s.id)}
                 title={s.app.kind === "browser" ? t.browserSession : undefined}
-                className={`flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-white ${
-                  active ? "bg-white/15" : "hover:bg-white/10"
+                className={`flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-focus ${
+                  active ? "bg-fg/15" : "hover:bg-fg/10"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`size-1.5 shrink-0 rounded-full ${s.status === "playing" ? "bg-emerald-400" : "bg-white/30"}`}
+                  className={`size-1.5 shrink-0 rounded-full ${s.status === "playing" ? "bg-accent" : "bg-fg/30"}`}
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-medium">{appLabel(s.app, t)}</span>
-                  <span className="block truncate text-[11px] text-white/60">
+                  <span className="block truncate text-[11px] text-fg-muted">
                     {statusText(s)}
                     {s.title ? ` · ${s.title}` : ""}
                   </span>
                 </span>
-                {active && players.manual && <span className="text-[10px] text-white/50">{t.chosen}</span>}
+                {active && players.manual && <span className="text-[10px] text-fg-muted">{t.chosen}</span>}
               </button>
             </li>
           );

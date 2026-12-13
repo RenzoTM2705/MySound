@@ -11,6 +11,8 @@ import { groupBands, paint, type PaintOptions } from "./visualizerPaint";
  */
 export function Visualizer(props: {
   settings: VisualizerSettings;
+  /** Color y, opcionalmente, segundo color del degradado. */
+  colors: [string, string | undefined];
   fps: number;
   playing: boolean;
   height: number;
@@ -18,7 +20,8 @@ export function Visualizer(props: {
   className?: string;
   label: string;
 }) {
-  const { settings, fps, playing, height, bars, className = "w-full", label } = props;
+  const { settings, colors, fps, playing, height, bars, className = "w-full", label } = props;
+  const [color, color2] = colors;
   const canvas = useRef<HTMLCanvasElement>(null);
   const frame = useRef<Uint8Array>(new Uint8Array(0));
   const options = useRef<PaintOptions | null>(null);
@@ -28,14 +31,15 @@ export function Visualizer(props: {
   useEffect(() => {
     options.current = {
       style: bars ? "bars" : settings.style,
-      color: settings.color,
+      color,
+      color2,
       alpha: settings.intensity / 100,
       gap: bars ? 2 : settings.gap,
       thickness: settings.thickness,
       scale: 1,
     };
     redraw.current();
-  }, [settings.style, settings.color, settings.intensity, settings.gap, settings.thickness, bars]);
+  }, [settings.style, color, color2, settings.intensity, settings.gap, settings.thickness, bars]);
 
   // En pausa no llegan cuadros: se dibuja en reposo.
   useEffect(() => {

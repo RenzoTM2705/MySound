@@ -1,0 +1,134 @@
+import { useEffect, useState } from "react";
+import type { Messages } from "../../i18n/es";
+import type { AppInfo } from "../../ipc/bindings/AppInfo";
+import type { Autostart } from "../../ipc/bindings/Autostart";
+import type { DataInfo } from "../../ipc/bindings/DataInfo";
+import type { SettingsSnapshot } from "../../ipc/bindings/SettingsSnapshot";
+import { deleteData, getAutostart, getDataInfo, openDataFolder, openRepository, setAutostart } from "../../ipc/commands";
+import { button, hintClass } from "./controls";
+
+type T = Messages["settings"];
+
+/** Iniciar con Windows (RF-CFG-08). El estado real se lee del registro, no de la configuración. */
+export function AutostartField({ t }: { t: T }) {
+  const [state, setState] = useState<Autostart | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    getAutostart().then(setState, () => setState(null));
+  }, []);
+
+  const change = async (enabled: boolean) => {
+    try {
+      setState(await setAutostart(enabled));
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor="autostart" className="flex items-center gap-3 text-sm font-medium">
+        <input
+          id="autostart"
+          type="checkbox"
+          checked={state === "on"}
+          disabled={state === null}
+          onChange={(e) => void change(e.target.checked)}
+          aria-describedby="autostart-hint"
+          className="size-4"
+        />
+        {t.autostart}
+      </label>
+      <p id="autostart-hint" className={hintClass}>
+        {state === "other" ? t.autostartOther : t.autostartHint}
+      </p>
+      {failed && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+          {t.autostartError}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Privacidad (UX §7): qué se guarda, dónde, y borrarlo. */
+export function PrivacySection(props: { onReset: (s: SettingsSnapshot) => void; t: T }) {
+  const { onReset, t } = props;
+  const [info, setInfo] = useState<DataInfo | null>(null);
+  const [status, setStatus] = useState<"done" | "error" | null>(null);
+
+  useEffect(() => {
+    getDataInfo().then(setInfo, () => setInfo(null));
+  }, []);
+
+  const erase = async () => {
+    if (!window.confirm(t.deleteDataConfirm)) return;
+    try {
+      onReset(await deleteData());
+      setStatus("done");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  return (
+    <section aria-labelledby="privacy" className="mt-8 space-y-4">
+      <h2 id="privacy" className="text-lg font-medium">
+        {t.privacy}
+      </h2>
+      <ul className="max-w-lg list-disc space-y-1 pl-5 text-sm">
+        <li>{t.privacyStored}</li>
+        <li>{t.privacyNotStored}</li>
+        <li>{t.privacyNetwork}</li>
+      </ul>
+      {info && (
+        <dl className="max-w-lg space-y-1 text-sm">
+          <div>
+            <dt className="font-medium">{t.privacyConfigDir}</dt>
+            <dd className="break-all text-neutral-600 dark:text-neutral-400">{info.configDir}</dd>
+          </div>
+          <div>
+            <dt className="font-medium">{t.privacyLogsDir}</dt>
+            <dd className="break-all text-neutral-600 dark:text-neutral-400">{info.logsDir}</dd>
+          </div>
+        </dl>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={button} onClick={() => void openDataFolder()}>
+          {t.openDataFolder}
+        </button>
+        <button type="button" className={button} onClick={() => void erase()}>
+          {t.deleteData}
+        </button>
+      </div>
+      <p className={hintClass}>{t.deleteDataHint}</p>
+      {status && (
+        <p role={status === "error" ? "alert" : "status"} className="text-sm">
+          {status === "done" ? t.deleteDataDone : t.deleteDataError}
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function AboutSection(props: { info: AppInfo | null; t: T }) {
+  const { info, t } = props;
+  return (
+    <section aria-labelledby="about" className="mt-8 space-y-3">
+      <h2 id="about" className="text-lg font-medium">
+        {t.about}
+      </h2>
+      {info && (
+        <p className="text-sm">
+          Isla Musical {info.version} · {info.portable ? t.modePortable : t.modeInstalled}
+        </p>
+      )}
+      <p className={hintClass}>{t.aboutLicense}</p>
+      <button type="button" className={button} onClick={() => void openRepository()}>
+        {t.aboutRepository}
+      </button>
+    </section>
+  );
+}
