@@ -244,9 +244,9 @@
   - Zonas táctiles de 40×40 px con puntero táctil.
   - Ajustes y temas con marca BOM ya no se descartan.
   - Pruebas: 152 Rust, 18 UI; clippy, fmt, lint, typecheck y cargo-deny limpios.
+  - Pruebas de extremo a extremo (`e2e/`, rama `feat/f9-e2e`): `webdriverio` (dependencia de desarrollo aprobada) sobre un msedgedriver con firma de Microsoft comprobada (sin tauri-driver: el arnés traduce las capacidades). Seis flujos sobre el release en modo portable, también en CI.
   - **Pendiente para aprobar** (`QA_REPORT.md` §4 y §6):
     - matriz manual completa y mediciones en reposo y en la máquina baja;
-    - pruebas de extremo a extremo (requieren `tauri-driver`, dependencia nueva por aprobar);
     - revisión QA independiente.
 
 ## F10 — Instalador, portable, actualizaciones y firma

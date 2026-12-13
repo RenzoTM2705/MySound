@@ -1,0 +1,5 @@
+# Los scripts de instalación de estos paquetes descargan controladores de navegador: no se
+# ejecutan. Las pruebas e2e usan el msedgedriver firmado instalado aparte (e2e/README.md).
+allowBuilds:
+  edgedriver: false
+  geckodriver: false

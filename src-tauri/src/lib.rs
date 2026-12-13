@@ -98,6 +98,12 @@ pub fn run() {
             ipc::set_island_focus,
         ])
         .setup(move |app| {
+            // Un fallo interno queda en el registro (en release no hay consola donde verlo).
+            let default_hook = std::panic::take_hook();
+            std::panic::set_hook(Box::new(move |info| {
+                log::error!("fallo interno: {info}");
+                default_hook(info);
+            }));
             let handle = app.handle();
             let state = handle.state::<AppState>();
             log::info!(
@@ -109,9 +115,15 @@ pub fn run() {
             let settings = state.settings.get();
             let locale = i18n::resolve(settings.language);
             shell::themes::refresh(handle);
-            island::setup(handle)?;
-            tray::create(handle, locale, settings.island.visible)?;
+            // Sin isla no hay app: el error se registra antes de salir (Tauri no lo hace).
+            island::setup(handle).inspect_err(|e| log::error!("no se pudo crear la isla: {e}"))?;
+            // Sin bandeja (por ejemplo, el Explorador aún no arrancó al iniciar con Windows) la
+            // app sigue: la isla tiene el botón de configuración y los atajos siguen funcionando.
+            if let Err(e) = tray::create(handle, locale, settings.island.visible) {
+                log::warn!("no se pudo crear el icono de la bandeja: {e}");
+            }
             Players::start(handle);
+            log::info!("arranque completo");
             Ok(())
         })
         .build(tauri::generate_context!())

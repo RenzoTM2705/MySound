@@ -61,6 +61,25 @@ jobs:
         run: git diff --exit-code -- src/ipc/bindings
       - name: Compilación release (sin instalador)
         run: pnpm tauri build --no-bundle
+      # Pruebas de extremo a extremo con el ejecutable recién compilado (e2e/README.md).
+      - name: Herramientas e2e (msedgedriver firmado)
+        shell: pwsh
+        run: |
+          $driver = ./e2e/install-msedgedriver.ps1 -Destination "$env:RUNNER_TEMP\msedgedriver"
+          "MSEDGEDRIVER=$driver" >> $env:GITHUB_ENV
+      - name: Pruebas e2e
+        timeout-minutes: 8
+        shell: pwsh
+        env:
+          E2E_DIAGNOSTICS: ${{ runner.temp }}/e2e-diagnostics.jsonl
+        run: >
+          node --test --test-concurrency=1
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=tap --test-reporter-destination="$env:RUNNER_TEMP/e2e.tap"
+          e2e/flows.test.mjs
+      - name: Anotar fallos e2e
+        if: failure()
+        run: node e2e/annotate.mjs "${{ runner.temp }}/e2e.tap" "${{ runner.temp }}/e2e-diagnostics.jsonl"
 
   licenses:
     name: Licencias y avisos de seguridad (cargo-deny)

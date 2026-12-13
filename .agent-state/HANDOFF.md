@@ -44,7 +44,7 @@ Permitir que cualquier agente continúe el proyecto tras F3 a F9 sin recorrer la
 
 ## Próxima acción concreta
 
-1. Cerrar F9: matriz manual de `docs/QA_REPORT.md` §4 con el usuario, mediciones en reposo, pruebas de extremo a extremo (si el usuario aprueba `tauri-driver`) y revisión QA. Después, F10 (instalador, portable, actualizaciones y firma) en una rama `feat/` desde `develop`.
+1. Cerrar F9: matriz manual de `docs/QA_REPORT.md` §4 con el usuario, mediciones en reposo y revisión QA. Las pruebas de extremo a extremo están en `e2e/` (`pnpm test:e2e`, herramientas en `e2e/README.md`). Después, F10 (instalador, portable, actualizaciones y firma) en una rama `feat/` desde `develop`.
 2. No tocar ventanas de Tauri desde el hilo `desktop` ni esperar a ese hilo desde el principal: provocó un bloqueo mutuo en F3.
 
 ## Restricciones para el siguiente agente

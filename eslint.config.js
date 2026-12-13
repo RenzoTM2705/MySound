@@ -12,4 +12,9 @@ export default tseslint.config(
     files: ["**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
   },
+  // Pruebas e2e: Node, con funciones que se ejecutan dentro de la página.
+  {
+    files: ["e2e/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 );

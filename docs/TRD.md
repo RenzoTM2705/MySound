@@ -177,7 +177,7 @@ Windows Performance Recorder/Analyzer y PerfView para CPU; Process Explorer / `G
 | Unitario Rust | `cargo test` | session_manager (prioridades, selección manual, no pausar otros), island_state (todas las transiciones), validación de temas (casos maliciosos), migraciones de settings, FFT/bandas |
 | Unitario UI | Vitest + Testing Library | Componentes por estado, controles deshabilitados por capacidad, accesibilidad (roles/nombres) |
 | Integración | Proveedor GSMTC falso + proveedor real en máquina de pruebas | Eventos reales de Spotify/navegadores |
-| e2e | `tauri-driver` (WebDriver) | Flujos de `FLOW.md` |
+| e2e | WebdriverIO + msedgedriver (WebDriver de WebView2; `e2e/`) | Flujos de `FLOW.md` |
 | Manual guiada | Matriz reproductor × navegador × Win10/Win11 × DPI × monitores × fullscreen | Checklists en `IMPLEMENTATION_PLAN.md` |
 | Rendimiento | §6.3 en dos máquinas | Regresión > 20 % bloquea release |
 | Accesibilidad | Narrador, Accessibility Insights, alto contraste | Criterios de PRD §8 |

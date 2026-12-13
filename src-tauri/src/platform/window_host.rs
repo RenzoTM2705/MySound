@@ -26,6 +26,48 @@ pub const SETTINGS: &str = "settings";
 const WEBVIEW_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
      --disable-gpu --enable-features=NetworkServiceInProcess2";
 
+/// Variable estándar de WebView2 con argumentos extra (la usan msedgedriver y las herramientas de
+/// depuración).
+const WEBVIEW_ENV_ARGS: &str = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS";
+
+/// Argumentos de WebView2: los propios más los de `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`. Si la
+/// app fija los suyos, WebView2 ignora la variable, y con ella el puerto de depuración que abre
+/// msedgedriver en las pruebas de extremo a extremo.
+fn webview_args() -> String {
+    merge_browser_args(
+        WEBVIEW_ARGS,
+        &std::env::var(WEBVIEW_ENV_ARGS).unwrap_or_default(),
+    )
+}
+
+/// Une dos listas de argumentos de Chromium. `--enable-features` y `--disable-features` se
+/// combinan en uno, porque Chromium solo atiende al último de cada uno.
+fn merge_browser_args(own: &str, extra: &str) -> String {
+    const LISTS: [&str; 2] = ["--enable-features=", "--disable-features="];
+    let mut features: [Vec<String>; 2] = Default::default();
+    let mut rest: Vec<&str> = Vec::new();
+    for arg in own.split_whitespace().chain(extra.split_whitespace()) {
+        match LISTS.iter().position(|p| arg.starts_with(p)) {
+            Some(i) => {
+                for f in arg[LISTS[i].len()..].split(',').filter(|f| !f.is_empty()) {
+                    if !features[i].iter().any(|x| x == f) {
+                        features[i].push(f.to_string());
+                    }
+                }
+            }
+            None if !rest.contains(&arg) => rest.push(arg),
+            None => {}
+        }
+    }
+    let mut out: Vec<String> = rest.into_iter().map(str::to_string).collect();
+    for (i, list) in features.iter().enumerate() {
+        if !list.is_empty() {
+            out.push(format!("{}{}", LISTS[i], list.join(",")));
+        }
+    }
+    out.join(" ")
+}
+
 /// Tamaño de la isla compacta (px lógicos a escala 100 %); también el inicial.
 pub const COMPACT_SIZE: (f64, f64) = (300.0, 44.0);
 /// Límites del tamaño que puede pedir la interfaz (px lógicos, ya escalados).
@@ -64,7 +106,7 @@ pub fn create_island(app: &AppHandle) -> tauri::Result<WebviewWindow> {
             .shadow(false)
             .focused(false)
             .visible(false)
-            .additional_browser_args(WEBVIEW_ARGS)
+            .additional_browser_args(&webview_args())
             .build()?;
     apply_island_styles(&window);
     Ok(window)
@@ -214,7 +256,7 @@ pub fn open_settings(app: &AppHandle, locale: Locale) -> tauri::Result<()> {
         .min_inner_size(460.0, 400.0)
         .center()
         .focused(true)
-        .additional_browser_args(WEBVIEW_ARGS)
+        .additional_browser_args(&webview_args())
         .build()?;
     Ok(())
 }
@@ -368,4 +410,32 @@ fn show_without_activating(window: &WebviewWindow) {
         return;
     }
     let _ = window.show();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn own_args_alone_are_unchanged() {
+        assert_eq!(
+            merge_browser_args(WEBVIEW_ARGS, ""),
+            "--disable-gpu --enable-features=NetworkServiceInProcess2 \
+             --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"
+        );
+    }
+
+    #[test]
+    fn extra_args_are_kept_and_feature_lists_combined() {
+        let merged = merge_browser_args(
+            WEBVIEW_ARGS,
+            "--remote-debugging-port=0 --disable-features=Prewarm,msWebOOUI --disable-gpu",
+        );
+        assert_eq!(
+            merged,
+            "--disable-gpu --remote-debugging-port=0 \
+             --enable-features=NetworkServiceInProcess2 \
+             --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Prewarm"
+        );
+    }
 }

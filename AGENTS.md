@@ -78,6 +78,7 @@ Package manager: **pnpm** (fijado en `package.json` → `packageManager`). Rust 
 | Tipos TS | `pnpm typecheck` |
 | Lint UI | `pnpm lint` |
 | Tests UI (Vitest) | `pnpm test` |
+| Tests e2e (release real; herramientas en `e2e/README.md`) | `pnpm tauri build --no-bundle` y luego `pnpm test:e2e` |
 | Formato Rust | `cargo fmt --check` (en `src-tauri/`) |
 | Lint Rust | `cargo clippy --all-targets -- -D warnings` (en `src-tauri/`) |
 | Tests Rust + regenerar tipos IPC | `cargo test` (en `src-tauri/`; escribe `src/ipc/bindings/`, que se versiona) |
