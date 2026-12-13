@@ -3,7 +3,7 @@
 // WebDriver con WebdriverIO. En Windows, tauri-driver solo traduce las capacidades para
 // msedgedriver: se hace aquí directamente, con el registro detallado de msedgedriver disponible
 // para diagnosticar. Ver e2e/README.md.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   appendFileSync,
   copyFileSync,
@@ -42,6 +42,31 @@ function tail(file, bytes = 6000) {
     return text.slice(-bytes);
   } catch {
     return "";
+  }
+}
+
+/**
+ * Estado del sistema cuando la sesión no abre: procesos de la app y de WebView2 (con su línea de
+ * órdenes), carpetas de datos de WebView2 y errores de aplicación recientes de Windows.
+ */
+function systemState(dir) {
+  const script = `
+$ErrorActionPreference = 'SilentlyContinue'
+'== procesos'
+Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'isla-musical|msedgewebview2' } |
+  ForEach-Object { "$($_.ProcessId) <- $($_.ParentProcessId) $($_.Name): $($_.CommandLine)" }
+'== datos de WebView2'
+Get-ChildItem -Recurse -Depth 2 -Directory '${dir}' | ForEach-Object { $_.FullName }
+Get-ChildItem "$env:LOCALAPPDATA" -Directory | Where-Object { $_.Name -match 'isla' } |
+  ForEach-Object { $_.FullName; Get-ChildItem -Recurse -Depth 2 $_.FullName -Filter DevToolsActivePort | ForEach-Object { "  " + $_.FullName } }
+'== errores de aplicación'
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-10) } -MaxEvents 5 |
+  ForEach-Object { "$($_.ProviderName): $($_.Message)" }
+`;
+  try {
+    return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8", timeout: 30000 });
+  } catch (e) {
+    return `no se pudo leer el estado: ${e.message}`;
   }
 }
 
@@ -177,6 +202,7 @@ export async function startApp() {
       `No se abrió la sesión WebDriver en ${SESSION_TIMEOUT_MS / 1000} s`,
     );
   } catch (e) {
+    report("estado del sistema", systemState(dir));
     report("msedgedriver", tail(driverLogFile) || driverLog);
     report("registro de la app", appLog(dataDir));
     await cleanup(browser);
