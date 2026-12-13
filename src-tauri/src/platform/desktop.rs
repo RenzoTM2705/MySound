@@ -253,13 +253,13 @@ fn create_listener_window() {
         let class = WNDCLASSW {
             lpfnWndProc: Some(proc),
             hInstance: instance.into(),
-            lpszClassName: w!("IslaMusicalDesktopListener"),
+            lpszClassName: w!("MySoundDesktopListener"),
             ..Default::default()
         };
         RegisterClassW(&class);
         if CreateWindowExW(
             WINDOW_EX_STYLE::default(),
-            w!("IslaMusicalDesktopListener"),
+            w!("MySoundDesktopListener"),
             w!(""),
             WS_POPUP,
             0,

@@ -353,14 +353,14 @@ fn read_limited(path: &std::path::Path, max: usize) -> Result<Vec<u8>, ThemeErro
     std::fs::read(path).map_err(|_| ThemeError::Io)
 }
 
-/// Pide un `.islatheme` con el diálogo del sistema y lo importa. `None`: cancelado.
+/// Pide un `.mysoundtheme` con el diálogo del sistema y lo importa. `None`: cancelado.
 /// Asíncronos: el diálogo no debe bloquear el hilo principal.
 #[tauri::command]
 pub async fn import_theme(app: AppHandle) -> Result<Option<String>, ThemeError> {
     let locale = actions::current_locale(&app);
     let filter = Filter {
         name: t(locale, Text::ThemeFiles).into(),
-        pattern: "*.islatheme",
+        pattern: "*.mysoundtheme",
     };
     let Some(path) = system::open_file(
         dialog_owner(&app),
@@ -375,21 +375,21 @@ pub async fn import_theme(app: AppHandle) -> Result<Option<String>, ThemeError> 
     Ok(Some(id))
 }
 
-/// Guarda un tema como `.islatheme`. `false`: cancelado.
+/// Guarda un tema como `.mysoundtheme`. `false`: cancelado.
 #[tauri::command]
 pub async fn export_theme(app: AppHandle, id: String) -> Result<bool, ThemeError> {
     let (name, bytes) = themes::export(&app, &id)?;
     let locale = actions::current_locale(&app);
     let filter = Filter {
         name: t(locale, Text::ThemeFiles).into(),
-        pattern: "*.islatheme",
+        pattern: "*.mysoundtheme",
     };
     let Some(path) = system::save_file(
         dialog_owner(&app),
         t(locale, Text::ExportTheme).into(),
         filter,
-        format!("{name}.islatheme"),
-        "islatheme",
+        format!("{name}.mysoundtheme"),
+        "mysoundtheme",
     ) else {
         return Ok(false);
     };

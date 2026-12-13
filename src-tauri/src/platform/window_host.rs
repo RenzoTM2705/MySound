@@ -96,7 +96,7 @@ impl Default for Content {
 pub fn create_island(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let window =
         tauri::WebviewWindowBuilder::new(app, ISLAND, WebviewUrl::App("island.html".into()))
-            .title("Isla Musical")
+            .title("MySound")
             .inner_size(COMPACT_SIZE.0, COMPACT_SIZE.1)
             .transparent(true)
             .decorations(false)

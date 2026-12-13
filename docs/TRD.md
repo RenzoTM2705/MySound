@@ -1,4 +1,4 @@
-# TRD — Isla Musical
+# TRD — MySound
 
 > Requisitos técnicos, viabilidad y arquitectura. Resumen estable en `CONTEXT.md`. Estado: borrador F0 (2026-12-12). Las afirmaciones marcadas **[spike]** deben confirmarse en F1 antes de darse por ciertas.
 
@@ -124,7 +124,7 @@ Cada ventana solo tiene permiso para sus comandos (`capabilities/`).
 | `core::island_state` | Máquina de 13 estados + temporizadores | Eventos de sesión, búsqueda, errores, updates | `IslandState` | Puro y probado |
 | `core::governor` | Suspende/reanuda tareas; FPS objetivo; modo bajo consumo; carga alta | Visibilidad, energía, fullscreen, CPU | Señales a servicios | — |
 | `core::settings` | Carga/guarda/migra settings | JSON + esquema | Settings tipados | Escritura atómica (archivo temporal + rename) |
-| `core::theme` | Valida, importa, exporta, aplica temas | Archivo `.islatheme` (JSON + imagen opcional) | Tokens de tema | Ver §7 |
+| `core::theme` | Valida, importa, exporta, aplica temas | Archivo `.mysoundtheme` (JSON + imagen opcional) | Tokens de tema | Ver §7 |
 | `platform::window_host` | Ventanas, DPI, monitores, snapping, orientación | Settings, eventos de monitor | Geometría | Per-Monitor V2 |
 | `platform::fullscreen` | Detección exclusiva/sin bordes | WinEvent foreground + sondeo condicionado | `FullscreenMode` | — |
 | `platform::hotkeys` | `RegisterHotKey`; conflictos | Settings | Acciones | Falla de registro = conflicto |

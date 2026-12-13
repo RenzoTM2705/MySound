@@ -16,6 +16,6 @@ surfaceOpacity: number, blur: ThemeBlur,
  */
 radius: number, font: ThemeFont, buttons: ButtonStyle, 
 /**
- * Imagen de fondo a toda la isla; la imagen va aparte (archivo o base64 en `.islatheme`).
+ * Imagen de fondo a toda la isla; la imagen va aparte (archivo o base64 en `.mysoundtheme`).
  */
 background?: ThemeBackground, };

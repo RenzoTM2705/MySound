@@ -38,7 +38,7 @@ F10 (distribución) en la rama `feat/f10-distribution`: instalador NSIS, portabl
   - Captura por proceso (Win11), medidor (Win10) o sistema (opcional), FFT propia, AGC y canal binario.
   - Canvas de barras y ondas, mini visualizador en la compacta y sección de configuración. A 60 fps supera el objetivo de CPU (por WebView2): 30 por defecto, optimización en F9.
 - [x] F7 configuración y temas:
-  - Seis temas con contraste AA, temas propios con editor en vivo, `.islatheme` validado (JSON + imagen recodificada), capa de legibilidad automática.
+  - Seis temas con contraste AA, temas propios con editor en vivo, `.mysoundtheme` validado (JSON + imagen recodificada), capa de legibilidad automática.
   - Iniciar con Windows, privacidad (borrar datos) y acerca de. Configuración v2.
 - [x] F8 búsqueda por traspaso:
   - Panel en la isla con servicio de destino, URLs en lista fija con texto codificado, Spotify Web si no hay app, aviso "Abierto en …", atajo opcional y servicio por defecto.

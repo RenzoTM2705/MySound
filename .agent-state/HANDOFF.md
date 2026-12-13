@@ -34,7 +34,7 @@ Permitir que cualquier agente continúe el proyecto tras F3 a F9 sin recorrer la
   - Interfaz en `src/app/island/Visualizer.tsx` + `visualizerPaint.ts` y `src/app/settings/VisualizerSection.tsx`.
   - Medición y pendientes en `docs/IMPLEMENTATION_PLAN.md` §F6.
 - **F7 completa.** Configuración y temas (D-10, D-31):
-  - `services/theme.rs` (modelo, temas incluidos, validación, `.islatheme`, capa de legibilidad; probado), `platform/image.rs` (WIC), `platform/system.rs` (diálogos, autoarranque, fuentes) y `shell/themes.rs` (almacén y tema activo, evento `theme-changed`).
+  - `services/theme.rs` (modelo, temas incluidos, validación, `.mysoundtheme`, capa de legibilidad; probado), `platform/image.rs` (WIC), `platform/system.rs` (diálogos, autoarranque, fuentes) y `shell/themes.rs` (almacén y tema activo, evento `theme-changed`).
   - Interfaz: `src/app/theme.ts` (variables CSS), `src/ipc/useTheme.ts`, `src/app/settings/AppearanceSection.tsx`, `SystemSections.tsx` y `controls.tsx`. Los colores de la isla son tokens (`text-fg`, `bg-accent`…): no usar colores fijos.
   - Esquema público en `schemas/theme.schema.json` (una prueba lo mantiene igual al modelo).
 - **F9 (código hecho, aprobación pendiente).** Estado y matriz manual en `docs/QA_REPORT.md`. Medir siempre con `tools/perf/measure.ps1`: la CPU se expresa en porcentaje del sistema; las cifras antiguas "de un núcleo" no se comparan con TRD §6.1 sin dividir entre los hilos. Regulador del visualizador en `services/governor.rs` y `platform/power.rs` (D-33); foco con teclado en `island::set_focus` (D-34).
@@ -43,7 +43,7 @@ Permitir que cualquier agente continúe el proyecto tras F3 a F9 sin recorrer la
   - `main` es la base (docs + F1-1 + F1-2) y no se toca hasta la versión final.
   - `develop` es la rama de integración; cada trabajo se integra con merges `--no-ff`.
   - Ramas: `feat/f1-3-window`, `feat/f1-4-fullscreen`, `doc/remove-opencode`, `feat/f1-5-legal`, `feat/f2-app-base`, `feat/f4-players`, `feat/f3-window`, `feat/f5-states`, `feat/f6-visualizer`, `feat/f7-themes`, `feat/f8-search` y `feat/f9-quality`.
-  - Remoto `origin` = https://github.com/RenzoTM2705/isla-musical.
+  - Remoto `origin` = https://github.com/RenzoTM2705/MySound.
   - Los commits van **sin** trailer `Co-Authored-By`, por petición del usuario.
   - Nunca hacer force-push sin autorización.
 - **Entorno:** Rust y VS Build Tools están en `E:\DevTools`. En una shell nueva hay que definir `RUSTUP_HOME`, `CARGO_HOME` y `PATH` (ver `CONTEXT.md` §Entorno de desarrollo).

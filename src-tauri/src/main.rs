@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    isla_musical_lib::run()
+    mysound_lib::run()
 }

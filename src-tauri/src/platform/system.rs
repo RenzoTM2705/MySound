@@ -23,10 +23,10 @@ use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{HSTRING, PCWSTR, w};
 
 /// Página del proyecto: la única dirección que abre la app.
-pub const REPOSITORY_URL: &str = "https://github.com/RenzoTM2705/isla-musical";
+pub const REPOSITORY_URL: &str = "https://github.com/RenzoTM2705/MySound";
 
 const RUN_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-const RUN_VALUE: PCWSTR = w!("IslaMusical");
+const RUN_VALUE: PCWSTR = w!("MySound");
 
 pub struct Filter {
     pub name: String,
@@ -268,8 +268,8 @@ mod tests {
 
     #[test]
     fn autostart_command_matches_quoted_path_case_insensitively() {
-        let exe = Path::new(r"C:\Apps\Isla\isla-musical.exe");
-        assert!(same_command(r#""c:\apps\isla\Isla-Musical.exe""#, exe));
-        assert!(!same_command(r#""D:\Otra\isla-musical.exe""#, exe));
+        let exe = Path::new(r"C:\Apps\MySound\mysound.exe");
+        assert!(same_command(r#""c:\apps\mysound\MySound.exe""#, exe));
+        assert!(!same_command(r#""D:\Otra\mysound.exe""#, exe));
     }
 }

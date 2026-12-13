@@ -93,7 +93,7 @@ src/                       # UI React
 spikes/                    # prototipos desechables de F1 (no forman parte de la app)
 docs/
 ```
-No crear carpetas vacías antes de necesitarlas. `schemas/theme.schema.json` describe el formato `.islatheme` para quien cree temas fuera de la app.
+No crear carpetas vacías antes de necesitarlas. `schemas/theme.schema.json` describe el formato `.mysoundtheme` para quien cree temas fuera de la app.
 
 ## Entorno de desarrollo (máquina del usuario)
 - Windows 11 (build 26300), i5-10400, GTX 1650, 16 GB.

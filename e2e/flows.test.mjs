@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, describe, it } from "node:test";
 import { invoke, startApp, switchToWindow } from "./harness.mjs";
 
-describe("Isla Musical (release, portable)", { timeout: 120000 }, () => {
+describe("MySound (release, portable)", { timeout: 120000 }, () => {
   let app;
   let browser;
 

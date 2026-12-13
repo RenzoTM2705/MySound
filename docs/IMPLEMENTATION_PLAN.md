@@ -144,7 +144,7 @@
 
 ## F7 — Configuración y temas
 - **Objetivo**: personalización completa y segura.
-- **Alcance**: ventana de configuración (secciones de `UX.md` §7), 7 temas, editor Custom, import/export `.islatheme` con validación, fondo con scrim, autoarranque, privacidad (borrar datos).
+- **Alcance**: ventana de configuración (secciones de `UX.md` §7), 7 temas, editor Custom, import/export `.mysoundtheme` con validación, fondo con scrim, autoarranque, privacidad (borrar datos).
 - **Dependencias**: F3 (puede ir en paralelo con F5/F6).
 - **Riesgos**: temas que rompen contraste → cálculo automático de scrim y aviso; archivos maliciosos → batería de pruebas.
 - **Criterios de aceptación**: PRD §8 fila Temas; ventana libera memoria al cerrar.
@@ -155,7 +155,7 @@
     - Seis temas incluidos: Oscuro, Claro, Midnight, Snow, Aurora (borde y visualizador con degradado) y Glass (desenfoque del sistema). Custom = copia editable de cualquiera.
     - Validación de contraste contra el fondo: texto, texto secundario y avisos 4,5:1; acento y foco 3:1. Los seis incluidos lo cumplen (prueba).
     - `schemas/theme.schema.json` publicado, con una prueba que lo mantiene igual al modelo.
-  - `.islatheme`: un JSON con el tema y, si tiene fondo, la imagen en base64 (sin zip ni crates nuevos).
+  - `.mysoundtheme`: un JSON con el tema y, si tiene fondo, la imagen en base64 (sin zip ni crates nuevos).
     - Límites: 12 MB por archivo, 256 KB el tema, 8 MB y 4096 px la imagen.
     - Imagen: solo PNG, JPEG, GIF, BMP o WebP por su firma (SVG y HTML rechazados). Windows la decodifica, la reduce a 1600 px y la vuelve a codificar como JPEG (`platform::image`).
   - Capa de legibilidad automática (RF-CFG-05):
@@ -268,7 +268,7 @@
 Letras (tras P-04 y revisión legal), voz (tras P-05 y spike de motores), historial (SQLite), visualizador circular y espectro, extensión de navegador (Chrome/Edge, Native Messaging, solo lectura de Media Session y comandos, permisos mínimos), resultados de búsqueda en la isla (si hay proveedor viable).
 
 ## V2 — Ecosistema comunitario (no implementar)
-Web para compartir temas (`.islatheme`), visualizadores y configuraciones; consultar actualizaciones; descubrir integraciones. Requisitos previos: formato de tema estable, firma/moderación de contenido, sistema de plugins con sandbox (WASM o proceso aislado) y permisos declarados. La app debe seguir funcionando sin la plataforma; la instalación de contenido siempre pasará por la misma validación local.
+Web para compartir temas (`.mysoundtheme`), visualizadores y configuraciones; consultar actualizaciones; descubrir integraciones. Requisitos previos: formato de tema estable, firma/moderación de contenido, sistema de plugins con sandbox (WASM o proceso aislado) y permisos declarados. La app debe seguir funcionando sin la plataforma; la instalación de contenido siempre pasará por la misma validación local.
 
 ---
 
