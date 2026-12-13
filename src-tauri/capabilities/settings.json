@@ -15,6 +15,7 @@
     "allow-get-players",
     "allow-get-monitors",
     "allow-move-island-to-monitor",
-    "allow-get-shortcut-status"
+    "allow-get-shortcut-status",
+    "allow-get-visualizer-info"
   ]
 }

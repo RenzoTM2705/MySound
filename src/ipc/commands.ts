@@ -1,5 +1,5 @@
 // Envoltorios tipados de los comandos de Rust (src-tauri/src/ipc). Los tipos vienen de ts-rs.
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, type Channel } from "@tauri-apps/api/core";
 import type { AppInfo } from "./bindings/AppInfo";
 import type { IslandStatus } from "./bindings/IslandStatus";
 import type { MonitorInfo } from "./bindings/MonitorInfo";
@@ -9,6 +9,7 @@ import type { Settings } from "./bindings/Settings";
 import type { SettingsSnapshot } from "./bindings/SettingsSnapshot";
 import type { ShortcutStatus } from "./bindings/ShortcutStatus";
 import type { VolumeChange } from "./bindings/VolumeChange";
+import type { VisualizerInfo } from "./bindings/VisualizerInfo";
 import type { VolumeState } from "./bindings/VolumeState";
 
 export const getSettings = () => invoke<SettingsSnapshot>("get_settings");
@@ -41,3 +42,10 @@ export const getMonitors = () => invoke<MonitorInfo[]>("get_monitors");
 export const moveIslandToMonitor = (name: string) =>
   invoke<SettingsSnapshot>("move_island_to_monitor", { name });
 export const getShortcutStatus = () => invoke<ShortcutStatus>("get_shortcut_status");
+
+/** Cuadros del visualizador (un byte por barra, 0–255) mientras el reproductor suene. */
+export const startVisualizer = (channel: Channel<ArrayBuffer>, fps: number) =>
+  invoke<void>("start_visualizer", { channel, fps });
+/** Solo detiene si `channel` sigue siendo la suscripción vigente. */
+export const stopVisualizer = (channel: Channel<ArrayBuffer>) => invoke<void>("stop_visualizer", { channel: channel.id });
+export const getVisualizerInfo = () => invoke<VisualizerInfo>("get_visualizer_info");

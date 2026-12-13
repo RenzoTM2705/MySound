@@ -4,6 +4,7 @@ pub mod actions;
 pub mod island;
 pub mod players;
 pub mod tray;
+pub mod visualizer;
 
 use crate::services::paths::DataDirs;
 use crate::services::settings::SettingsStore;

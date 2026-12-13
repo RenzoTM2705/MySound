@@ -75,11 +75,11 @@ src-tauri/                 # Núcleo Rust
   src/
     lib.rs                 # arranque: rutas → settings → log → instancia única → isla + bandeja
     ipc/                   # comandos y eventos Tauri (contrato con la UI; tipos exportados con ts-rs)
-    services/              # lógica sin ventanas y probada: settings, paths (portable), i18n, session_manager, island_state, geometry, hotkey
+    services/              # lógica sin ventanas y probada: settings, paths (portable), i18n, session_manager, island_state, spectrum, geometry, hotkey
                            #   (previsto como core/; renombrado para no chocar con el crate `core`)
     providers/             # contrato PlayerProvider, identidad por AUMID y proveedor GSMTC (smtc)
-    platform/              # Windows: window_host, volume, desktop (pantalla completa, atajos, pantallas)
-    shell/                 # AppState, acciones compartidas, bandeja, players (proveedor ↔ gestor ↔ eventos), island (ventana ↔ escritorio ↔ settings)
+    platform/              # Windows: window_host, volume, audio_capture, desktop (pantalla completa, atajos, pantallas)
+    shell/                 # AppState, acciones compartidas, bandeja, players (proveedor ↔ gestor ↔ eventos), island (ventana ↔ escritorio ↔ settings), visualizer (cuándo capturar)
     (features/ llega en F6 y siguientes)
   capabilities/            # permisos por ventana: la isla solo lee, la configuración escribe
   deny.toml                # licencias OSI (D-24)

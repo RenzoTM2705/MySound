@@ -165,7 +165,7 @@ fn on_com_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> O
         .ok()
 }
 
-fn default_device() -> windows::core::Result<IMMDevice> {
+pub fn default_device() -> windows::core::Result<IMMDevice> {
     unsafe {
         let enumerator: IMMDeviceEnumerator =
             CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
@@ -177,7 +177,7 @@ fn endpoint(device: &IMMDevice) -> windows::core::Result<IAudioEndpointVolume> {
     unsafe { device.Activate(CLSCTX_ALL, None) }
 }
 
-fn app_sessions(device: &IMMDevice, target: &ProcessMatch) -> Vec<ISimpleAudioVolume> {
+pub fn app_sessions(device: &IMMDevice, target: &ProcessMatch) -> Vec<ISimpleAudioVolume> {
     if *target == ProcessMatch::Unknown {
         return Vec::new();
     }
@@ -212,7 +212,7 @@ fn app_sessions(device: &IMMDevice, target: &ProcessMatch) -> Vec<ISimpleAudioVo
     found
 }
 
-fn process_path(pid: u32) -> Option<String> {
+pub fn process_path(pid: u32) -> Option<String> {
     unsafe {
         let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
         let mut buffer = [0u16; MAX_PATH as usize * 2];

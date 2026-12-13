@@ -3,5 +3,6 @@ import type { IslandSettings } from "./IslandSettings";
 import type { Language } from "./Language";
 import type { PlayerSettings } from "./PlayerSettings";
 import type { ShortcutSettings } from "./ShortcutSettings";
+import type { VisualizerSettings } from "./VisualizerSettings";
 
-export type Settings = { version: number, language: Language, island: IslandSettings, players: PlayerSettings, shortcuts: ShortcutSettings, };
+export type Settings = { version: number, language: Language, island: IslandSettings, players: PlayerSettings, shortcuts: ShortcutSettings, visualizer: VisualizerSettings, };

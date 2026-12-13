@@ -117,6 +117,29 @@
 - **Riesgos**: mapear sesión GSMTC → PID (AUMID → proceso) puede fallar en PWAs/navegadores con varios procesos → fallback a captura global con aviso o visualizador desactivado.
 - **Criterios de aceptación**: PRD §8 filas Visualizador y Win10; CPU < 3 % a 60 fps.
 - **Resultado**: visualizador sincronizado sin consumo en reposo.
+- **Resultado (2026-12-12, rama `feat/f6-visualizer`)**:
+  - Núcleo: `platform::audio_capture` elige el método. **Por proceso** (Windows ≥ build 20348): process loopback del árbol de procesos del reproductor activo (raíz = proceso con la misma ruta cuyo padre no la comparte). **Medidor** (Windows 10): pico de las sesiones de audio del reproductor, sin capturar audio. **Sistema**: loopback del dispositivo por defecto, solo si el usuario lo elige. Flotante estéreo 48 kHz por eventos; el hilo se detiene al soltar la captura.
+  - Análisis: `services::spectrum` con FFT radix-2 propia (1024 puntos, Hann, sin crates nuevos: D-30), 8–64 bandas logarítmicas de 40 Hz a 16 kHz, AGC en el núcleo (referencia que sigue al pico y baja 6 dB/s; suelo −40 dB; rango 40 dB), sensibilidad y suavizado (ataque rápido, caída según el ajuste). El silencio se envía una sola vez. 7 pruebas.
+  - Transporte: un byte por banda por `tauri::ipc::Channel` en binario (`InvokeResponseBody::Raw`), a 30 o 60 cuadros por segundo; en la compacta, 30 como máximo; con movimiento reducido, 8.
+  - Cuándo captura (`shell::visualizer`): solo si hay una vista suscrita, el visualizador está activado, la isla se ve (no oculta ni sobre pantalla completa exclusiva) y la sesión activa está sonando. Pausa, cambio de reproductor, ocultar la isla o contraerla (sin mini visualizador) la detienen. Cambiar parámetros no reinicia la captura; cambiar de origen o de sesión sí. `stop_visualizer` solo detiene la suscripción con su propio canal, porque al pasar de compacta a expandida la parada de la vista vieja puede llegar después del arranque de la nueva.
+  - Interfaz: `<canvas>` dibujado fuera de React (un `requestAnimationFrame` por cuadro recibido, ninguno si no llegan) con tamaño según DPR y zoom; barras y ondas; mini visualizador de 5 barras opcional en la compacta. Nueva sección Visualizador en la configuración: activar, origen (con aviso de que "sistema" incluye todo el audio y de qué método hay en este Windows), método en uso, estilo, fluidez 30/60, mini visualizador, barras, altura, separación o grosor, sensibilidad, suavizado, intensidad y color.
+  - Verificado con el release portable en Windows 11 (build 26300). Con el modo sistema y una sesión GSMTC de prueba sin ventana (volumen interno 3 %): llegan cuadros, unos 26/s en la compacta y unos 50/s en la expandida a 60; en pausa el canvas desaparece y la captura termina. Con el modo reproductor sobre el reproductor activo, el método es `process`, unos 26 cuadros/s a 30 y se detiene al contraer.
+  - CPU (% de un núcleo, árbol completo: núcleo + WebView2):
+
+    | Escenario | CPU |
+    |---|---|
+    | Compacta, música sonando, sin visualizador | 0,94 % |
+    | Núcleo solo, por proceso, a 30 fps | 0,94 % |
+    | Compacta con mini a 30 fps (modo sistema) | 4,7 % |
+    | Expandida a 60 fps (modo sistema) | 9,6 % |
+
+    En la expandida a 60 fps, el 9,6 % se reparte así: núcleo 4,1, renderizador 3,9 y GPU 1,2. **Supera el objetivo de < 3 %**: la FFT es barata; el coste está en entregar y pintar 60 mensajes por segundo en WebView2. Por eso el valor por defecto es 30 fps, y 60 queda como opción con aviso. Optimizarlo (lotes de cuadros, `OffscreenCanvas` o dibujo con WebGL) pasa a F9.
+  - Pruebas: 109 Rust, 15 UI; clippy `-D warnings`, fmt, lint, typecheck y cargo-deny limpios.
+  - Pendiente:
+    - Probar en Windows 10: medidor y espectro global (D-07 sigue P en Win10).
+    - Suspender por defecto sobre pantalla completa sin bordes (TRD §1.2).
+    - Estilos extra (V1.x).
+    - Revisión visual del usuario: aspecto de barras y ondas, colores y mini visualizador.
 
 ## F7 — Configuración y temas
 - **Objetivo**: personalización completa y segura.
