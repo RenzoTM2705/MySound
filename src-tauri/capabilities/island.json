@@ -19,6 +19,8 @@
     "allow-set-app-volume",
     "allow-resize-island",
     "allow-begin-drag",
-    "allow-get-island-state"
+    "allow-get-island-state",
+    "allow-start-visualizer",
+    "allow-stop-visualizer"
   ]
 }

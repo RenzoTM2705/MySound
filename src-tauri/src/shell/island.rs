@@ -22,7 +22,7 @@ use crate::providers::PlayerCommand;
 use crate::services::hotkey;
 use crate::services::settings::{BorderlessBehavior, Settings, ShortcutSettings};
 use crate::shell::players::Players;
-use crate::shell::{AppState, actions};
+use crate::shell::{AppState, actions, visualizer};
 
 /// Tiempo máximo de un arrastre (por si se pierde el aviso de soltar el botón).
 const DRAG_LIMIT: Duration = Duration::from_secs(120);
@@ -99,6 +99,8 @@ pub struct IslandRuntime {
     /// Recuperada con el atajo durante una pantalla completa.
     forced: AtomicBool,
     dragging: AtomicBool,
+    /// La isla está en pantalla (el visualizador solo captura entonces).
+    shown: AtomicBool,
     hwnd: OnceLock<isize>,
     desktop: OnceLock<DesktopHandle>,
     shortcuts: Mutex<(Option<ShortcutSettings>, ShortcutStatus)>,
@@ -114,6 +116,7 @@ impl Default for IslandRuntime {
             }),
             forced: AtomicBool::new(false),
             dragging: AtomicBool::new(false),
+            shown: AtomicBool::new(false),
             hwnd: OnceLock::new(),
             desktop: OnceLock::new(),
             shortcuts: Mutex::new((None, ShortcutStatus::default())),
@@ -221,6 +224,15 @@ pub fn refresh_visibility(app: &AppHandle, settings: &Settings) {
     let forced = runtime(app).forced.load(Ordering::Relaxed);
     let visible = settings.island.visible && (forced || !hidden_by_fullscreen(app, settings));
     window_host::set_island_visible(&window, visible);
+    let was = runtime(app).shown.swap(visible, Ordering::Relaxed);
+    if was != visible {
+        visualizer::refresh(app);
+    }
+}
+
+/// La isla está en pantalla (no oculta por la persona ni por una pantalla completa).
+pub fn is_shown(app: &AppHandle) -> bool {
+    runtime(app).shown.load(Ordering::Relaxed)
 }
 
 /// Atajo y bandeja: si la pantalla completa la oculta, la recupera; si no, alterna la visibilidad.

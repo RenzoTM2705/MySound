@@ -8,3 +8,4 @@ pub mod island_state;
 pub mod paths;
 pub mod session_manager;
 pub mod settings;
+pub mod spectrum;

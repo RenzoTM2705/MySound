@@ -14,7 +14,7 @@ use crate::services::island_state::{
     ActiveSession, IslandState, IslandStateMachine, IslandStatus, Observation,
 };
 use crate::services::session_manager::{PlayersSnapshot, SessionManager};
-use crate::shell::AppState;
+use crate::shell::{AppState, visualizer};
 
 #[derive(Default)]
 pub struct Players {
@@ -146,6 +146,9 @@ fn publish(app: &AppHandle) -> Option<u64> {
         }
         *last = Some(snapshot);
     }
+    drop(last);
+    // Reproductor elegido, estado o configuración: el visualizador decide si captura.
+    visualizer::refresh(app);
     deadline
 }
 

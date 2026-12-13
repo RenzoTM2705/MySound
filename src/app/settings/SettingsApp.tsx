@@ -8,6 +8,7 @@ import { useSettingsSnapshot } from "../../ipc/useSettings";
 import { IslandSection } from "./IslandSection";
 import { PlayersSection } from "./PlayersSection";
 import { ShortcutsSection } from "./ShortcutsSection";
+import { VisualizerSection } from "./VisualizerSection";
 
 const LANGUAGES: Language[] = ["system", "es", "en"];
 
@@ -120,6 +121,12 @@ export function SettingsApp() {
         value={settings.island}
         onChange={(island) => void save({ ...settings, island })}
         onSnapshot={setSnapshot}
+        t={t}
+      />
+
+      <VisualizerSection
+        value={settings.visualizer}
+        onChange={(visualizer) => void save({ ...settings, visualizer })}
         t={t}
       />
 

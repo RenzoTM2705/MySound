@@ -18,6 +18,7 @@ import { SessionList } from "./SessionList";
 import { announcement, stateText } from "./states";
 import { Artwork, RoundButton } from "./ui";
 import { useIslandBehavior } from "./useIslandBehavior";
+import { Visualizer } from "./Visualizer";
 import { Volume } from "./Volume";
 
 const COMPACT_WIDTH = 300;
@@ -91,6 +92,8 @@ export function IslandApp() {
 
   if (!settings || !island) return null;
   const t = messages(settings.locale);
+  const vis = settings.settings.visualizer;
+  const reducedFps = motion.ui === "reduced" ? 8 : undefined;
 
   const send = (command: PlayerCommand) => {
     if (!active) return;
@@ -153,6 +156,15 @@ export function IslandApp() {
 
           {active && base !== "incompatiblePlayer" && (
             <>
+              {vis.enabled && (
+                <Visualizer
+                  settings={vis}
+                  fps={reducedFps ?? vis.fps}
+                  playing={playing}
+                  height={vis.height}
+                  label={t.island.visualizer}
+                />
+              )}
               <Progress
                 timeline={active.timeline}
                 playing={playing}
@@ -195,6 +207,19 @@ export function IslandApp() {
             send={send}
             error={error}
             t={t}
+            mini={
+              vis.enabled && vis.inCompact && playing ? (
+                <Visualizer
+                  settings={vis}
+                  fps={reducedFps ?? Math.min(30, vis.fps)}
+                  playing={playing}
+                  height={16}
+                  bars={5}
+                  className="w-6 shrink-0"
+                  label={t.island.visualizer}
+                />
+              ) : null
+            }
           />
         </div>
       )}
@@ -274,8 +299,10 @@ function Compact(props: {
   send: (command: PlayerCommand) => void;
   error: CommandError | null;
   t: Messages;
+  /** Mini visualizador (opcional). */
+  mini: ReactNode;
 }) {
-  const { base, notice, noticeApp, app, session, art, players, trackMode, onExpand, send, error, t } = props;
+  const { base, notice, noticeApp, app, session, art, players, trackMode, onExpand, send, error, t, mini } = props;
 
   const row = (lead: ReactNode, text: string, tone = "", key?: number) => (
     <div
@@ -362,6 +389,7 @@ function Compact(props: {
           )}
         />
       )}
+      {mini}
       <PlayPause session={session} send={send} t={t.players} size="md" />
       <RoundButton size="sm" label={t.island.expand} onClick={onExpand}>
         <ChevronIcon up={false} />

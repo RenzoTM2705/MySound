@@ -3,9 +3,11 @@
 //! `capabilities/`: la isla solo puede leer; la configuración puede escribir.
 
 use serde::Serialize;
+use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{AppHandle, Manager, State};
 use ts_rs::TS;
 
+use crate::platform::audio_capture::{self, CaptureMethod};
 use crate::platform::volume::{self, VolumeChange, VolumeError, VolumeState};
 use crate::platform::window_host::{self, Content};
 use crate::providers::identity::{ProcessMatch, identify};
@@ -16,7 +18,7 @@ use crate::services::session_manager::PlayersSnapshot;
 use crate::services::settings::Settings;
 use crate::shell::island::{self, ShortcutStatus};
 use crate::shell::players::Players;
-use crate::shell::{AppState, actions};
+use crate::shell::{AppState, actions, visualizer};
 
 /// Evento emitido a todas las ventanas cuando cambia la configuración.
 pub const SETTINGS_CHANGED: &str = "settings-changed";
@@ -102,6 +104,42 @@ pub fn get_players(app: AppHandle, players: State<'_, Players>) -> PlayersSnapsh
 #[tauri::command]
 pub fn get_island_state(players: State<'_, Players>) -> IslandStatus {
     players.island_status()
+}
+
+/// La isla muestra un visualizador: los cuadros (un byte por barra, 0–255) llegan por `channel`
+/// mientras el reproductor suene. `fps` se limita a 1–60.
+#[tauri::command]
+pub fn start_visualizer(app: AppHandle, channel: Channel<InvokeResponseBody>, fps: u32) {
+    visualizer::subscribe(&app, channel, fps);
+}
+
+/// `channel`: el id del canal que se pasó a `start_visualizer`.
+#[tauri::command]
+pub fn stop_visualizer(app: AppHandle, channel: u32) {
+    visualizer::unsubscribe(&app, channel);
+}
+
+/// Para la configuración: qué método de captura hay en este equipo (RF-VIS-07).
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct VisualizerInfo {
+    /// Compilación de Windows (0 si no se pudo leer).
+    pub build: u32,
+    /// Windows permite capturar el audio de un solo proceso (Windows 11).
+    pub process_capture: bool,
+    /// Método de la captura en curso o de la última en esta sesión.
+    pub method: Option<CaptureMethod>,
+}
+
+#[tauri::command]
+pub fn get_visualizer_info(app: AppHandle) -> VisualizerInfo {
+    let build = audio_capture::windows_build();
+    VisualizerInfo {
+        build,
+        process_capture: build >= audio_capture::PROCESS_LOOPBACK_BUILD,
+        method: visualizer::last_method(&app),
+    }
 }
 
 /// Asíncrono: espera la respuesta del reproductor sin bloquear el hilo principal.

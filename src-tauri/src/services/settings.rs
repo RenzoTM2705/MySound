@@ -252,6 +252,7 @@ pub struct Settings {
     pub island: IslandSettings,
     pub players: PlayerSettings,
     pub shortcuts: ShortcutSettings,
+    pub visualizer: VisualizerSettings,
 }
 
 impl Settings {
@@ -260,6 +261,97 @@ impl Settings {
         self.island.sanitize();
         self.players.sanitize();
         self.shortcuts.sanitize();
+        self.visualizer.sanitize();
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum VisualizerStyle {
+    #[default]
+    Bars,
+    Waves,
+}
+
+/// De dónde sale el audio del visualizador (RF-VIS-06, D-07).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum VisualizerSource {
+    /// Windows 11: audio del proceso del reproductor. Windows 10: nivel de su sesión de audio,
+    /// sin capturar audio.
+    #[default]
+    Player,
+    /// Todo el audio del sistema (la persona lo elige sabiendo que incluye otras apps).
+    System,
+}
+
+/// Visualizador (RF-VIS-02/03/05/06).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export)]
+pub struct VisualizerSettings {
+    pub enabled: bool,
+    pub style: VisualizerStyle,
+    pub source: VisualizerSource,
+    /// Mini visualizador en la isla compacta.
+    pub in_compact: bool,
+    /// Número de barras (8–64).
+    pub bands: u8,
+    /// Altura en px (16–64).
+    pub height: u8,
+    /// Grosor de la línea en el estilo ondas, en px (1–6).
+    pub thickness: u8,
+    /// Separación entre barras en px (0–8).
+    pub gap: u8,
+    /// Sensibilidad en % (25–300).
+    pub sensitivity: u16,
+    /// Suavizado al bajar en % (0–95).
+    pub smoothing: u8,
+    /// Intensidad (opacidad) en % (30–100).
+    pub intensity: u8,
+    /// Color `#rrggbb`.
+    pub color: String,
+    /// Cuadros por segundo en la isla expandida: 30 o 60 (la compacta usa 30 como máximo).
+    pub fps: u8,
+}
+
+impl Default for VisualizerSettings {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            style: VisualizerStyle::Bars,
+            source: VisualizerSource::Player,
+            in_compact: false,
+            bands: 32,
+            height: 32,
+            thickness: 2,
+            gap: 2,
+            sensitivity: 100,
+            smoothing: 60,
+            intensity: 90,
+            color: "#ffffff".into(),
+            // 60 cuesta el doble de CPU (sobre todo en WebView) para una mejora pequeña.
+            fps: 30,
+        }
+    }
+}
+
+impl VisualizerSettings {
+    fn sanitize(&mut self) {
+        self.bands = self.bands.clamp(8, 64);
+        self.height = self.height.clamp(16, 64);
+        self.thickness = self.thickness.clamp(1, 6);
+        self.gap = self.gap.min(8);
+        self.sensitivity = self.sensitivity.clamp(25, 300);
+        self.smoothing = self.smoothing.min(95);
+        self.intensity = self.intensity.clamp(30, 100);
+        self.fps = if self.fps >= 45 { 60 } else { 30 };
+        let c = self.color.trim().to_ascii_lowercase();
+        let valid =
+            c.len() == 7 && c.starts_with('#') && c[1..].bytes().all(|b| b.is_ascii_hexdigit());
+        self.color = if valid { c } else { "#ffffff".into() };
     }
 }
 
@@ -271,6 +363,7 @@ impl Default for Settings {
             island: IslandSettings::default(),
             players: PlayerSettings::default(),
             shortcuts: ShortcutSettings::default(),
+            visualizer: VisualizerSettings::default(),
         }
     }
 }
@@ -618,6 +711,27 @@ mod tests {
         assert_eq!(saved.island.position.unwrap().x, 10_000);
         assert_eq!(saved.shortcuts.toggle_island.as_deref(), Some("Ctrl+Alt+I"));
         assert_eq!(saved.shortcuts.next, None);
+    }
+
+    #[test]
+    fn visualizer_values_are_clamped_and_color_validated() {
+        let d = dir();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        let mut s = store.get();
+        s.visualizer.bands = 200;
+        s.visualizer.height = 1;
+        s.visualizer.sensitivity = 9_000;
+        s.visualizer.smoothing = 200;
+        s.visualizer.color = "url(javascript:x)".into();
+        let saved = store.set(s.clone()).unwrap();
+        assert_eq!(saved.visualizer.bands, 64);
+        assert_eq!(saved.visualizer.height, 16);
+        assert_eq!(saved.visualizer.sensitivity, 300);
+        assert_eq!(saved.visualizer.smoothing, 95);
+        assert_eq!(saved.visualizer.color, "#ffffff");
+        assert_eq!(saved.visualizer.fps, 30);
+        s.visualizer.color = " #A1B2C3 ".into();
+        assert_eq!(store.set(s).unwrap().visualizer.color, "#a1b2c3");
     }
 
     #[test]

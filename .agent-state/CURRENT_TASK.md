@@ -2,11 +2,11 @@
 
 ## Objetivo actual
 
-F5 (estados, animaciones y Track Transition) terminada en la rama `feat/f5-states`. Siguiente: F6 (visualizador) o F7 (configuración y temas).
+F6 (visualizador) terminada en la rama `feat/f6-visualizer`. Siguiente: F7 (configuración y temas).
 
 ## Estado
 
-- Fase: F5 completada (2026-12-12). F2, F4 y F3 fusionadas en `develop` con CI en verde.
+- Fase: F6 completada (2026-12-12). F2, F4, F3 y F5 fusionadas en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -34,6 +34,9 @@ F5 (estados, animaciones y Track Transition) terminada en la rama `feat/f5-state
 - [x] F5 estados y animaciones:
   - Máquina de 13 estados en Rust con avisos transitorios y evento `island-state`.
   - Filas de estado, avisos, Track Transition configurable, movimiento reducido, expansión breve opcional y anuncios para Narrador.
+- [x] F6 visualizador:
+  - Captura por proceso (Win11), medidor (Win10) o sistema (opcional), FFT propia, AGC y canal binario.
+  - Canvas de barras y ondas, mini visualizador en la compacta y sección de configuración. A 60 fps supera el objetivo de CPU (por WebView2): 30 por defecto, optimización en F9.
 
 ## Trabajo pendiente
 

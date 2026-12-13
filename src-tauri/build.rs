@@ -21,6 +21,9 @@ fn main() {
             "move_island_to_monitor",
             "get_shortcut_status",
             "get_island_state",
+            "start_visualizer",
+            "stop_visualizer",
+            "get_visualizer_info",
         ]),
     ))
     .expect("error en tauri-build");

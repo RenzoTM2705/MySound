@@ -52,6 +52,7 @@ pub fn run() {
         })
         .manage(Players::default())
         .manage(IslandRuntime::default())
+        .manage(shell::visualizer::Visualizer::default())
         .invoke_handler(tauri::generate_handler![
             ipc::get_settings,
             ipc::set_settings,
@@ -71,6 +72,9 @@ pub fn run() {
             ipc::move_island_to_monitor,
             ipc::get_shortcut_status,
             ipc::get_island_state,
+            ipc::start_visualizer,
+            ipc::stop_visualizer,
+            ipc::get_visualizer_info,
         ])
         .setup(move |app| {
             let handle = app.handle();
