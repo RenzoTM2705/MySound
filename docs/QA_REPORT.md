@@ -56,6 +56,10 @@ porcentaje **del sistema**, como el Administrador de tareas, y memoria privada s
   - Antes, la isla no activable no se podía usar sin ratón.
 - **Pantallas táctiles.** Los botones de 28–32 px tienen una zona de toque de 40×40 px y los
   deslizadores son más altos con puntero táctil (`pointer: coarse`). Con ratón no cambia nada.
+- **Arranque.**
+  - Un fallo al arrancar (o un fallo interno) queda en el registro; antes la app se cerraba sin dejar rastro.
+  - Sin icono de bandeja, la app sigue funcionando.
+  - Los argumentos de `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` se suman a los propios (D-23), con las listas de funciones combinadas. Antes los propios los anulaban y msedgedriver no podía conectar en CI.
 - **Robustez.** `settings.json` y los temas con marca BOM de UTF-8 (Bloc de notas, PowerShell 5) ya
   no se descartan como dañados. Se encontró al preparar estas mediciones.
 
