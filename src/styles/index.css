@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Tokens de color de la isla (UX §2). Estos valores son los del tema Oscuro; el tema activo los
+   sustituye en la raíz de la isla (`themeVars`) y todas las utilidades (`text-fg`, `bg-accent`…)
+   los siguen sin recompilar nada. */
+@theme {
+  --color-surface: #171717;
+  --color-surface-alt: #262626;
+  --color-fg: #ffffff;
+  --color-fg-muted: #a3a3a3;
+  --color-accent: #34d399;
+  --color-accent-alt: #34d399;
+  --color-danger: #fcd34d;
+  --color-focus: #ffffff;
+}
+
 html,
 body,
 #root {
@@ -25,7 +39,7 @@ html.island body {
 .island-range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 9999px;
-  background: rgb(255 255 255 / 0.25);
+  background: color-mix(in srgb, var(--color-fg) 25%, transparent);
 }
 .island-range::-webkit-slider-thumb {
   appearance: none;
@@ -33,16 +47,16 @@ html.island body {
   height: 12px;
   margin-top: -4px;
   border-radius: 9999px;
-  background: white;
+  background: var(--color-fg);
 }
 .island-range:disabled {
   cursor: not-allowed;
 }
 .island-range:disabled::-webkit-slider-thumb {
-  background: rgb(255 255 255 / 0.4);
+  background: color-mix(in srgb, var(--color-fg) 40%, transparent);
 }
 .island-range:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -164,4 +178,39 @@ html.island body {
 }
 [data-motion="reduced"] .anim-ended {
   animation: fade-out 120ms ease-out forwards;
+}
+
+/* Raíz de la isla con el tema activo (F7). */
+.island-root {
+  --island-bg: color-mix(in srgb, var(--color-surface) var(--island-surface-opacity, 92%), transparent);
+  --text-xs: calc(0.75rem * var(--island-font-scale, 1));
+  --text-sm: calc(0.875rem * var(--island-font-scale, 1));
+  --text-base: calc(1rem * var(--island-font-scale, 1));
+  background: var(--island-bg);
+  color: var(--color-fg);
+  font-family: var(--island-font, inherit);
+}
+/* Aurora: borde con el degradado del acento. */
+.island-root[data-edge] {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--island-bg), var(--island-bg)) padding-box,
+    linear-gradient(120deg, var(--color-accent), var(--color-accent-alt)) border-box;
+}
+/* Botones "rellenos": fondo tenue también en reposo. */
+.island-root[data-buttons="filled"] .island-btn:not([aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--color-fg) 10%, transparent);
+}
+
+/* Alto contraste de Windows: se ignoran los colores y la imagen del tema (RNF-A11Y). */
+@media (forced-colors: active) {
+  .island-root,
+  .island-root[data-edge] {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  .island-bg-layer {
+    display: none;
+  }
 }

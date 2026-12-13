@@ -75,11 +75,11 @@ src-tauri/                 # Núcleo Rust
   src/
     lib.rs                 # arranque: rutas → settings → log → instancia única → isla + bandeja
     ipc/                   # comandos y eventos Tauri (contrato con la UI; tipos exportados con ts-rs)
-    services/              # lógica sin ventanas y probada: settings, paths (portable), i18n, session_manager, island_state, spectrum, geometry, hotkey
+    services/              # lógica sin ventanas y probada: settings, paths (portable), i18n, session_manager, island_state, spectrum, theme, geometry, hotkey
                            #   (previsto como core/; renombrado para no chocar con el crate `core`)
     providers/             # contrato PlayerProvider, identidad por AUMID y proveedor GSMTC (smtc)
-    platform/              # Windows: window_host, volume, audio_capture, desktop (pantalla completa, atajos, pantallas)
-    shell/                 # AppState, acciones compartidas, bandeja, players (proveedor ↔ gestor ↔ eventos), island (ventana ↔ escritorio ↔ settings), visualizer (cuándo capturar)
+    platform/              # Windows: window_host, volume, audio_capture, image (fondos), system (diálogos, autoarranque, fuentes), desktop (pantalla completa, atajos, pantallas)
+    shell/                 # AppState, acciones compartidas, bandeja, players (proveedor ↔ gestor ↔ eventos), island (ventana ↔ escritorio ↔ settings), visualizer (cuándo capturar), themes (temas propios y tema activo)
     (features/ llega en F6 y siguientes)
   capabilities/            # permisos por ventana: la isla solo lee, la configuración escribe
   deny.toml                # licencias OSI (D-24)
@@ -93,7 +93,7 @@ src/                       # UI React
 spikes/                    # prototipos desechables de F1 (no forman parte de la app)
 docs/
 ```
-No crear carpetas vacías antes de necesitarlas. `schemas/` (JSON Schema de temas) llega en F7.
+No crear carpetas vacías antes de necesitarlas. `schemas/theme.schema.json` describe el formato `.islatheme` para quien cree temas fuera de la app.
 
 ## Entorno de desarrollo (máquina del usuario)
 - Windows 11 (build 26300), i5-10400, GTX 1650, 16 GB.

@@ -148,6 +148,48 @@
 - **Riesgos**: temas que rompen contraste → cálculo automático de scrim y aviso; archivos maliciosos → batería de pruebas.
 - **Criterios de aceptación**: PRD §8 fila Temas; ventana libera memoria al cerrar.
 - **Resultado**: app personalizable.
+- **Resultado (2026-12-12, rama `feat/f7-themes`)**:
+  - Temas (`services::theme`, D-10, D-31):
+    - Modelo estricto: campos desconocidos rechazados; colores `#rrggbb`; números con rango; fuente del sistema por nombre.
+    - Seis temas incluidos: Oscuro, Claro, Midnight, Snow, Aurora (borde y visualizador con degradado) y Glass (desenfoque del sistema). Custom = copia editable de cualquiera.
+    - Validación de contraste contra el fondo: texto, texto secundario y avisos 4,5:1; acento y foco 3:1. Los seis incluidos lo cumplen (prueba).
+    - `schemas/theme.schema.json` publicado, con una prueba que lo mantiene igual al modelo.
+  - `.islatheme`: un JSON con el tema y, si tiene fondo, la imagen en base64 (sin zip ni crates nuevos).
+    - Límites: 12 MB por archivo, 256 KB el tema, 8 MB y 4096 px la imagen.
+    - Imagen: solo PNG, JPEG, GIF, BMP o WebP por su firma (SVG y HTML rechazados). Windows la decodifica, la reduce a 1600 px y la vuelve a codificar como JPEG (`platform::image`).
+  - Capa de legibilidad automática (RF-CFG-05):
+    - Se miden los percentiles 2 y 98 de luminancia de la imagen y se calcula la opacidad mínima del fondo encima para que el texto mantenga 4,5:1.
+    - Se usa la mayor entre la del usuario y la necesaria; el editor muestra ambas.
+  - Almacén (`shell::themes`):
+    - Temas propios en `<config>/themes/<id>.json` y `.jpg`, con ids `u-…` seguros como nombre de archivo; máximo 100.
+    - Tema activo en `settings.appearance.theme`; uno dañado o desaparecido cae al Oscuro sin tocar la configuración.
+    - Evento `theme-changed` y recolocación de la isla (el desenfoque depende del tema).
+  - Configuración v2 (migración probada): `island.backdrop` desaparece (`acrylic` → tema Glass); `visualizer.themeColor` (el visualizador usa el acento y el degradado del tema salvo color propio).
+  - Isla: tokens como variables CSS (`text-fg`, `bg-accent`…) sobre el tema activo, más:
+    - opacidad del fondo, radio, fuente y tamaño del texto, botones con o sin fondo;
+    - imagen y capa de legibilidad;
+    - con Alto contraste de Windows, colores e imagen del sistema (`forced-colors`).
+  - Configuración:
+    - **Apariencia:** selector de temas, Personalizar, Importar, Exportar y Eliminar, y editor con vista previa en vivo en la isla. Los cambios no válidos no se guardan y se explican por campo (contraste x:1 de y:1, rango).
+    - **General:** "Iniciar con Windows" en `HKCU\...\Run`, con aviso si apunta a otra copia.
+    - **Privacidad:** qué se guarda y dónde, abrir carpeta y borrar datos (temas, copias, registros antiguos, autoarranque y restablecer).
+    - **Acerca de:** versión, licencia y repositorio.
+    - Diálogos de archivos nativos de Windows, modales para la configuración. Controles comunes en `settings/controls.tsx`.
+    - Cerrar la ventana la destruye (libera su memoria).
+  - Verificado con el release portable:
+    - Una configuración v1 con `backdrop: acrylic` migra al tema Glass (fondo al 55 %, desenfoque).
+    - Aurora pinta el borde degradado.
+    - Un tema propio con imagen muy clara aplica Consolas al 110 %, botones con fondo y la imagen con capa del 88 % (mínima calculada; el tema pedía 10 %).
+    - La isla no puede llamar a `list_themes` (permisos).
+  - Pruebas: 139 Rust (validación, archivos maliciosos, SVG/HTML, base64, capa, ids, esquema, migración, almacén), 17 UI; clippy, fmt, lint, typecheck y cargo-deny limpios.
+  - Pendiente (prueba manual del usuario; no se automatizó porque abre ventanas con foco):
+    - cambio de tema en vivo desde la configuración y editor;
+    - diálogos de importar, exportar y elegir imagen;
+    - borrar datos e iniciar con Windows;
+    - aspecto de los seis temas;
+    - desenfoque de Glass;
+    - Alto contraste.
+  - Fuera de esta fase: "acento desde portada" (UX §2), restablecer por sección, licencias de terceros en Acerca de (F11) y la pregunta de autoarranque en el instalador (F10).
 
 ## F8 — Búsqueda por traspaso
 - **Objetivo**: buscar sin catálogo propio ni APIs restringidas.

@@ -22,7 +22,7 @@ use crate::providers::PlayerCommand;
 use crate::services::hotkey;
 use crate::services::settings::{BorderlessBehavior, Settings, ShortcutSettings};
 use crate::shell::players::Players;
-use crate::shell::{AppState, actions, visualizer};
+use crate::shell::{AppState, actions, themes, visualizer};
 
 /// Tiempo máximo de un arrastre (por si se pierde el aviso de soltar el botón).
 const DRAG_LIMIT: Duration = Duration::from_secs(120);
@@ -173,14 +173,14 @@ pub fn apply_settings(app: &AppHandle, settings: &Settings) {
     register_shortcuts(app, &settings.shortcuts);
 }
 
-fn relayout(app: &AppHandle) {
+pub fn relayout(app: &AppHandle) {
     relayout_with(app, &app.state::<AppState>().settings.get());
 }
 
 fn relayout_with(app: &AppHandle, settings: &Settings) {
     if let Some(window) = window_host::island(app) {
         let content = *lock(&runtime(app).content);
-        window_host::layout(&window, &settings.island, content);
+        window_host::layout(&window, &settings.island, themes::blur(app), content);
     }
 }
 

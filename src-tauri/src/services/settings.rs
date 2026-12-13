@@ -19,7 +19,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ts_rs::TS;
 
-pub const CURRENT_VERSION: u32 = 1;
+use crate::services::theme;
+
+pub const CURRENT_VERSION: u32 = 2;
 const FILE_NAME: &str = "settings.json";
 const BACKUP_NAME: &str = "settings.backup.json";
 
@@ -54,16 +56,6 @@ pub enum BorderlessBehavior {
     #[default]
     Show,
     Hide,
-}
-
-/// Fondo de la isla. `Acrylic` usa el desenfoque del sistema (Windows 11 22H2 o posterior).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub enum Backdrop {
-    #[default]
-    Solid,
-    Acrylic,
 }
 
 /// Movimiento de la interfaz (RNF-A11Y). `System` sigue "Efectos de animación" de Windows.
@@ -109,7 +101,6 @@ pub struct IslandSettings {
     /// Contraer tras estos segundos sin el ratón encima (0 = nunca; RF-ISLA-08).
     pub collapse_seconds: u16,
     pub borderless: BorderlessBehavior,
-    pub backdrop: Backdrop,
     pub motion: MotionPreference,
     pub track_transition: TrackTransition,
     /// Expandir unos segundos al cambiar de canción (RF-TT; vuelve a compacta sola).
@@ -128,7 +119,6 @@ impl Default for IslandSettings {
             hover_expand: false,
             collapse_seconds: 5,
             borderless: BorderlessBehavior::Show,
-            backdrop: Backdrop::Solid,
             motion: MotionPreference::System,
             track_transition: TrackTransition::Full,
             expand_on_track_change: false,
@@ -253,6 +243,32 @@ pub struct Settings {
     pub players: PlayerSettings,
     pub shortcuts: ShortcutSettings,
     pub visualizer: VisualizerSettings,
+    pub appearance: AppearanceSettings,
+}
+
+/// Apariencia (F7): el tema activo. Los temas viven en `themes/` (ver `shell::themes`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export)]
+pub struct AppearanceSettings {
+    /// Id de un tema incluido (`dark`, `glass`…) o de uno del usuario (`u-…`).
+    pub theme: String,
+}
+
+impl Default for AppearanceSettings {
+    fn default() -> Self {
+        Self {
+            theme: theme::DEFAULT_THEME.into(),
+        }
+    }
+}
+
+impl AppearanceSettings {
+    fn sanitize(&mut self) {
+        if !theme::is_valid_id(&self.theme) {
+            self.theme = theme::DEFAULT_THEME.into();
+        }
+    }
 }
 
 impl Settings {
@@ -262,6 +278,7 @@ impl Settings {
         self.players.sanitize();
         self.shortcuts.sanitize();
         self.visualizer.sanitize();
+        self.appearance.sanitize();
     }
 }
 
@@ -311,7 +328,9 @@ pub struct VisualizerSettings {
     pub smoothing: u8,
     /// Intensidad (opacidad) en % (30–100).
     pub intensity: u8,
-    /// Color `#rrggbb`.
+    /// Usar el acento del tema (y su degradado, si lo tiene) en vez de `color`.
+    pub theme_color: bool,
+    /// Color `#rrggbb` propio.
     pub color: String,
     /// Cuadros por segundo en la isla expandida: 30 o 60 (la compacta usa 30 como máximo).
     pub fps: u8,
@@ -331,6 +350,7 @@ impl Default for VisualizerSettings {
             sensitivity: 100,
             smoothing: 60,
             intensity: 90,
+            theme_color: true,
             color: "#ffffff".into(),
             // 60 cuesta el doble de CPU (sobre todo en WebView) para una mejora pequeña.
             fps: 30,
@@ -364,6 +384,7 @@ impl Default for Settings {
             players: PlayerSettings::default(),
             shortcuts: ShortcutSettings::default(),
             visualizer: VisualizerSettings::default(),
+            appearance: AppearanceSettings::default(),
         }
     }
 }
@@ -521,6 +542,7 @@ fn migrate(mut value: Value, from: u32) -> Value {
     for version in from..CURRENT_VERSION {
         value = match version {
             0 => v0_to_v1(value),
+            1 => v1_to_v2(value),
             _ => value,
         };
     }
@@ -532,6 +554,30 @@ fn migrate(mut value: Value, from: u32) -> Value {
 
 /// v0 = archivo sin campo `version` (anterior al esquema versionado). La forma no cambia.
 fn v0_to_v1(value: Value) -> Value {
+    value
+}
+
+/// v2 (F7): el fondo pasa al tema. `island.backdrop = "acrylic"` se convierte en el tema Glass y
+/// un color de visualizador propio deja de seguir al tema.
+fn v1_to_v2(mut value: Value) -> Value {
+    let Some(obj) = value.as_object_mut() else {
+        return value;
+    };
+    let acrylic = obj
+        .get_mut("island")
+        .and_then(Value::as_object_mut)
+        .and_then(|island| island.remove("backdrop"))
+        .is_some_and(|b| b == "acrylic");
+    if acrylic && !obj.contains_key("appearance") {
+        obj.insert("appearance".into(), serde_json::json!({ "theme": "glass" }));
+    }
+    if let Some(vis) = obj.get_mut("visualizer").and_then(Value::as_object_mut) {
+        let custom = vis
+            .get("color")
+            .and_then(Value::as_str)
+            .is_some_and(|c| !c.eq_ignore_ascii_case("#ffffff"));
+        vis.entry("themeColor").or_insert((!custom).into());
+    }
     value
 }
 
@@ -637,7 +683,7 @@ mod tests {
         let d = dir();
         fs::write(
             d.path().join(FILE_NAME),
-            r#"{"version":1,"language":"en","futuro":true}"#,
+            r#"{"version":2,"language":"en","futuro":true}"#,
         )
         .unwrap();
         let (store, outcome) = SettingsStore::load(d.path()).unwrap();
@@ -714,6 +760,44 @@ mod tests {
     }
 
     #[test]
+    fn v1_backdrop_and_visualizer_color_migrate_to_themes() {
+        let d = dir();
+        fs::write(
+            d.path().join(FILE_NAME),
+            r##"{"version":1,"island":{"backdrop":"acrylic","scale":120},"visualizer":{"color":"#ff0000"}}"##,
+        )
+        .unwrap();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        let s = store.get();
+        assert_eq!(s.appearance.theme, "glass");
+        assert_eq!(s.island.scale, 120);
+        assert!(!s.visualizer.theme_color);
+        assert_eq!(s.visualizer.color, "#ff0000");
+        assert!(read(d.path())["island"].get("backdrop").is_none());
+
+        let d = dir();
+        fs::write(
+            d.path().join(FILE_NAME),
+            r#"{"version":1,"island":{"backdrop":"solid"}}"#,
+        )
+        .unwrap();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(store.get().appearance.theme, "dark");
+        assert!(store.get().visualizer.theme_color);
+    }
+
+    #[test]
+    fn unknown_theme_ids_fall_back_to_default() {
+        let d = dir();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        let mut s = store.get();
+        s.appearance.theme = "u-../../etc".into();
+        assert_eq!(store.set(s.clone()).unwrap().appearance.theme, "dark");
+        s.appearance.theme = "u-abc123".into();
+        assert_eq!(store.set(s).unwrap().appearance.theme, "u-abc123");
+    }
+
+    #[test]
     fn visualizer_values_are_clamped_and_color_validated() {
         let d = dir();
         let (store, _) = SettingsStore::load(d.path()).unwrap();
@@ -737,7 +821,7 @@ mod tests {
     #[test]
     fn files_without_players_section_get_defaults() {
         let d = dir();
-        fs::write(d.path().join(FILE_NAME), r#"{"version":1,"language":"es"}"#).unwrap();
+        fs::write(d.path().join(FILE_NAME), r#"{"version":2,"language":"es"}"#).unwrap();
         let (store, outcome) = SettingsStore::load(d.path()).unwrap();
         assert_eq!(outcome, LoadOutcome::Loaded);
         assert_eq!(store.get().players, PlayerSettings::default());

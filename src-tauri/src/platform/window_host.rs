@@ -16,7 +16,8 @@ use tauri::{
 
 use crate::services::geometry::{self, FRACTION, Rect};
 use crate::services::i18n::{Locale, Text, t};
-use crate::services::settings::{Backdrop, IslandPosition, IslandSettings};
+use crate::services::settings::{IslandPosition, IslandSettings};
+use crate::services::theme::ThemeBlur;
 
 pub const ISLAND: &str = "island";
 pub const SETTINGS: &str = "settings";
@@ -119,7 +120,7 @@ fn work_rect(m: &Monitor) -> Rect {
 }
 
 /// Coloca la isla según la configuración y el tamaño de su contenido.
-pub fn layout(window: &WebviewWindow, island: &IslandSettings, content: Content) {
+pub fn layout(window: &WebviewWindow, island: &IslandSettings, blur: ThemeBlur, content: Content) {
     let result = (|| -> tauri::Result<()> {
         let Some(monitor) = target_monitor(window, island.position.as_ref()) else {
             return Ok(());
@@ -141,7 +142,7 @@ pub fn layout(window: &WebviewWindow, island: &IslandSettings, content: Content)
             r.y.round() as i32,
         ))?;
         window.set_size(PhysicalSize::new(r.w.round() as u32, r.h.round() as u32))?;
-        apply_shape(window, island.backdrop, r.w, r.h, content.radius * scale);
+        apply_shape(window, blur, r.w, r.h, content.radius * scale);
         Ok(())
     })();
     if let Err(e) = result {
@@ -261,11 +262,13 @@ fn apply_island_styles(window: &WebviewWindow) {
 
 /// Fondo del sistema y forma de la ventana (R-13).
 ///
-/// - `Solid`: sin efecto de DWM ni región; la interfaz pinta el fondo con esquinas suavizadas.
+/// El tipo de fondo lo decide el tema activo (`blur`).
+///
+/// - `None`: sin efecto de DWM ni región; la interfaz pinta el fondo con esquinas suavizadas.
 /// - `Acrylic`: desenfoque del sistema (`DWMSBT_TRANSIENTWINDOW`, Windows 11 22H2+). DWM lo pinta en
 ///   todo el rectángulo, así que se recorta con una región redondeada del radio de la interfaz.
 ///   En sistemas sin soporte (Windows 10) la llamada falla y queda el fondo sólido.
-fn apply_shape(window: &WebviewWindow, backdrop: Backdrop, w: f64, h: f64, radius: f64) {
+fn apply_shape(window: &WebviewWindow, backdrop: ThemeBlur, w: f64, h: f64, radius: f64) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::Graphics::Dwm::{
         DWM_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
@@ -280,8 +283,8 @@ fn apply_shape(window: &WebviewWindow, backdrop: Backdrop, w: f64, h: f64, radiu
     let hwnd = HWND(raw.0 as _);
     unsafe {
         let (kind, margin) = match backdrop {
-            Backdrop::Solid => (DWMSBT_NONE, 0),
-            Backdrop::Acrylic => (DWMSBT_TRANSIENTWINDOW, -1),
+            ThemeBlur::None => (DWMSBT_NONE, 0),
+            ThemeBlur::Acrylic => (DWMSBT_TRANSIENTWINDOW, -1),
         };
         let applied = DwmSetWindowAttribute(
             hwnd,
@@ -297,7 +300,7 @@ fn apply_shape(window: &WebviewWindow, backdrop: Backdrop, w: f64, h: f64, radiu
             cyBottomHeight: margin,
         };
         let _ = DwmExtendFrameIntoClientArea(hwnd, &m);
-        if backdrop == Backdrop::Acrylic && applied {
+        if backdrop == ThemeBlur::Acrylic && applied {
             let d = (radius * 2.0).round() as i32;
             let region = CreateRoundRectRgn(0, 0, w.round() as i32 + 1, h.round() as i32 + 1, d, d);
             // La ventana pasa a ser dueña de la región: no se libera aquí.

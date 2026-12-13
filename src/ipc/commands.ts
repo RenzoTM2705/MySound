@@ -1,6 +1,11 @@
 // Envoltorios tipados de los comandos de Rust (src-tauri/src/ipc). Los tipos vienen de ts-rs.
 import { invoke, type Channel } from "@tauri-apps/api/core";
+import type { ActiveTheme } from "./bindings/ActiveTheme";
 import type { AppInfo } from "./bindings/AppInfo";
+import type { Autostart } from "./bindings/Autostart";
+import type { DataInfo } from "./bindings/DataInfo";
+import type { Theme } from "./bindings/Theme";
+import type { ThemeEntry } from "./bindings/ThemeEntry";
 import type { IslandStatus } from "./bindings/IslandStatus";
 import type { MonitorInfo } from "./bindings/MonitorInfo";
 import type { PlayerCommand } from "./bindings/PlayerCommand";
@@ -49,3 +54,26 @@ export const startVisualizer = (channel: Channel<ArrayBuffer>, fps: number) =>
 /** Solo detiene si `channel` sigue siendo la suscripción vigente. */
 export const stopVisualizer = (channel: Channel<ArrayBuffer>) => invoke<void>("stop_visualizer", { channel: channel.id });
 export const getVisualizerInfo = () => invoke<VisualizerInfo>("get_visualizer_info");
+
+// Temas (F7). Los errores llegan como `ThemeError`.
+export const getTheme = () => invoke<ActiveTheme>("get_theme");
+/** JPEG del fondo del tema activo (vacío si no tiene). */
+export const getThemeBackground = () => invoke<ArrayBuffer>("get_theme_background");
+export const listThemes = () => invoke<ThemeEntry[]>("list_themes");
+export const saveTheme = (id: string, theme: Theme) => invoke<void>("save_theme", { id, theme });
+export const duplicateTheme = (id: string, name: string) => invoke<string>("duplicate_theme", { id, name });
+export const deleteTheme = (id: string) => invoke<void>("delete_theme", { id });
+/** `null`: el usuario canceló el diálogo. */
+export const importTheme = () => invoke<string | null>("import_theme");
+/** `false`: el usuario canceló el diálogo. */
+export const exportTheme = (id: string) => invoke<boolean>("export_theme", { id });
+export const chooseThemeBackground = (id: string) => invoke<boolean>("choose_theme_background", { id });
+export const clearThemeBackground = (id: string) => invoke<void>("clear_theme_background", { id });
+export const listFonts = () => invoke<string[]>("list_fonts");
+
+export const getAutostart = () => invoke<Autostart>("get_autostart");
+export const setAutostart = (enabled: boolean) => invoke<Autostart>("set_autostart", { enabled });
+export const getDataInfo = () => invoke<DataInfo>("get_data_info");
+export const openDataFolder = () => invoke<void>("open_data_folder");
+export const openRepository = () => invoke<void>("open_repository");
+export const deleteData = () => invoke<SettingsSnapshot>("delete_data");

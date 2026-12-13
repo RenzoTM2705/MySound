@@ -53,6 +53,7 @@ pub fn run() {
         .manage(Players::default())
         .manage(IslandRuntime::default())
         .manage(shell::visualizer::Visualizer::default())
+        .manage(shell::themes::Themes::default())
         .invoke_handler(tauri::generate_handler![
             ipc::get_settings,
             ipc::set_settings,
@@ -75,6 +76,23 @@ pub fn run() {
             ipc::start_visualizer,
             ipc::stop_visualizer,
             ipc::get_visualizer_info,
+            ipc::get_theme,
+            ipc::get_theme_background,
+            ipc::list_themes,
+            ipc::save_theme,
+            ipc::duplicate_theme,
+            ipc::delete_theme,
+            ipc::import_theme,
+            ipc::export_theme,
+            ipc::choose_theme_background,
+            ipc::clear_theme_background,
+            ipc::list_fonts,
+            ipc::get_autostart,
+            ipc::set_autostart,
+            ipc::get_data_info,
+            ipc::open_data_folder,
+            ipc::open_repository,
+            ipc::delete_data,
         ])
         .setup(move |app| {
             let handle = app.handle();
@@ -87,6 +105,7 @@ pub fn run() {
             log_outcome(&outcome);
             let settings = state.settings.get();
             let locale = i18n::resolve(settings.language);
+            shell::themes::refresh(handle);
             island::setup(handle)?;
             tray::create(handle, locale, settings.island.visible)?;
             Players::start(handle);

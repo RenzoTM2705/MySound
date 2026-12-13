@@ -39,7 +39,11 @@ smoothing: number,
  */
 intensity: number, 
 /**
- * Color `#rrggbb`.
+ * Usar el acento del tema (y su degradado, si lo tiene) en vez de `color`.
+ */
+themeColor: boolean, 
+/**
+ * Color `#rrggbb` propio.
  */
 color: string, 
 /**

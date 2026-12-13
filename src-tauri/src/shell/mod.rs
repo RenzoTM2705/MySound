@@ -3,6 +3,7 @@
 pub mod actions;
 pub mod island;
 pub mod players;
+pub mod themes;
 pub mod tray;
 pub mod visualizer;
 

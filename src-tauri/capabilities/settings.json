@@ -16,6 +16,23 @@
     "allow-get-monitors",
     "allow-move-island-to-monitor",
     "allow-get-shortcut-status",
-    "allow-get-visualizer-info"
+    "allow-get-visualizer-info",
+    "allow-get-theme",
+    "allow-get-theme-background",
+    "allow-list-themes",
+    "allow-save-theme",
+    "allow-duplicate-theme",
+    "allow-delete-theme",
+    "allow-import-theme",
+    "allow-export-theme",
+    "allow-choose-theme-background",
+    "allow-clear-theme-background",
+    "allow-list-fonts",
+    "allow-get-autostart",
+    "allow-set-autostart",
+    "allow-get-data-info",
+    "allow-open-data-folder",
+    "allow-open-repository",
+    "allow-delete-data"
   ]
 }
