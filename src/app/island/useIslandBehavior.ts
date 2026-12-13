@@ -161,21 +161,26 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
   const onPointerLeave = () => {
     hovering.current = false;
     clear("hover");
-    if (expandedBy === "hover" || expandedBy === "auto") {
+    // "Contraer tras N s sin el ratón encima" vale para la expansión por clic y por hover; con
+    // "nunca", la de hover se contrae enseguida (si no, pasar el ratón la dejaría abierta).
+    const seconds = island?.collapseSeconds ?? 0;
+    if (expandedBy === "auto" || (expandedBy === "hover" && seconds === 0)) {
       timers.current.collapse = window.setTimeout(collapse, HOVER_LEAVE_MS);
-    } else if (expandedBy === "click" && island && island.collapseSeconds > 0) {
-      timers.current.collapse = window.setTimeout(collapse, island.collapseSeconds * 1000);
+    } else if ((expandedBy === "click" || expandedBy === "hover") && seconds > 0) {
+      timers.current.collapse = window.setTimeout(collapse, seconds * 1000);
     }
     if (fadeEnabled) {
       timers.current.idle = window.setTimeout(() => setIdle(true), IDLE_MS);
     }
   };
 
-  // Arrastre: solo en compacta, sin bloqueo y empezando fuera de los controles.
+  // Arrastre: sin bloqueo, empezando fuera de los controles; también expandida, salvo con la
+  // búsqueda o el uso con teclado.
   const onPointerDown = (e: PointerEvent) => {
     dragged.current = false;
     const target = e.target as HTMLElement;
-    if (e.button !== 0 || expandedBy !== null || island?.locked || target.closest("button, input, select, a")) {
+    const typing = expandedBy === "search" || expandedBy === "keyboard";
+    if (e.button !== 0 || typing || island?.locked || target.closest("button, input, select, a, textarea")) {
       drag.current = null;
       return;
     }

@@ -95,6 +95,23 @@ pub fn snap(work: Rect, r: Rect, scale: f64) -> Rect {
     clamp(work, out)
 }
 
+/// La isla compacta dentro de `r` (que puede estar expandida): arriba si `r` crece hacia abajo
+/// desde ahí, abajo si crece hacia arriba (misma regla que `place`).
+pub fn compact_within(work: Rect, r: Rect, compact_h: f64) -> Rect {
+    let h = compact_h.min(r.h);
+    let top = Rect { h, ..r };
+    let (_, cy) = top.center();
+    if grows_down((cy - work.y) / work.h.max(1.0)) {
+        top
+    } else {
+        Rect {
+            y: r.y + r.h - h,
+            h,
+            ..r
+        }
+    }
+}
+
 /// Centro del rectángulo compacto como fracciones (0–10 000) del área de trabajo.
 pub fn to_fractions(work: Rect, compact: Rect) -> (u16, u16) {
     let (cx, cy) = compact.center();
@@ -114,6 +131,31 @@ mod tests {
         w: 1920.0,
         h: 1040.0,
     };
+
+    #[test]
+    fn dragging_expanded_keeps_the_compact_anchor() {
+        // Expandida arriba: la compacta es su franja superior y vuelve al mismo sitio al contraerse.
+        let expanded = place(WORK, (360.0, 200.0), 44.0, 1.0, Some((0.5, 0.1)));
+        let compact = compact_within(WORK, expanded, 44.0);
+        assert_eq!((compact.y, compact.h), (expanded.y, 44.0));
+        // Abajo de la pantalla crece hacia arriba: la compacta es la franja inferior.
+        let low = Rect {
+            x: 800.0,
+            y: 800.0,
+            w: 360.0,
+            h: 200.0,
+        };
+        let compact = compact_within(WORK, low, 44.0);
+        assert_eq!(compact.y + compact.h, low.y + low.h);
+        // Compacta: no cambia.
+        let c = Rect {
+            x: 10.0,
+            y: 10.0,
+            w: 300.0,
+            h: 44.0,
+        };
+        assert_eq!(compact_within(WORK, c, 44.0), c);
+    }
 
     #[test]
     fn default_is_top_center_with_margin() {

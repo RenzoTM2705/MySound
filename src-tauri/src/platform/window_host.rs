@@ -119,8 +119,21 @@ pub fn island(app: &AppHandle) -> Option<WebviewWindow> {
 pub fn set_island_visible(window: &WebviewWindow, visible: bool) {
     if visible {
         show_without_activating(window);
-    } else if let Err(e) = window.hide() {
-        log::warn!("no se pudo ocultar la isla: {e}");
+        return;
+    }
+    // Se oculta por la misma vía con la que se muestra: Tauri no sabe que la ventana se mostró
+    // con `ShowWindow` y su `hide` podía no hacer nada.
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, ShowWindow};
+    match window.hwnd() {
+        Ok(raw) => unsafe {
+            let _ = ShowWindow(HWND(raw.0 as _), SW_HIDE);
+        },
+        Err(_) => {
+            if let Err(e) = window.hide() {
+                log::warn!("no se pudo ocultar la isla: {e}");
+            }
+        }
     }
 }
 
@@ -184,7 +197,11 @@ pub fn layout(window: &WebviewWindow, island: &IslandSettings, blur: ThemeBlur, 
             r.y.round() as i32,
         ))?;
         window.set_size(PhysicalSize::new(r.w.round() as u32, r.h.round() as u32))?;
-        apply_shape(window, blur, r.w, r.h, content.radius * scale);
+        // En el hilo de la ventana y después del cambio de tamaño: desde otro hilo DWM podía
+        // rechazar el fondo y la isla quedaba sin recorte (esquinas cuadradas en "Glass").
+        let target = window.clone();
+        let (w, h, radius) = (r.w, r.h, content.radius * scale);
+        window.run_on_main_thread(move || apply_shape(&target, blur, w, h, radius))?;
         Ok(())
     })();
     if let Err(e) = result {
@@ -193,7 +210,8 @@ pub fn layout(window: &WebviewWindow, island: &IslandSettings, blur: ThemeBlur, 
 }
 
 /// Tras arrastrar: ajuste magnético en el monitor donde quedó el centro y posición a guardar.
-pub fn settle_after_drag(window: &WebviewWindow) -> Option<IslandPosition> {
+/// La posición es la de la isla compacta aunque se arrastre expandida (`scale_pct`: su escala).
+pub fn settle_after_drag(window: &WebviewWindow, scale_pct: u16) -> Option<IslandPosition> {
     let pos = window.outer_position().ok()?;
     let size = window.outer_size().ok()?;
     let rect = Rect {
@@ -210,7 +228,8 @@ pub fn settle_after_drag(window: &WebviewWindow) -> Option<IslandPosition> {
         .or_else(|| window.current_monitor().ok().flatten())?;
     let work = work_rect(&monitor);
     let snapped = geometry::snap(work, rect, monitor.scale_factor());
-    let (x, y) = geometry::to_fractions(work, snapped);
+    let compact_h = COMPACT_SIZE.1 * scale_pct as f64 / 100.0 * monitor.scale_factor();
+    let (x, y) = geometry::to_fractions(work, geometry::compact_within(work, snapped, compact_h));
     Some(IslandPosition {
         monitor: monitor.name()?.clone(),
         x,
@@ -389,7 +408,12 @@ fn apply_shape(window: &WebviewWindow, backdrop: ThemeBlur, w: f64, h: f64, radi
             cyBottomHeight: margin,
         };
         let _ = DwmExtendFrameIntoClientArea(hwnd, &m);
-        if backdrop == ThemeBlur::Acrylic && applied {
+        if !applied && backdrop == ThemeBlur::Acrylic {
+            log::debug!("DWM no aceptó el fondo desenfocado");
+        }
+        // Con desenfoque pedido, la región se aplica siempre: si DWM ya pintaba el fondo, quitarla
+        // dejaba ver el rectángulo entero.
+        if backdrop == ThemeBlur::Acrylic {
             let d = (radius * 2.0).round() as i32;
             let region = CreateRoundRectRgn(0, 0, w.round() as i32 + 1, h.round() as i32 + 1, d, d);
             // La ventana pasa a ser dueña de la región: no se libera aquí.

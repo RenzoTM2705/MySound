@@ -372,7 +372,8 @@ pub fn begin_drag(app: &AppHandle) {
 
 fn finish_drag(app: &AppHandle) {
     let rt = runtime(app);
-    let position = window_host::island(app).and_then(|w| window_host::settle_after_drag(&w));
+    let scale = app.state::<AppState>().settings.get().island.scale;
+    let position = window_host::island(app).and_then(|w| window_host::settle_after_drag(&w, scale));
     rt.dragging.store(false, Ordering::Relaxed);
     match position {
         Some(position) => {
