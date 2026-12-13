@@ -11,6 +11,7 @@ use crate::platform::window_host::{self, Content};
 use crate::providers::identity::{ProcessMatch, identify};
 use crate::providers::{CommandError, PlayerCommand};
 use crate::services::i18n::Locale;
+use crate::services::island_state::IslandStatus;
 use crate::services::session_manager::PlayersSnapshot;
 use crate::services::settings::Settings;
 use crate::shell::island::{self, ShortcutStatus};
@@ -23,6 +24,10 @@ pub const SETTINGS_CHANGED: &str = "settings-changed";
 pub const PLAYERS_CHANGED: &str = "players-changed";
 /// Evento a la isla: otra ventana pasó a primer plano (contraer si está expandida).
 pub const ISLAND_COLLAPSE: &str = "island-collapse";
+/// Evento a la isla: hay (o deja de haber) una aplicación a pantalla completa.
+pub const FULLSCREEN_CHANGED: &str = "fullscreen-changed";
+/// Evento a la isla con su estado (RF-EST): base y aviso transitorio.
+pub const ISLAND_STATE: &str = "island-state";
 /// Evento con el resultado del registro de los atajos globales.
 pub const SHORTCUTS_CHANGED: &str = "shortcuts-changed";
 
@@ -92,6 +97,11 @@ pub async fn open_settings(app: AppHandle) {
 #[tauri::command]
 pub fn get_players(app: AppHandle, players: State<'_, Players>) -> PlayersSnapshot {
     players.snapshot(&app)
+}
+
+#[tauri::command]
+pub fn get_island_state(players: State<'_, Players>) -> IslandStatus {
+    players.island_status()
 }
 
 /// Asíncrono: espera la respuesta del reproductor sin bloquear el hilo principal.

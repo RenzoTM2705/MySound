@@ -4,6 +4,7 @@
 pub mod geometry;
 pub mod hotkey;
 pub mod i18n;
+pub mod island_state;
 pub mod paths;
 pub mod session_manager;
 pub mod settings;

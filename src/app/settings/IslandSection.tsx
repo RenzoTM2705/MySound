@@ -4,7 +4,9 @@ import type { Backdrop } from "../../ipc/bindings/Backdrop";
 import type { BorderlessBehavior } from "../../ipc/bindings/BorderlessBehavior";
 import type { IslandSettings } from "../../ipc/bindings/IslandSettings";
 import type { MonitorInfo } from "../../ipc/bindings/MonitorInfo";
+import type { MotionPreference } from "../../ipc/bindings/MotionPreference";
 import type { SettingsSnapshot } from "../../ipc/bindings/SettingsSnapshot";
+import type { TrackTransition } from "../../ipc/bindings/TrackTransition";
 import { getMonitors, moveIslandToMonitor } from "../../ipc/commands";
 
 const COLLAPSE_OPTIONS = [0, 3, 5, 10, 30];
@@ -12,7 +14,7 @@ const field = "rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm d
 const button =
   "rounded-md border border-neutral-300 px-3 py-2 text-sm hover:bg-neutral-100 focus-visible:outline-2 dark:border-neutral-600 dark:hover:bg-neutral-800";
 
-/** Posición, monitor, tamaño, opacidad, comportamiento y fondo de la isla (F3). */
+/** Posición, monitor, tamaño, opacidad, comportamiento, fondo (F3) y animaciones (F5) de la isla. */
 export function IslandSection(props: {
   value: IslandSettings;
   onChange: (value: IslandSettings) => void;
@@ -137,6 +139,39 @@ export function IslandSection(props: {
         ]}
         onChange={(v) => onChange({ ...value, backdrop: v as Backdrop })}
       />
+
+      <div className="space-y-4">
+        <h3 className="text-sm font-medium">{t.animations}</h3>
+        <Select
+          id="track-transition"
+          label={t.trackTransition}
+          hint={t.trackTransitionHint}
+          value={value.trackTransition}
+          options={[
+            ["full", t.trackTransitionFull],
+            ["reduced", t.trackTransitionReduced],
+            ["off", t.trackTransitionOff],
+          ]}
+          onChange={(v) => onChange({ ...value, trackTransition: v as TrackTransition })}
+        />
+        <Check
+          id="expand-on-track"
+          label={t.expandOnTrackChange}
+          checked={value.expandOnTrackChange}
+          onChange={(expandOnTrackChange) => onChange({ ...value, expandOnTrackChange })}
+        />
+        <Select
+          id="motion"
+          label={t.motion}
+          hint={t.motionHint}
+          value={value.motion}
+          options={[
+            ["system", t.motionSystem],
+            ["reduced", t.motionReduced],
+          ]}
+          onChange={(v) => onChange({ ...value, motion: v as MotionPreference })}
+        />
+      </div>
     </section>
   );
 }

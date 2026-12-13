@@ -11,7 +11,8 @@ stateDiagram-v2
   Connecting --> Playing: estado = playing
   Connecting --> Paused: estado = paused
   Connecting --> IncompatiblePlayer: sin controles útiles
-  Connecting --> IntegrationError: error/timeout
+  Connecting --> Paused: 5 s sin estado (o IncompatiblePlayer sin controles)
+  NoPlayer --> IntegrationError: GSMTC no responde
   Playing --> Paused: pausa
   Paused --> Playing: play
   Playing --> Ended: pista termina sin siguiente

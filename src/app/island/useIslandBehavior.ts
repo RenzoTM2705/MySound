@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { IslandSettings } from "../../ipc/bindings/IslandSettings";
 import { beginDrag } from "../../ipc/commands";
-import { onIslandCollapse } from "../../ipc/events";
+import { onFullscreenChanged, onIslandCollapse } from "../../ipc/events";
 
 /** Retardo antes de expandir al pasar el ratón (evita expansiones al cruzar la isla). */
 const HOVER_DELAY_MS = 400;
@@ -11,8 +11,10 @@ const HOVER_LEAVE_MS = 600;
 const IDLE_MS = 4000;
 /** Distancia que convierte una pulsación en arrastre. */
 const DRAG_THRESHOLD_PX = 4;
+/** Una expansión automática (cambio de canción) vuelve a compacta tras este tiempo sin interacción. */
+const AUTO_COLLAPSE_MS = 3000;
 
-type ExpandedBy = "click" | "hover" | null;
+type ExpandedBy = "click" | "hover" | "auto" | null;
 
 /**
  * Comportamiento de la isla (F3, RF-ISLA-06/07/08): expandir por clic o por hover, contraer al salir,
@@ -26,6 +28,12 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
   const timers = useRef<{ hover?: number; collapse?: number; idle?: number }>({});
   const drag = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
+  const fullscreen = useRef(false);
+  /** Copia de `expandedBy` para los callbacks estables. */
+  const current = useRef<ExpandedBy>(null);
+  useEffect(() => {
+    current.current = expandedBy;
+  }, [expandedBy]);
 
   const clear = (name: "hover" | "collapse" | "idle") => {
     window.clearTimeout(timers.current[name]);
@@ -39,12 +47,46 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
   }, []);
   const collapse = useCallback(() => setExpandedBy(null), []);
 
+  /** Contrae salvo que el ratón esté encima (fin de canción). */
+  const collapseIfIdle = useCallback(() => {
+    if (!hovering.current) setExpandedBy(null);
+  }, []);
+
+  /**
+   * Expansión breve por un cambio de canción (RF-TT). No ocurre sobre pantalla completa, mientras se
+   * arrastra ni si ya está expandida; vuelve sola a compacta salvo que el usuario la esté usando.
+   */
+  const peek = useCallback(() => {
+    if (fullscreen.current || drag.current || hovering.current || current.current !== null) return;
+    window.clearTimeout(timers.current.collapse);
+    timers.current.collapse = window.setTimeout(() => {
+      if (!hovering.current) setExpandedBy((by) => (by === "auto" ? null : by));
+    }, AUTO_COLLAPSE_MS);
+    setIdle(false);
+    setExpandedBy("auto");
+  }, []);
+
   // Otra ventana pasó a primer plano: contraer.
   useEffect(() => {
     let active = true;
     let unlisten: (() => void) | undefined;
     onIslandCollapse(() => {
       if (!hovering.current) setExpandedBy(null);
+    }).then((fn) => {
+      if (active) unlisten = fn;
+      else fn();
+    });
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let unlisten: (() => void) | undefined;
+    onFullscreenChanged((on) => {
+      fullscreen.current = on;
     }).then((fn) => {
       if (active) unlisten = fn;
       else fn();
@@ -80,7 +122,7 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
   const onPointerLeave = () => {
     hovering.current = false;
     clear("hover");
-    if (expandedBy === "hover") {
+    if (expandedBy === "hover" || expandedBy === "auto") {
       timers.current.collapse = window.setTimeout(collapse, HOVER_LEAVE_MS);
     } else if (expandedBy === "click" && island && island.collapseSeconds > 0) {
       timers.current.collapse = window.setTimeout(collapse, island.collapseSeconds * 1000);
@@ -130,6 +172,8 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
     idle: idle && expandedBy === null && fadeEnabled,
     expand,
     collapse,
+    collapseIfIdle,
+    peek,
     handlers: { onPointerEnter, onPointerLeave, onPointerDown, onPointerMove, onPointerUp, onClickCapture },
   };
 }

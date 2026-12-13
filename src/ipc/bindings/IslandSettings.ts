@@ -2,6 +2,8 @@
 import type { Backdrop } from "./Backdrop";
 import type { BorderlessBehavior } from "./BorderlessBehavior";
 import type { IslandPosition } from "./IslandPosition";
+import type { MotionPreference } from "./MotionPreference";
+import type { TrackTransition } from "./TrackTransition";
 
 export type IslandSettings = { 
 /**
@@ -35,4 +37,8 @@ hoverExpand: boolean,
 /**
  * Contraer tras estos segundos sin el ratón encima (0 = nunca; RF-ISLA-08).
  */
-collapseSeconds: number, borderless: BorderlessBehavior, backdrop: Backdrop, };
+collapseSeconds: number, borderless: BorderlessBehavior, backdrop: Backdrop, motion: MotionPreference, trackTransition: TrackTransition, 
+/**
+ * Expandir unos segundos al cambiar de canción (RF-TT; vuelve a compacta sola).
+ */
+expandOnTrackChange: boolean, };

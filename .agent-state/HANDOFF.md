@@ -2,7 +2,7 @@
 
 ## Objetivo de la transferencia
 
-Permitir que cualquier agente continúe el proyecto tras F3 y F4 sin recorrer la conversación.
+Permitir que cualquier agente continúe el proyecto tras F3, F4 y F5 sin recorrer la conversación.
 
 ## Estado real del proyecto
 
@@ -19,10 +19,14 @@ Permitir que cualquier agente continúe el proyecto tras F3 y F4 sin recorrer la
 - **F3 completa.** Ventana flotante (D-28):
   - `services/geometry.rs` y `services/hotkey.rs` (lógica pura y probada), `platform/desktop.rs` (hilo con hooks de pantalla completa, atajos y cambios de pantalla), `platform/window_host.rs` (colocación, forma y desenfoque) y `shell/island.rs` (une todo; los eventos del escritorio se atienden en el hilo principal).
   - Interfaz en `src/app/island/useIslandBehavior.ts`, `src/app/settings/IslandSection.tsx` y `ShortcutsSection.tsx`.
+- **F5 completa.** Estados y animaciones (D-29):
+  - `services/island_state.rs` (máquina pura y probada de los 13 estados) alimentada desde `shell/players.rs`, que emite `island-state`.
+  - Interfaz en `src/app/island/` (`IslandApp.tsx`, `states.ts`, `motion.tsx` con `Swap` para Track Transition) y estilos en `src/styles/index.css`.
+  - Búsqueda (F8), actualizaciones (F10) y voz (V1.x) deben emitir sus avisos con `Players::notify`.
 - **Git** (ver `AGENTS.md` §Git):
   - `main` es la base (docs + F1-1 + F1-2) y no se toca hasta la versión final.
   - `develop` es la rama de integración; cada trabajo se integra con merges `--no-ff`.
-  - Ramas: `feat/f1-3-window`, `feat/f1-4-fullscreen`, `doc/remove-opencode`, `feat/f1-5-legal`, `feat/f2-app-base`, `feat/f4-players` y `feat/f3-window`.
+  - Ramas: `feat/f1-3-window`, `feat/f1-4-fullscreen`, `doc/remove-opencode`, `feat/f1-5-legal`, `feat/f2-app-base`, `feat/f4-players`, `feat/f3-window` y `feat/f5-states`.
   - Remoto `origin` = https://github.com/RenzoTM2705/isla-musical.
   - Los commits van **sin** trailer `Co-Authored-By`, por petición del usuario.
   - Nunca hacer force-push sin autorización.
@@ -30,7 +34,7 @@ Permitir que cualquier agente continúe el proyecto tras F3 y F4 sin recorrer la
 
 ## Próxima acción concreta
 
-1. F5: estados de la isla, animaciones y Track Transition (rama `feat/f5-states` desde `develop`).
+1. F6 (visualizador) o F7 (configuración y temas), según pida el usuario, en una rama `feat/` desde `develop`.
 2. No tocar ventanas de Tauri desde el hilo `desktop` ni esperar a ese hilo desde el principal: provocó un bloqueo mutuo en F3.
 
 ## Restricciones para el siguiente agente

@@ -2,11 +2,11 @@
 
 ## Objetivo actual
 
-F3 (ventana flotante) terminada en la rama `feat/f3-window`. Siguiente: F5 (estados, animaciones y Track Transition).
+F5 (estados, animaciones y Track Transition) terminada en la rama `feat/f5-states`. Siguiente: F6 (visualizador) o F7 (configuración y temas).
 
 ## Estado
 
-- Fase: F3 completada (2026-12-12). F2 y F4 fusionadas en `develop` con CI en verde.
+- Fase: F5 completada (2026-12-12). F2, F4 y F3 fusionadas en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -31,9 +31,14 @@ F3 (ventana flotante) terminada en la rama `feat/f3-window`. Siguiente: F5 (esta
   - Detección de pantalla completa (hilo `desktop`) y atajos globales con conflictos.
   - Escala, opacidad, reposo, hover, contracción automática y desenfoque opcional (R-13).
 
+- [x] F5 estados y animaciones:
+  - Máquina de 13 estados en Rust con avisos transitorios y evento `island-state`.
+  - Filas de estado, avisos, Track Transition configurable, movimiento reducido, expansión breve opcional y anuncios para Narrador.
+
 ## Trabajo pendiente
 
 - [ ] Prueba manual de F4 por el usuario: metadatos y portada de Spotify, volumen por aplicación, modo "preguntar".
+- [ ] Prueba manual de F5 por el usuario: Narrador, aspecto de las animaciones, "Efectos de animación" de Windows desactivado.
 - [ ] Prueba manual de F3 por el usuario: juego en exclusiva + Ctrl+Alt+I, "ocultar" en sin bordes, desenfoque, hover, contracción al cambiar de ventana, varios monitores.
 - [ ] Opcional (requiere al usuario):
   - Spotify Web (S7), Spotify clásico y Windows 10.
@@ -43,7 +48,7 @@ F3 (ventana flotante) terminada en la rama `feat/f3-window`. Siguiente: F5 (esta
 
 ## Próxima acción
 
-Crear `feat/f5-states` desde `develop` cuando el usuario lo pida.
+Empezar F6 o F7 en una rama `feat/` desde `develop` cuando el usuario lo pida.
 
 ## Bloqueos y decisiones pendientes
 

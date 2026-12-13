@@ -20,6 +20,7 @@ fn main() {
             "get_monitors",
             "move_island_to_monitor",
             "get_shortcut_status",
+            "get_island_state",
         ]),
     ))
     .expect("error en tauri-build");

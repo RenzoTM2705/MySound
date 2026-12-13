@@ -66,6 +66,28 @@ pub enum Backdrop {
     Acrylic,
 }
 
+/// Movimiento de la interfaz (RNF-A11Y). `System` sigue "Efectos de animación" de Windows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum MotionPreference {
+    #[default]
+    System,
+    /// Siempre reducido: fundidos cortos, sin desplazamientos.
+    Reduced,
+}
+
+/// Animación al cambiar de canción (RF-TT).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum TrackTransition {
+    #[default]
+    Full,
+    Reduced,
+    Off,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
 #[ts(export)]
@@ -88,6 +110,10 @@ pub struct IslandSettings {
     pub collapse_seconds: u16,
     pub borderless: BorderlessBehavior,
     pub backdrop: Backdrop,
+    pub motion: MotionPreference,
+    pub track_transition: TrackTransition,
+    /// Expandir unos segundos al cambiar de canción (RF-TT; vuelve a compacta sola).
+    pub expand_on_track_change: bool,
 }
 
 impl Default for IslandSettings {
@@ -103,6 +129,9 @@ impl Default for IslandSettings {
             collapse_seconds: 5,
             borderless: BorderlessBehavior::Show,
             backdrop: Backdrop::Solid,
+            motion: MotionPreference::System,
+            track_transition: TrackTransition::Full,
+            expand_on_track_change: false,
         }
     }
 }

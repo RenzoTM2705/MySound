@@ -18,6 +18,7 @@
     "allow-set-system-volume",
     "allow-set-app-volume",
     "allow-resize-island",
-    "allow-begin-drag"
+    "allow-begin-drag",
+    "allow-get-island-state"
   ]
 }
