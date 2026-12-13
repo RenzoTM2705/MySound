@@ -498,14 +498,20 @@ struct ThemeFile {
     image: Option<String>,
 }
 
+/// Quita la marca BOM de UTF-8 que añaden algunos editores.
+pub fn strip_bom(bytes: &[u8]) -> &[u8] {
+    bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes)
+}
+
 /// Lee un `.islatheme`: tema validado e imagen (aún sin decodificar, solo con firma comprobada).
 pub fn parse_file(bytes: &[u8]) -> Result<(Theme, Option<Vec<u8>>), ThemeError> {
     if bytes.len() > MAX_FILE_BYTES {
         return Err(ThemeError::TooLarge);
     }
-    let file: ThemeFile = serde_json::from_slice(bytes).map_err(|e| ThemeError::Format {
-        detail: e.to_string(),
-    })?;
+    let file: ThemeFile =
+        serde_json::from_slice(strip_bom(bytes)).map_err(|e| ThemeError::Format {
+            detail: e.to_string(),
+        })?;
     if file.format != FORMAT {
         return Err(ThemeError::Format {
             detail: "format".into(),
@@ -623,6 +629,14 @@ pub fn base64_decode(text: &str) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn theme_files_with_a_bom_are_read() {
+        let theme = builtin("dark").unwrap();
+        let mut bytes = b"\xEF\xBB\xBF".to_vec();
+        bytes.extend(write_file(&theme, None));
+        assert_eq!(parse_file(&bytes).unwrap().0, theme);
+    }
 
     #[test]
     fn builtin_themes_are_valid_and_accessible() {

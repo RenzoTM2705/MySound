@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Messages } from "../../i18n/es";
 import type { SearchError } from "../../ipc/bindings/SearchError";
 import type { SearchService } from "../../ipc/bindings/SearchService";
-import { getSearchOptions, openSearch, setIslandFocus } from "../../ipc/commands";
+import { getSearchOptions, openSearch } from "../../ipc/commands";
 import { SearchIcon } from "./icons";
 import { searchServiceName } from "./states";
 
@@ -11,7 +11,7 @@ const MAX_QUERY = 200;
 
 /**
  * Búsqueda por traspaso (RF-SRCH-01…03, D-06): texto libre y servicio de destino; abre el buscador
- * del propio servicio. Mientras está abierto la isla acepta teclado (D-19); al cerrarse lo suelta.
+ * del propio servicio. El foco de la ventana lo gestiona `useIslandBehavior` (D-19).
  */
 export function SearchPanel(props: { onClose: () => void; t: Messages["island"] }) {
   const { onClose, t } = props;
@@ -24,7 +24,10 @@ export function SearchPanel(props: { onClose: () => void; t: Messages["island"] 
 
   useEffect(() => {
     let active = true;
-    void setIslandFocus(true).then(() => active && input.current?.focus());
+    // La ventana recibe el foco un instante después: se vuelve a enfocar el campo entonces.
+    const focusInput = () => input.current?.focus();
+    focusInput();
+    window.addEventListener("focus", focusInput, { once: true });
     getSearchOptions().then(
       (o) => {
         if (!active) return;
@@ -35,7 +38,7 @@ export function SearchPanel(props: { onClose: () => void; t: Messages["island"] 
     );
     return () => {
       active = false;
-      void setIslandFocus(false);
+      window.removeEventListener("focus", focusInput);
     };
   }, []);
 

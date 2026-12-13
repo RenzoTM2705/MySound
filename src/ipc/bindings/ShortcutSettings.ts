@@ -7,4 +7,8 @@ export type ShortcutSettings = { openSettings: string | null, toggleIsland: stri
 /**
  * Abrir la búsqueda en la isla (F8).
  */
-openSearch: string | null, };
+openSearch: string | null, 
+/**
+ * Dar el foco a la isla para usarla con el teclado (F9, RNF-A11Y).
+ */
+focusIsland: string | null, };

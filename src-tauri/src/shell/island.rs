@@ -13,7 +13,9 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 use ts_rs::TS;
 
-use crate::ipc::{FULLSCREEN_CHANGED, ISLAND_COLLAPSE, OPEN_SEARCH, SHORTCUTS_CHANGED};
+use crate::ipc::{
+    FOCUS_ISLAND, FULLSCREEN_CHANGED, ISLAND_COLLAPSE, OPEN_SEARCH, SHORTCUTS_CHANGED,
+};
 use crate::platform::desktop::{
     self, DesktopEvent, DesktopHandle, Fullscreen, FullscreenKind, RegisterError,
 };
@@ -49,6 +51,7 @@ pub struct ShortcutStatus {
     pub next: ShortcutState,
     pub previous: ShortcutState,
     pub open_search: ShortcutState,
+    pub focus_island: ShortcutState,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,16 +62,18 @@ enum Action {
     Next = 4,
     Previous = 5,
     OpenSearch = 6,
+    FocusIsland = 7,
 }
 
 impl Action {
-    const ALL: [Action; 6] = [
+    const ALL: [Action; 7] = [
         Action::OpenSettings,
         Action::ToggleIsland,
         Action::PlayPause,
         Action::Next,
         Action::Previous,
         Action::OpenSearch,
+        Action::FocusIsland,
     ];
 
     fn from_id(id: i32) -> Option<Self> {
@@ -83,6 +88,7 @@ impl Action {
             Action::Next => s.next.as_deref(),
             Action::Previous => s.previous.as_deref(),
             Action::OpenSearch => s.open_search.as_deref(),
+            Action::FocusIsland => s.focus_island.as_deref(),
         }
     }
 
@@ -94,6 +100,7 @@ impl Action {
             Action::Next => &mut status.next,
             Action::Previous => &mut status.previous,
             Action::OpenSearch => &mut status.open_search,
+            Action::FocusIsland => &mut status.focus_island,
         }
     }
 }
@@ -108,6 +115,8 @@ pub struct IslandRuntime {
     shown: AtomicBool,
     /// La isla es activable (panel de búsqueda abierto).
     focus_taken: AtomicBool,
+    /// Ventana que tenía el foco antes de que lo tomara la isla.
+    previous_foreground: Mutex<Option<isize>>,
     hwnd: OnceLock<isize>,
     desktop: OnceLock<DesktopHandle>,
     shortcuts: Mutex<(Option<ShortcutSettings>, ShortcutStatus)>,
@@ -125,6 +134,7 @@ impl Default for IslandRuntime {
             dragging: AtomicBool::new(false),
             shown: AtomicBool::new(false),
             focus_taken: AtomicBool::new(false),
+            previous_foreground: Mutex::new(None),
             hwnd: OnceLock::new(),
             desktop: OnceLock::new(),
             shortcuts: Mutex::new((None, ShortcutStatus::default())),
@@ -274,22 +284,55 @@ fn open_search_from_shortcut(app: &AppHandle) {
     }
 }
 
-/// La búsqueda necesita teclado: la isla deja de ser no activable y toma el foco mientras el
-/// panel está abierto (D-19). Al cerrarlo, o al pasar otra ventana a primer plano, vuelve a no
-/// activable.
-pub fn set_focus(app: &AppHandle, focus: bool) {
+/// La búsqueda y el uso con teclado necesitan foco: la isla deja de ser no activable y lo toma
+/// (D-19). Al soltarlo vuelve a no activable y, si `restore` y la isla sigue en primer plano,
+/// devuelve el foco a la ventana que lo tenía. Si otra ventana pasa a primer plano, se suelta
+/// sin más.
+pub fn set_focus(app: &AppHandle, focus: bool, restore: bool) {
     let Some(window) = window_host::island(app) else {
         return;
     };
-    runtime(app).focus_taken.store(focus, Ordering::Relaxed);
-    window_host::set_island_activatable(&window, focus);
+    let rt = runtime(app);
     if focus {
+        if !rt.focus_taken.swap(true, Ordering::Relaxed) {
+            let previous = window_host::foreground();
+            let own = window_host::is_foreground(&window);
+            *lock(&rt.previous_foreground) = (!own && previous != 0).then_some(previous);
+        }
+        window_host::set_island_activatable(&window, true);
         let _ = window.set_focus();
+    } else {
+        rt.focus_taken.store(false, Ordering::Relaxed);
+        let previous = lock(&rt.previous_foreground).take();
+        let own = window_host::is_foreground(&window);
+        window_host::set_island_activatable(&window, false);
+        if restore
+            && own
+            && let Some(hwnd) = previous
+        {
+            window_host::activate(hwnd);
+        }
     }
 }
 
 fn rt_focus_taken(app: &AppHandle) -> bool {
-    runtime(app).focus_taken.swap(false, Ordering::Relaxed)
+    let rt = runtime(app);
+    lock(&rt.previous_foreground).take();
+    rt.focus_taken.swap(false, Ordering::Relaxed)
+}
+
+/// Atajo de teclado: expande la isla y le da el foco para recorrerla con Tab (RNF-A11Y).
+fn focus_from_shortcut(app: &AppHandle) {
+    let settings = app.state::<AppState>().settings.get();
+    if !settings.island.visible {
+        actions::toggle_island(app);
+    } else if hidden_by_fullscreen(app, &settings) {
+        runtime(app).forced.store(true, Ordering::Relaxed);
+        refresh_visibility(app, &settings);
+    }
+    if let Some(window) = window_host::island(app) {
+        let _ = window.emit(FOCUS_ISLAND, ());
+    }
 }
 
 /// Arrastre con el bucle de movimiento del sistema (no activa la isla). Al soltar: ajuste
@@ -445,6 +488,7 @@ fn on_desktop_event(app: &AppHandle, event: DesktopEvent) {
             Some(Action::Next) => player(app, PlayerCommand::Next),
             Some(Action::Previous) => player(app, PlayerCommand::Previous),
             Some(Action::OpenSearch) => open_search_from_shortcut(app),
+            Some(Action::FocusIsland) => focus_from_shortcut(app),
             None => {}
         },
     }

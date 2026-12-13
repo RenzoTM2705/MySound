@@ -2,11 +2,11 @@
 
 ## Objetivo actual
 
-F8 (búsqueda por traspaso) terminada en la rama `feat/f8-search`. Siguiente: F9 (optimización, accesibilidad y pruebas).
+F9 (optimización, accesibilidad y pruebas) con los cambios de código hechos en la rama `feat/f9-quality`; su aprobación espera la matriz manual de `docs/QA_REPORT.md`. Siguiente: F10 (instalador, portable, actualizaciones y firma).
 
 ## Estado
 
-- Fase: F8 completada (2026-12-12). F2 a F7 fusionadas en `develop` con CI en verde.
+- Fase: F9 en curso (2026-12-12): código y mediciones hechos; faltan la matriz manual, las pruebas de extremo a extremo y la revisión QA. F2 a F8 fusionadas en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -42,6 +42,9 @@ F8 (búsqueda por traspaso) terminada en la rama `feat/f8-search`. Siguiente: F9
   - Iniciar con Windows, privacidad (borrar datos) y acerca de. Configuración v2.
 - [x] F8 búsqueda por traspaso:
   - Panel en la isla con servicio de destino, URLs en lista fija con texto codificado, Spotify Web si no hay app, aviso "Abierto en …", atajo opcional y servicio por defecto.
+- [ ] F9 optimización, accesibilidad y pruebas:
+  - Hecho: script de medición, regulador de cuadros, atajo de teclado con devolución del foco, zonas táctiles, BOM y `docs/QA_REPORT.md`.
+  - Pendiente: matriz manual, pruebas de extremo a extremo y revisión QA.
 
 ## Trabajo pendiente
 

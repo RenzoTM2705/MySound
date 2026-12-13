@@ -17,7 +17,7 @@ export function SessionList({ players, t }: { players: PlayersSnapshot; t: Messa
           <button
             type="button"
             onClick={() => void selectPlayer(null)}
-            className="rounded-full px-2 py-0.5 text-[11px] text-fg-muted hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-focus"
+            className="island-touch rounded-full px-2 py-0.5 text-[11px] text-fg-muted hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-focus"
           >
             {t.automatic}
           </button>

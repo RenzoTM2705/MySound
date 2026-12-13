@@ -14,6 +14,7 @@ export const ISLAND_STATE = "island-state";
 export const FULLSCREEN_CHANGED = "fullscreen-changed";
 export const THEME_CHANGED = "theme-changed";
 export const OPEN_SEARCH = "open-search";
+export const FOCUS_ISLAND = "focus-island";
 
 export function onSettingsChanged(handler: (snapshot: SettingsSnapshot) => void): Promise<UnlistenFn> {
   return listen<SettingsSnapshot>(SETTINGS_CHANGED, (event) => handler(event.payload));
@@ -48,4 +49,9 @@ export function onThemeChanged(handler: (theme: ActiveTheme) => void): Promise<U
 /** El atajo de búsqueda pide abrir el buscador de la isla. */
 export function onOpenSearch(handler: () => void): Promise<UnlistenFn> {
   return listen(OPEN_SEARCH, () => handler());
+}
+
+/** El atajo de uso con teclado pide expandir la isla y enfocar sus controles. */
+export function onFocusIsland(handler: () => void): Promise<UnlistenFn> {
+  return listen(FOCUS_ISLAND, () => handler());
 }

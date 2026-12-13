@@ -62,6 +62,32 @@ html.island body {
 }
 
 /*
+ * Pantallas táctiles (RNF-A11Y: objetivos de al menos 40×40 px efectivos). Los botones de la isla
+ * miden 28–32 px para caber en la compacta: se amplía su zona de toque, no su aspecto. Con ratón
+ * la zona coincide con lo que se ve.
+ */
+@media (pointer: coarse) {
+  .island-btn,
+  .island-touch {
+    position: relative;
+  }
+  .island-btn::after,
+  .island-touch::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 40px) / 2));
+  }
+  .island-range {
+    height: 32px;
+  }
+  .island-range::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+  }
+}
+
+/*
  * Movimiento (UX §5): solo `transform` y `opacity`, nada infinito salvo "conectando" (≤ 5 s).
  * `data-motion="reduced"` en la isla (ajuste propio o "Efectos de animación" de Windows): fundidos
  * de 120 ms sin desplazamientos.

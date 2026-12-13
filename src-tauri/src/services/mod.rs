@@ -2,6 +2,7 @@
 //! Nota: la carpeta prevista como `core/` se llama `services/` para no chocar con el crate `core` de Rust.
 
 pub mod geometry;
+pub mod governor;
 pub mod hotkey;
 pub mod i18n;
 pub mod island_state;

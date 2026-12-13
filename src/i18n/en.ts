@@ -250,6 +250,7 @@ export const en: Messages = {
     shortcutNext: "Next",
     shortcutPrevious: "Previous",
     shortcutOpenSearch: "Open search",
+    shortcutFocusIsland: "Use the island with the keyboard",
     search: "Search",
     searchService: "Service when opening search",
     searchServiceHint: "The island opens the service's own search with what you type; it doesn't search or play anything itself. “Automatic” uses the active player's service (YouTube Music if unknown).",

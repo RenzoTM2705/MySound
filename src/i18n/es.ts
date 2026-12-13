@@ -249,6 +249,7 @@ export const es = {
     shortcutNext: "Siguiente",
     shortcutPrevious: "Anterior",
     shortcutOpenSearch: "Abrir la búsqueda",
+    shortcutFocusIsland: "Usar la isla con el teclado",
     search: "Búsqueda",
     searchService: "Servicio al abrir la búsqueda",
     searchServiceHint: "La isla abre el buscador del propio servicio con lo que escribas; no busca ni reproduce por su cuenta. Con «Automático» se usa el del reproductor activo (YouTube Music si no se sabe).",

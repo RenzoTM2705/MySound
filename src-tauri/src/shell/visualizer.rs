@@ -2,14 +2,19 @@
 //! está en pantalla, el visualizador está activado y el reproductor elegido suena. En cualquier
 //! otro caso no hay hilo de audio ni cuadros.
 
+use std::sync::Arc;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{AppHandle, Manager};
 
 use crate::platform::audio_capture::{Capture, CaptureMethod, Source, Tuning};
+use crate::platform::power;
 use crate::providers::PlaybackStatus;
 use crate::providers::identity::identify;
+use crate::services::governor::{self, LoadTracker, Power};
 use crate::services::settings::{VisualizerSettings, VisualizerSource};
 use crate::services::spectrum::Params;
 use crate::shell::players::Players;
@@ -28,6 +33,23 @@ struct Inner {
     subscription: Option<Subscription>,
     running: Option<Running>,
     last_method: Option<CaptureMethod>,
+    /// Energía y carga vistas por el regulador (recortan los cuadros, D-33).
+    limits: Limits,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Limits {
+    power: Power,
+    busy: bool,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            power: Power::Ac,
+            busy: false,
+        }
+    }
 }
 
 struct Subscription {
@@ -45,6 +67,68 @@ struct Running {
     /// Qué se captura y para qué sesión: si cambia, se reinicia la captura.
     key: (Source, String),
     capture: Capture,
+    /// Vive lo que la captura: sin visualizador no se mide nada.
+    _governor: Governor,
+}
+
+/// Hilo que cada 2 s mira la energía y la carga del equipo y reajusta los cuadros si cambian.
+struct Governor {
+    stop: Arc<AtomicBool>,
+}
+
+impl Governor {
+    const PERIOD: Duration = Duration::from_secs(2);
+
+    fn start(app: &AppHandle) -> Self {
+        let stop = Arc::new(AtomicBool::new(false));
+        let (app, flag) = (app.clone(), stop.clone());
+        let spawned = std::thread::Builder::new()
+            .name("governor".into())
+            .spawn(move || {
+                let mut load = LoadTracker::default();
+                let mut before = power::cpu_times();
+                while !flag.load(Ordering::Relaxed) {
+                    std::thread::sleep(Self::PERIOD);
+                    if flag.load(Ordering::Relaxed) {
+                        break;
+                    }
+                    let after = power::cpu_times();
+                    if let (Some(b), Some(a)) = (before, after)
+                        && let Some(usage) = power::usage(b, a)
+                    {
+                        load.sample(usage, Instant::now());
+                    }
+                    before = after;
+                    let limits = Limits {
+                        power: power::power(),
+                        busy: load.busy(),
+                    };
+                    let state = app.state::<Visualizer>();
+                    let changed = {
+                        let mut inner = lock(&state.inner);
+                        std::mem::replace(&mut inner.limits, limits) != limits
+                    };
+                    if changed {
+                        log::info!(
+                            "visualizador: energía {:?}, equipo saturado: {}",
+                            limits.power,
+                            limits.busy
+                        );
+                        refresh(&app);
+                    }
+                }
+            });
+        if let Err(e) = spawned {
+            log::warn!("no se pudo crear el regulador del visualizador: {e}");
+        }
+        Self { stop }
+    }
+}
+
+impl Drop for Governor {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+    }
 }
 
 /// La interfaz muestra un visualizador y quiere cuadros (sustituye a la suscripción anterior).
@@ -100,7 +184,15 @@ pub fn refresh(app: &AppHandle) {
     else {
         return;
     };
-    let tuning = tuning(&settings, fps);
+    if inner.running.is_none() {
+        // Al arrancar se mira la energía enseguida; la carga necesita 10 s de muestras.
+        inner.limits = Limits {
+            power: power::power(),
+            busy: false,
+        };
+    }
+    let limits = inner.limits;
+    let tuning = tuning(&settings, governor::fps_cap(fps, limits.power, limits.busy));
     match (wanted, inner.running.as_ref()) {
         (None, _) => {
             if let Some(old) = inner.running.take() {
@@ -118,7 +210,11 @@ pub fn refresh(app: &AppHandle) {
                 // La isla pudo cerrarse: un envío fallido no es un error.
                 let _ = channel.send(InvokeResponseBody::Raw(bands));
             });
-            inner.running = Some(Running { key, capture });
+            inner.running = Some(Running {
+                key,
+                capture,
+                _governor: Governor::start(app),
+            });
         }
     }
 }
