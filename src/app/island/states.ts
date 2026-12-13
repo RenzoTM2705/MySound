@@ -35,11 +35,22 @@ export function stateText(state: IslandState, t: Messages["island"], ctx: { app:
   }
 }
 
+/** Nombre visible de un servicio de búsqueda (el aviso trae su id). */
+export function searchServiceName(id: string, t: Messages["island"]): string {
+  const names: Record<string, string> = {
+    spotify: "Spotify",
+    spotifyWeb: t.searchSpotifyWeb,
+    youtubeMusic: "YouTube Music",
+    youtube: "YouTube",
+  };
+  return names[id] ?? id;
+}
+
 /** Lo que lee Narrador: la canción mientras suena; si no, el estado (RNF-A11Y). */
 export function announcement(status: IslandStatus, session: SessionSnapshot | null, t: Messages, app: string): string {
   if (status.state === "playing" && session) {
     const title = session.title || t.island.untitled;
     return session.artist ? t.island.nowPlaying.replace("{title}", title).replace("{artist}", session.artist) : title;
   }
-  return stateText(status.state, t.island, { app, service: status.detail ?? "" });
+  return stateText(status.state, t.island, { app, service: searchServiceName(status.detail ?? "", t.island) });
 }

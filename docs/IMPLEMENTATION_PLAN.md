@@ -198,6 +198,30 @@
 - **Riesgos**: el esquema `spotify:search:` puede cambiar o no abrir la app si no está instalada → detectar y ofrecer Spotify Web.
 - **Criterios de aceptación**: búsqueda abre el servicio correcto con el texto exacto; caracteres especiales codificados.
 - **Resultado**: búsqueda útil y conforme a las políticas.
+- **Resultado (2026-12-12, rama `feat/f8-search`)**:
+  - Núcleo (`services::search`, D-06, D-32):
+    - Cuatro destinos fijos: `spotify:search:`, `https://open.spotify.com/search/`, `https://music.youtube.com/search?q=` y `https://www.youtube.com/results?search_query=`.
+    - El texto se limpia (sin caracteres de control ni espacios sobrantes; máximo 200 caracteres, sin recortar) y se codifica entero según RFC 3986. Nada de lo escrito puede cambiar el destino; una prueba intenta inyectar comillas, `&` y otra URL.
+    - Servicio de entrada: la preferencia de la configuración o, en "Automático", el del reproductor activo (Spotify → Spotify, PWA de YouTube Music → YouTube Music; si no se sabe, YouTube Music).
+    - Si `spotify:` no tiene aplicación registrada (`HKCR\spotify`), se abre Spotify Web y así lo dice la isla (riesgo de F8).
+  - `open_search(query, service)` (isla):
+    - abre con `ShellExecute` y comprueba el resultado;
+    - avisa "Abierto en …" con el aviso de F5;
+    - registra solo el servicio, nunca el texto.
+    - Además: `get_search_options` y `set_island_focus`.
+  - Foco (D-19): con el panel abierto la isla deja de ser no activable para recibir teclado. Vuelve a no activable al cerrarlo, al buscar o cuando otra ventana pasa a primer plano; su propio paso a primer plano ya no la contrae.
+  - Interfaz:
+    - botón de búsqueda en la isla expandida;
+    - panel con campo, selector de servicio (Spotify indica cuándo se abrirá la web), Enter para buscar y Esc para cerrar;
+    - errores legibles; el panel no se contrae al sacar el ratón.
+    - Atajo opcional "Abrir la búsqueda" (desactivado por defecto): muestra la isla si estaba oculta o tapada por pantalla completa y abre el panel.
+    - Configuración: sección Búsqueda con el servicio por defecto.
+  - Verificado con el release portable, sin abrir ventanas:
+    - búsqueda vacía → `empty`; más de 200 caracteres → `tooLong`; servicio desconocido → rechazado al deserializar;
+    - servicio por defecto `youtubeMusic` con Brave activo;
+    - Spotify no instalado detectado igual que en el registro.
+  - Pruebas: 148 Rust, 18 UI; clippy, fmt, lint, typecheck y cargo-deny limpios.
+  - Pendiente (prueba manual del usuario: abre el navegador o toma el foco): abrir búsquedas reales en cada servicio (también con tildes y símbolos), el panel con teclado y Narrador, el atajo y Spotify de escritorio instalado. RF-SRCH-04 (resultados en la isla) sigue en V1.x.
 
 ## F9 — Optimización, accesibilidad y pruebas (cierre)
 - **Objetivo**: cumplir todos los RNF.

@@ -13,11 +13,12 @@ import { useSettingsSnapshot } from "../../ipc/useSettings";
 import { useActiveTheme, useThemeBackground } from "../../ipc/useTheme";
 import { themeData, themeVars } from "../theme";
 import { appLabel } from "../../players/labels";
-import { ChevronIcon, GearIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, WarningIcon } from "./icons";
+import { ChevronIcon, GearIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, SearchIcon, WarningIcon } from "./icons";
 import { Swap, useMotion, type MotionMode } from "./motion";
 import { Progress } from "./Progress";
 import { SessionList } from "./SessionList";
-import { announcement, stateText } from "./states";
+import { SearchPanel } from "./SearchPanel";
+import { announcement, searchServiceName, stateText } from "./states";
 import { Artwork, RoundButton } from "./ui";
 import { useIslandBehavior } from "./useIslandBehavior";
 import { Visualizer } from "./Visualizer";
@@ -41,7 +42,7 @@ export function IslandApp() {
   const players = usePlayers();
   const status = useIslandStatus();
   const island = settings?.settings.island;
-  const { expanded, idle, expand, collapse, collapseIfIdle, peek, handlers } = useIslandBehavior(island);
+  const { expanded, searching, idle, expand, collapse, collapseIfIdle, peek, handlers } = useIslandBehavior(island);
   const motion = useMotion(island);
   const [error, setError] = useState<CommandError | null>(null);
   const root = useRef<HTMLElement>(null);
@@ -164,6 +165,13 @@ export function IslandApp() {
             <div className="min-w-0 flex-1 pt-0.5">
               <ExpandedInfo base={base} session={active} app={app} trackMode={motion.track} t={t} />
             </div>
+            <RoundButton
+              size="sm"
+              label={searching ? t.island.searchClose : t.island.search}
+              onClick={() => (searching ? expand("click") : expand("search"))}
+            >
+              <SearchIcon />
+            </RoundButton>
             <RoundButton size="sm" label={t.island.openSettings} onClick={() => void openSettings()}>
               <GearIcon />
             </RoundButton>
@@ -172,9 +180,11 @@ export function IslandApp() {
             </RoundButton>
           </header>
 
+          {searching && <SearchPanel onClose={() => expand("click")} t={t.island} />}
+
           {notice && notice.state !== "ended" && (
             <p key={notice.seq} className="anim-notice-in text-center text-xs text-fg-muted">
-              {stateText(notice.state, t.island, { app: noticeApp, service: notice.detail ?? "" })}
+              {stateText(notice.state, t.island, { app: noticeApp, service: searchServiceName(notice.detail ?? "", t.island) })}
             </p>
           )}
 
@@ -346,7 +356,7 @@ function Compact(props: {
 
   // Aviso transitorio: sustituye la fila unos segundos (no se apilan).
   if (notice) {
-    const text = stateText(notice.state, t.island, { app: noticeApp, service: notice.detail ?? "" });
+    const text = stateText(notice.state, t.island, { app: noticeApp, service: searchServiceName(notice.detail ?? "", t.island) });
     if (notice.state === "ended") {
       const cover = (
         <span className="anim-ended block">

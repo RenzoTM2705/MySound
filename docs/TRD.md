@@ -93,6 +93,14 @@ Los tipos se definen una vez en Rust y se generan a TS con `ts-rs` (D-26). Imple
 - Evento `theme-changed` (`ActiveTheme`).
 - Configuración v2: `appearance.theme`, `visualizer.themeColor`; se elimina `island.backdrop`.
 
+En F8, solo la isla:
+- `get_search_options` (`SearchOptions`: servicio de entrada y si hay app de Spotify);
+- `open_search(query, service)` (devuelve el servicio abierto de verdad o `SearchError`: `empty`, `tooLong`, `openFailed`);
+- `set_island_focus(focus)`;
+- el evento `open-search` (atajo).
+
+Ajustes nuevos: `search.service` (`auto` / `spotify` / `spotifyWeb` / `youtubeMusic` / `youtube`) y `shortcuts.openSearch`.
+
 Cada ventana solo tiene permiso para sus comandos (`capabilities/`).
 
 ## 4. Diseño de módulos

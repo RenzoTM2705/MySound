@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ts_rs::TS;
 
+use crate::services::search::SearchPreference;
 use crate::services::theme;
 
 pub const CURRENT_VERSION: u32 = 2;
@@ -150,6 +151,8 @@ pub struct ShortcutSettings {
     pub play_pause: Option<String>,
     pub next: Option<String>,
     pub previous: Option<String>,
+    /// Abrir la búsqueda en la isla (F8).
+    pub open_search: Option<String>,
 }
 
 impl Default for ShortcutSettings {
@@ -162,6 +165,8 @@ impl Default for ShortcutSettings {
             play_pause: None,
             next: None,
             previous: None,
+            // Desactivado: cualquier combinación libre puede chocar con otra app.
+            open_search: None,
         }
     }
 }
@@ -174,6 +179,7 @@ impl ShortcutSettings {
             &mut self.play_pause,
             &mut self.next,
             &mut self.previous,
+            &mut self.open_search,
         ] {
             *s = s.as_deref().and_then(crate::services::hotkey::normalize);
         }
@@ -244,6 +250,16 @@ pub struct Settings {
     pub shortcuts: ShortcutSettings,
     pub visualizer: VisualizerSettings,
     pub appearance: AppearanceSettings,
+    pub search: SearchSettings,
+}
+
+/// Búsqueda por traspaso (F8).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export)]
+pub struct SearchSettings {
+    /// Servicio elegido de entrada al abrir la búsqueda.
+    pub service: SearchPreference,
 }
 
 /// Apariencia (F7): el tema activo. Los temas viven en `themes/` (ver `shell::themes`).
@@ -385,6 +401,7 @@ impl Default for Settings {
             shortcuts: ShortcutSettings::default(),
             visualizer: VisualizerSettings::default(),
             appearance: AppearanceSettings::default(),
+            search: SearchSettings::default(),
         }
     }
 }

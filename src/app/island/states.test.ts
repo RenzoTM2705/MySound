@@ -42,3 +42,14 @@ describe("island states", () => {
     expect(announcement(detected, session("Song", "Band"), en, "Spotify")).toBe("Player detected: Spotify");
   });
 });
+
+describe("search service names", () => {
+  it("names every service and keeps unknown ids", async () => {
+    const { searchServiceName } = await import("./states");
+    const { messages } = await import("../../i18n");
+    const t = messages("es").island;
+    expect(searchServiceName("youtubeMusic", t)).toBe("YouTube Music");
+    expect(searchServiceName("spotifyWeb", t)).toBe("Spotify Web");
+    expect(searchServiceName("otro", t)).toBe("otro");
+  });
+});

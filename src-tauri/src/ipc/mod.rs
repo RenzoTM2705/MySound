@@ -16,6 +16,7 @@ use crate::providers::{CommandError, PlayerCommand};
 use crate::services::i18n::Locale;
 use crate::services::i18n::{Text, t};
 use crate::services::island_state::IslandStatus;
+use crate::services::search::{self, SearchError, SearchService};
 use crate::services::session_manager::PlayersSnapshot;
 use crate::services::settings::Settings;
 use crate::services::theme::{Theme, ThemeError};
@@ -34,6 +35,8 @@ pub const ISLAND_COLLAPSE: &str = "island-collapse";
 pub const FULLSCREEN_CHANGED: &str = "fullscreen-changed";
 /// Evento a la isla con su estado (RF-EST): base y aviso transitorio.
 pub const ISLAND_STATE: &str = "island-state";
+/// Evento a la isla: el atajo de búsqueda pide abrir el buscador.
+pub const OPEN_SEARCH: &str = "open-search";
 /// Evento a todas las ventanas con el tema activo (`ActiveTheme`).
 pub const THEME_CHANGED: &str = "theme-changed";
 /// Evento con el resultado del registro de los atajos globales.
@@ -502,4 +505,64 @@ fn remove_files(dir: &std::path::Path, matches: impl Fn(&str) -> bool) {
             let _ = std::fs::remove_file(&path);
         }
     }
+}
+
+// --- Búsqueda por traspaso (F8) ---
+
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SearchOptions {
+    /// Servicio elegido de entrada (preferencia o reproductor activo).
+    pub default_service: SearchService,
+    /// La app de Spotify está instalada (si no, "Spotify" abre Spotify Web).
+    pub spotify_app: bool,
+}
+
+#[tauri::command]
+pub fn get_search_options(app: AppHandle, players: State<'_, Players>) -> SearchOptions {
+    let pref = app.state::<AppState>().settings.get().search.service;
+    let snapshot = players.snapshot(&app);
+    let active = snapshot
+        .active_id
+        .as_ref()
+        .and_then(|id| snapshot.sessions.iter().find(|s| &s.id == id))
+        .map(|s| &s.app);
+    let spotify_app = system::protocol_registered("spotify");
+    SearchOptions {
+        default_service: search::effective(search::default_service(pref, active), spotify_app),
+        spotify_app,
+    }
+}
+
+/// Abre el buscador del servicio con el texto. Devuelve el servicio que se abrió de verdad
+/// (Spotify Web si no hay app de Spotify) y lo anuncia en la isla.
+#[tauri::command]
+pub fn open_search(
+    app: AppHandle,
+    players: State<'_, Players>,
+    query: String,
+    service: SearchService,
+) -> Result<SearchService, SearchError> {
+    let service = search::effective(service, system::protocol_registered("spotify"));
+    let target = search::target(service, &query)?;
+    if !system::shell_open(&target) {
+        log::warn!("búsqueda: Windows no pudo abrir {}", service.id());
+        return Err(SearchError::OpenFailed);
+    }
+    // El texto buscado no se registra (privacidad).
+    log::info!("búsqueda abierta en {}", service.id());
+    island::set_focus(&app, false);
+    players.notify(
+        &app,
+        crate::services::island_state::IslandState::SearchOpened,
+        Some(service.id().into()),
+    );
+    Ok(service)
+}
+
+/// La isla toma (o suelta) el foco de teclado mientras el panel de búsqueda está abierto.
+#[tauri::command]
+pub fn set_island_focus(app: AppHandle, focus: bool) {
+    island::set_focus(&app, focus);
 }
