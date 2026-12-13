@@ -256,7 +256,7 @@
 - **Riesgos**: SmartScreen sin firma Authenticode → documentar en README hasta tener firma; pérdida de la clave del updater → copia segura fuera del repo.
 - **Criterios de aceptación**: PRD §8 fila Distribución en VMs limpias.
 - **Resultado**: artefactos publicables.
-- **Estado (2026-12-13)**: implementado. Incluye instalador NSIS con ganchos, portable, updater firmado con sección en Configuración, flujo `release.yml` con borrador, checksums y logo nuevo, y el CI ya compila el instalador. Probado en local: compilación firmada con una clave desechable, artefactos, `latest.json` y la versión en la firma. Pendiente: crear la clave real (`docs/RELEASE.md` §1), las pruebas en VMs limpias y la solicitud a SignPath.
+- **Estado (2026-12-13)**: implementado. Incluye instalador NSIS con ganchos, portable, updater firmado con sección en Configuración, flujo `release.yml` con borrador, checksums y logo nuevo, y el CI ya compila el instalador. Probado en local: compilación firmada con una clave desechable, artefactos, `latest.json` y la versión en la firma. Clave real creada el 2026-12-13 (la pública ya está en `tauri.conf.json`). Pendiente: los secretos en GitHub, las pruebas en VMs limpias y la solicitud a SignPath.
 
 ## F11 — Publicación V1
 - **Objetivo**: lanzamiento en GitHub.
