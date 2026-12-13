@@ -10,7 +10,11 @@ export type Theme = { schemaVersion: number, name: string, author: string, base:
 /**
  * Opacidad del fondo de la isla en % (40–100).
  */
-surfaceOpacity: number, blur: ThemeBlur, 
+surfaceOpacity: number, 
+/**
+ * Sin efecto desde D-37 (se conserva por compatibilidad del formato).
+ */
+blur: ThemeBlur, 
 /**
  * Radio de las esquinas de la isla expandida en px (8–28). La compacta siempre es cápsula.
  */

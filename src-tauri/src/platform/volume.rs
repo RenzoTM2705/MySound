@@ -9,8 +9,9 @@ use ts_rs::TS;
 use windows::Win32::Foundation::{CloseHandle, MAX_PATH};
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{
-    AudioSessionStateExpired, IAudioSessionControl2, IAudioSessionManager2, IMMDevice,
-    IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator, eMultimedia, eRender,
+    AudioSessionStateActive, AudioSessionStateExpired, IAudioSessionControl2,
+    IAudioSessionManager2, IMMDevice, IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator,
+    eMultimedia, eRender,
 };
 use windows::Win32::System::Com::{
     CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
@@ -210,6 +211,46 @@ pub fn app_sessions(device: &IMMDevice, target: &ProcessMatch) -> Vec<ISimpleAud
         log::debug!("no se pudieron enumerar las sesiones de audio: {e}");
     }
     found
+}
+
+/// Procesos de la aplicación con una sesión de audio en el dispositivo, primero los que están
+/// sonando ahora (los inactivos quedan de antes y siguen siendo del reproductor).
+pub fn audio_pids(target: &ProcessMatch) -> Vec<u32> {
+    if *target == ProcessMatch::Unknown {
+        return Vec::new();
+    }
+    let mut active = Vec::new();
+    let mut inactive = Vec::new();
+    let result: windows::core::Result<()> = (|| unsafe {
+        let device = default_device()?;
+        let manager: IAudioSessionManager2 = device.Activate(CLSCTX_ALL, None)?;
+        let sessions = manager.GetSessionEnumerator()?;
+        for i in 0..sessions.GetCount()? {
+            let control = sessions.GetSession(i)?;
+            let state = control.GetState()?;
+            if state == AudioSessionStateExpired {
+                continue;
+            }
+            let Ok(control2) = control.cast::<IAudioSessionControl2>() else {
+                continue;
+            };
+            let pid = control2.GetProcessId().unwrap_or(0);
+            if pid == 0 || !process_path(pid).is_some_and(|p| matches(target, &p)) {
+                continue;
+            }
+            if state == AudioSessionStateActive {
+                active.push(pid);
+            } else {
+                inactive.push(pid);
+            }
+        }
+        Ok(())
+    })();
+    if let Err(e) = result {
+        log::debug!("no se pudieron enumerar las sesiones de audio: {e}");
+    }
+    active.extend(inactive);
+    active
 }
 
 pub fn process_path(pid: u32) -> Option<String> {

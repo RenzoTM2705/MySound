@@ -18,7 +18,7 @@ use crate::ipc::THEME_CHANGED;
 use crate::platform::image;
 use crate::services::theme::{
     self, BUILTIN_IDS, BackgroundFit, DEFAULT_THEME, MAX_THEME_BYTES, Theme, ThemeBackground,
-    ThemeBlur, ThemeError,
+    ThemeError,
 };
 use crate::shell::{AppState, actions, island};
 
@@ -217,10 +217,6 @@ pub fn list(app: &AppHandle) -> Vec<ThemeEntry> {
 
 pub fn active(app: &AppHandle) -> ActiveTheme {
     lock(&app.state::<Themes>().active).clone()
-}
-
-pub fn blur(app: &AppHandle) -> ThemeBlur {
-    lock(&app.state::<Themes>().active).theme.blur
 }
 
 /// Vuelve a resolver el tema activo; si cambió, avisa a las ventanas y recoloca la isla.

@@ -18,10 +18,19 @@ export function Progress(props: {
   const { timeline, playing, canSeek, onSeek, t } = props;
   const now = useNow(playing && timeline !== null);
   const [drag, setDrag] = useState<number | null>(null);
+  /**
+   * Salto pedido desde la isla: se muestra enseguida, sin esperar a que el reproductor informe la
+   * nueva posición (algunos tardan o no avisan). Vale hasta que llega otra línea de tiempo.
+   */
+  const [pending, setPending] = useState<{ positionMs: number; at: number; base: Timeline } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const onSeekRef = useRef(onSeek);
+  const timelineRef = useRef(timeline);
+  /** El usuario movió la barra desde la última confirmación. */
+  const moved = useRef(false);
   useEffect(() => {
     onSeekRef.current = onSeek;
+    timelineRef.current = timeline;
   });
 
   // `change` nativo: se dispara una sola vez al soltar (ratón) o al cambiar con teclado.
@@ -30,18 +39,39 @@ export function Progress(props: {
   useEffect(() => {
     const el = input.current;
     if (!el) return;
+    // En la isla (ventana no activable) el `change` de soltar no siempre llega: también se confirma
+    // al soltar el puntero, una sola vez por valor.
+    let last: { value: number; at: number } | null = null;
     const commit = () => {
-      onSeekRef.current(Number(el.value));
+      const positionMs = Number(el.value);
+      const t = Date.now();
+      if (!moved.current || (last && last.value === positionMs && t - last.at < 500)) return;
+      moved.current = false;
+      last = { value: positionMs, at: t };
+      onSeekRef.current(positionMs);
       setDrag(null);
+      setPending(timelineRef.current ? { positionMs, at: Date.now(), base: timelineRef.current } : null);
     };
     el.addEventListener("change", commit);
-    return () => el.removeEventListener("change", commit);
+    el.addEventListener("pointerup", commit);
+    return () => {
+      el.removeEventListener("change", commit);
+      el.removeEventListener("pointerup", commit);
+    };
   }, [hasTimeline]);
 
   if (!timeline) {
     return <p className="text-xs text-fg-muted">{t.noTimeline}</p>;
   }
-  const position = drag ?? positionAt(timeline, playing, now);
+  const anchored =
+    pending && pending.base === timeline
+      ? positionAt(
+          { ...timeline, positionMs: pending.positionMs, updatedAtMs: pending.at },
+          playing,
+          Math.max(now, pending.at),
+        )
+      : positionAt(timeline, playing, now);
+  const position = drag ?? anchored;
 
   return (
     <div className="flex items-center gap-2 text-[11px] tabular-nums text-fg-muted">
@@ -57,7 +87,10 @@ export function Progress(props: {
         aria-label={canSeek ? t.progress : `${t.progress}. ${t.noSeek}`}
         aria-valuetext={`${formatTime(position)} / ${formatTime(timeline.durationMs)}`}
         title={canSeek ? undefined : t.noSeek}
-        onChange={(e) => setDrag(Number(e.target.value))}
+        onChange={(e) => {
+          moved.current = true;
+          setDrag(Number(e.target.value));
+        }}
         onClick={(e) => e.stopPropagation()}
         className="island-range min-w-0 flex-1"
       />

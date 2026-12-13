@@ -144,7 +144,8 @@ impl Tracked {
 
     fn refresh(&mut self, part: Part) {
         let result = match part {
-            Part::Media => self.read_media(),
+            // Otra pestaña u otro vídeo del mismo navegador puede no enviar su propia posición.
+            Part::Media => self.read_media().and_then(|()| self.read_timeline()),
             Part::Playback => self.read_playback(),
             Part::Timeline => self.read_timeline(),
         };
@@ -165,21 +166,25 @@ impl Tracked {
             .unwrap_or_default();
         let thumbnail = props.Thumbnail().ok();
 
+        // La portada se relee en cada cambio: un navegador con varios vídeos cambia el título y la
+        // miniatura en eventos distintos, y guardarla por título dejaba la de otro vídeo.
+        let artwork = thumbnail.as_ref().and_then(|t| match read_artwork(t) {
+            Ok(data) => Some(data),
+            Err(e) => {
+                log::debug!("portada no disponible en {}: {e}", self.snapshot.id);
+                None
+            }
+        });
+        // Sin miniatura nueva para la misma canción, se conserva la anterior (llega tarde a veces).
         let key = (title.clone(), artist.clone());
-        let new_track = self.artwork_key.as_ref() != Some(&key);
-        let late_artwork = self.artwork.is_none() && thumbnail.is_some();
-        if new_track || late_artwork {
-            self.artwork = thumbnail.as_ref().and_then(|t| match read_artwork(t) {
-                Ok(data) => Some(data),
-                Err(e) => {
-                    log::debug!("portada no disponible en {}: {e}", self.snapshot.id);
-                    None
-                }
-            });
-            self.artwork_key = Some(key);
+        let same_track = self.artwork_key.as_ref() == Some(&key);
+        let keep_previous = artwork.is_none() && same_track;
+        if !keep_previous && artwork != self.artwork {
+            self.artwork = artwork;
             self.snapshot.artwork_version = self.snapshot.artwork_version.wrapping_add(1);
             self.snapshot.has_artwork = self.artwork.is_some();
         }
+        self.artwork_key = Some(key);
         self.snapshot.album = clean_album(&album, &title);
         self.snapshot.title = title;
         self.snapshot.artist = artist;
@@ -381,6 +386,10 @@ where
                         .get(&id)
                         .ok_or(CommandError::NotFound)
                         .and_then(|t| t.execute(command));
+                    // Algunos reproductores no avisan de la nueva posición tras un salto: se relee.
+                    if result.is_ok() && matches!(command, PlayerCommand::Seek { .. }) {
+                        reread_later(&tx, id.clone(), Part::Timeline);
+                    }
                     let _ = reply.send(result);
                 }
                 Msg::Artwork(id, reply) => {
@@ -409,6 +418,20 @@ where
                 .map(|t| ProviderEvent::Upsert(Box::new(t.snapshot.clone()))),
         );
         dispatch(events, &mut deadline);
+    }
+}
+
+/// Pide releer una parte de la sesión dentro de un momento.
+fn reread_later(tx: &Sender<Msg>, id: String, part: Part) {
+    let tx = tx.clone();
+    let spawned = std::thread::Builder::new()
+        .name("relectura".into())
+        .spawn(move || {
+            std::thread::sleep(Duration::from_millis(400));
+            let _ = tx.send(Msg::Changed(id, part));
+        });
+    if let Err(e) = spawned {
+        log::debug!("no se pudo programar la relectura: {e}");
     }
 }
 

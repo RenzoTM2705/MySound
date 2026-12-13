@@ -154,6 +154,11 @@ pub async fn check(app: &AppHandle) -> UpdateInfo {
             log::info!("actualizaciones: al día");
             UpdateStatus::UpToDate
         }
+        // Sin ninguna versión publicada todavía no hay `latest.json` (404): no es un fallo.
+        Err(tauri_plugin_updater::Error::ReleaseNotFound) => {
+            log::info!("actualizaciones: aún no hay versiones publicadas");
+            UpdateStatus::UpToDate
+        }
         Err(e) => {
             log::warn!("actualizaciones: no se pudo comprobar: {e}");
             UpdateStatus::Failed {

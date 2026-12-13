@@ -17,7 +17,6 @@ use tauri::{
 use crate::services::geometry::{self, FRACTION, Rect};
 use crate::services::i18n::{Locale, Text, t};
 use crate::services::settings::{IslandPosition, IslandSettings};
-use crate::services::theme::ThemeBlur;
 
 pub const ISLAND: &str = "island";
 pub const SETTINGS: &str = "settings";
@@ -119,8 +118,21 @@ pub fn island(app: &AppHandle) -> Option<WebviewWindow> {
 pub fn set_island_visible(window: &WebviewWindow, visible: bool) {
     if visible {
         show_without_activating(window);
-    } else if let Err(e) = window.hide() {
-        log::warn!("no se pudo ocultar la isla: {e}");
+        return;
+    }
+    // Se oculta por la misma vía con la que se muestra: Tauri no sabe que la ventana se mostró
+    // con `ShowWindow` y su `hide` podía no hacer nada.
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, ShowWindow};
+    match window.hwnd() {
+        Ok(raw) => unsafe {
+            let _ = ShowWindow(HWND(raw.0 as _), SW_HIDE);
+        },
+        Err(_) => {
+            if let Err(e) = window.hide() {
+                log::warn!("no se pudo ocultar la isla: {e}");
+            }
+        }
     }
 }
 
@@ -162,7 +174,7 @@ fn work_rect(m: &Monitor) -> Rect {
 }
 
 /// Coloca la isla según la configuración y el tamaño de su contenido.
-pub fn layout(window: &WebviewWindow, island: &IslandSettings, blur: ThemeBlur, content: Content) {
+pub fn layout(window: &WebviewWindow, island: &IslandSettings, content: Content) {
     let result = (|| -> tauri::Result<()> {
         let Some(monitor) = target_monitor(window, island.position.as_ref()) else {
             return Ok(());
@@ -184,7 +196,6 @@ pub fn layout(window: &WebviewWindow, island: &IslandSettings, blur: ThemeBlur, 
             r.y.round() as i32,
         ))?;
         window.set_size(PhysicalSize::new(r.w.round() as u32, r.h.round() as u32))?;
-        apply_shape(window, blur, r.w, r.h, content.radius * scale);
         Ok(())
     })();
     if let Err(e) = result {
@@ -193,7 +204,8 @@ pub fn layout(window: &WebviewWindow, island: &IslandSettings, blur: ThemeBlur, 
 }
 
 /// Tras arrastrar: ajuste magnético en el monitor donde quedó el centro y posición a guardar.
-pub fn settle_after_drag(window: &WebviewWindow) -> Option<IslandPosition> {
+/// La posición es la de la isla compacta aunque se arrastre expandida (`scale_pct`: su escala).
+pub fn settle_after_drag(window: &WebviewWindow, scale_pct: u16) -> Option<IslandPosition> {
     let pos = window.outer_position().ok()?;
     let size = window.outer_size().ok()?;
     let rect = Rect {
@@ -210,7 +222,8 @@ pub fn settle_after_drag(window: &WebviewWindow) -> Option<IslandPosition> {
         .or_else(|| window.current_monitor().ok().flatten())?;
     let work = work_rect(&monitor);
     let snapped = geometry::snap(work, rect, monitor.scale_factor());
-    let (x, y) = geometry::to_fractions(work, snapped);
+    let compact_h = COMPACT_SIZE.1 * scale_pct as f64 / 100.0 * monitor.scale_factor();
+    let (x, y) = geometry::to_fractions(work, geometry::compact_within(work, snapped, compact_h));
     Some(IslandPosition {
         monitor: monitor.name()?.clone(),
         x,
@@ -346,57 +359,6 @@ fn apply_island_styles(window: &WebviewWindow) {
             0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED,
         );
-    }
-}
-
-/// Fondo del sistema y forma de la ventana (R-13).
-///
-/// El tipo de fondo lo decide el tema activo (`blur`).
-///
-/// - `None`: sin efecto de DWM ni región; la interfaz pinta el fondo con esquinas suavizadas.
-/// - `Acrylic`: desenfoque del sistema (`DWMSBT_TRANSIENTWINDOW`, Windows 11 22H2+). DWM lo pinta en
-///   todo el rectángulo, así que se recorta con una región redondeada del radio de la interfaz.
-///   En sistemas sin soporte (Windows 10) la llamada falla y queda el fondo sólido.
-fn apply_shape(window: &WebviewWindow, backdrop: ThemeBlur, w: f64, h: f64, radius: f64) {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::Graphics::Dwm::{
-        DWM_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
-        DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
-    };
-    use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, HRGN, SetWindowRgn};
-    use windows::Win32::UI::Controls::MARGINS;
-
-    let Ok(raw) = window.hwnd() else {
-        return;
-    };
-    let hwnd = HWND(raw.0 as _);
-    unsafe {
-        let (kind, margin) = match backdrop {
-            ThemeBlur::None => (DWMSBT_NONE, 0),
-            ThemeBlur::Acrylic => (DWMSBT_TRANSIENTWINDOW, -1),
-        };
-        let applied = DwmSetWindowAttribute(
-            hwnd,
-            DWMWA_SYSTEMBACKDROP_TYPE,
-            &kind as *const DWM_SYSTEMBACKDROP_TYPE as *const _,
-            size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
-        )
-        .is_ok();
-        let m = MARGINS {
-            cxLeftWidth: margin,
-            cxRightWidth: margin,
-            cyTopHeight: margin,
-            cyBottomHeight: margin,
-        };
-        let _ = DwmExtendFrameIntoClientArea(hwnd, &m);
-        if backdrop == ThemeBlur::Acrylic && applied {
-            let d = (radius * 2.0).round() as i32;
-            let region = CreateRoundRectRgn(0, 0, w.round() as i32 + 1, h.round() as i32 + 1, d, d);
-            // La ventana pasa a ser dueña de la región: no se libera aquí.
-            let _ = SetWindowRgn(hwnd, Some(region), true);
-        } else {
-            let _ = SetWindowRgn(hwnd, Some(HRGN::default()), true);
-        }
     }
 }
 

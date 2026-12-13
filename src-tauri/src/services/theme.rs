@@ -40,7 +40,8 @@ pub enum ThemeBase {
 #[ts(export)]
 pub enum ThemeBlur {
     None,
-    /// Desenfoque del sistema (Windows 11 22H2 o posterior; en otros, translúcido sin desenfoque).
+    /// Antiguo desenfoque del sistema. Se acepta para no romper archivos de tema existentes, pero
+    /// no se aplica: Windows no lo recorta a la forma de cápsula (D-37).
     Acrylic,
 }
 
@@ -110,6 +111,7 @@ pub struct Theme {
     pub colors: ThemeColors,
     /// Opacidad del fondo de la isla en % (40–100).
     pub surface_opacity: u8,
+    /// Sin efecto desde D-37 (se conserva por compatibilidad del formato).
     pub blur: ThemeBlur,
     /// Radio de las esquinas de la isla expandida en px (8–28). La compacta siempre es cápsula.
     pub radius: u8,
@@ -177,7 +179,7 @@ pub enum ThemeError {
 }
 
 /// Temas incluidos, en el orden de la interfaz. `Custom` es cualquier copia editable de uno.
-pub const BUILTIN_IDS: [&str; 6] = ["dark", "light", "midnight", "snow", "aurora", "glass"];
+pub const BUILTIN_IDS: [&str; 5] = ["dark", "light", "midnight", "snow", "aurora"];
 pub const DEFAULT_THEME: &str = "dark";
 
 #[allow(clippy::too_many_arguments)]
@@ -220,7 +222,7 @@ fn make(
 pub fn builtin(id: &str) -> Option<Theme> {
     use ButtonStyle::{Filled, Ghost};
     use ThemeBase::{Dark, Light};
-    use ThemeBlur::{Acrylic, None as Solid};
+    use ThemeBlur::None as Solid;
     Some(match id {
         "dark" => make(
             "Oscuro",
@@ -275,17 +277,6 @@ pub fn builtin(id: &str) -> Option<Theme> {
             Some("#a78bfa"),
             94,
             Solid,
-            Ghost,
-        ),
-        "glass" => make(
-            "Glass",
-            Dark,
-            [
-                "#1c1c1c", "#2a2a2a", "#ffffff", "#d4d4d4", "#7dd3fc", "#fcd34d", "#ffffff",
-            ],
-            None,
-            55,
-            Acrylic,
             Ghost,
         ),
         _ => return None,

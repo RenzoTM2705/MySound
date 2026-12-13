@@ -353,16 +353,43 @@ fn root_pid(target: &ProcessMatch) -> Option<u32> {
     if *target == ProcessMatch::Unknown {
         return None;
     }
-    let processes = processes();
-    let matching: Vec<(u32, u32)> = processes
-        .iter()
-        .copied()
+    let matching: Vec<(u32, u32)> = processes()
+        .into_iter()
         .filter(|&(pid, _)| volume::process_path(pid).is_some_and(|p| volume::matches(target, &p)))
         .collect();
-    matching
+    pick_root(&matching, &volume::audio_pids(target))
+}
+
+/// Raíz del árbol que hace sonar el audio. Una app de Microsoft Store puede tener varios procesos
+/// raíz en su paquete (Spotify: la app y su widget); tomar el primero capturaba a veces uno mudo.
+/// Por eso manda la raíz de un proceso con sesión de audio y, sin ninguna, la primera raíz.
+fn pick_root(matching: &[(u32, u32)], audio: &[u32]) -> Option<u32> {
+    let parent_of = |pid: u32| {
+        matching
+            .iter()
+            .find(|(p, _)| *p == pid)
+            .map(|&(_, parent)| parent)
+    };
+    let root_of = |mut pid: u32| {
+        // Sube mientras el padre sea de la misma app (con tope por si hubiera un ciclo de PID).
+        for _ in 0..64 {
+            match parent_of(pid) {
+                Some(parent) if parent != pid && parent_of(parent).is_some() => pid = parent,
+                _ => break,
+            }
+        }
+        pid
+    };
+    audio
         .iter()
-        .find(|(_, parent)| !matching.iter().any(|(pid, _)| pid == parent))
-        .map(|&(pid, _)| pid)
+        .find(|pid| parent_of(**pid).is_some())
+        .map(|&pid| root_of(pid))
+        .or_else(|| {
+            matching
+                .iter()
+                .find(|(_, parent)| !matching.iter().any(|(pid, _)| pid == parent))
+                .map(|&(pid, _)| pid)
+        })
 }
 
 /// (pid, pid del padre) de todos los procesos.
@@ -547,4 +574,19 @@ impl Drop for Event {
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn root_follows_the_process_that_plays_audio() {
+        // 10 = widget de la app (raíz sin audio); 20 = app principal; 21 = su proceso de audio.
+        let matching = [(10, 1), (20, 2), (21, 20)];
+        assert_eq!(pick_root(&matching, &[21]), Some(20));
+        assert_eq!(pick_root(&matching, &[]), Some(10));
+        // Un PID de audio ajeno a la app se ignora.
+        assert_eq!(pick_root(&matching, &[99]), Some(10));
+    }
 }

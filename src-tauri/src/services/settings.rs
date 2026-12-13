@@ -22,7 +22,7 @@ use ts_rs::TS;
 use crate::services::search::SearchPreference;
 use crate::services::theme;
 
-pub const CURRENT_VERSION: u32 = 2;
+pub const CURRENT_VERSION: u32 = 3;
 const FILE_NAME: &str = "settings.json";
 const BACKUP_NAME: &str = "settings.backup.json";
 
@@ -287,7 +287,7 @@ pub struct SearchSettings {
 #[serde(rename_all = "camelCase", default)]
 #[ts(export)]
 pub struct AppearanceSettings {
-    /// Id de un tema incluido (`dark`, `glass`…) o de uno del usuario (`u-…`).
+    /// Id de un tema incluido (`dark`, `aurora`…) o de uno del usuario (`u-…`).
     pub theme: String,
 }
 
@@ -583,6 +583,7 @@ fn migrate(mut value: Value, from: u32) -> Value {
         value = match version {
             0 => v0_to_v1(value),
             1 => v1_to_v2(value),
+            2 => v2_to_v3(value),
             _ => value,
         };
     }
@@ -617,6 +618,16 @@ fn v1_to_v2(mut value: Value) -> Value {
             .and_then(Value::as_str)
             .is_some_and(|c| !c.eq_ignore_ascii_case("#ffffff"));
         vis.entry("themeColor").or_insert((!custom).into());
+    }
+    value
+}
+
+/// v3: el tema Glass se retira (D-37); quien lo usaba pasa al tema predeterminado.
+fn v2_to_v3(mut value: Value) -> Value {
+    if let Some(appearance) = value.get_mut("appearance").and_then(Value::as_object_mut)
+        && appearance.get("theme").is_some_and(|t| t == "glass")
+    {
+        appearance.insert("theme".into(), theme::DEFAULT_THEME.into());
     }
     value
 }
@@ -733,7 +744,7 @@ mod tests {
         let d = dir();
         fs::write(
             d.path().join(FILE_NAME),
-            r#"{"version":2,"language":"en","futuro":true}"#,
+            r#"{"version":3,"language":"en","futuro":true}"#,
         )
         .unwrap();
         let (store, outcome) = SettingsStore::load(d.path()).unwrap();
@@ -810,6 +821,29 @@ mod tests {
     }
 
     #[test]
+    fn v2_glass_theme_moves_to_the_default() {
+        let d = dir();
+        fs::write(
+            d.path().join(FILE_NAME),
+            r#"{"version":2,"appearance":{"theme":"glass"}}"#,
+        )
+        .unwrap();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(store.get().appearance.theme, theme::DEFAULT_THEME);
+        assert_eq!(read(d.path())["version"], CURRENT_VERSION);
+
+        // Otros temas no cambian.
+        let d = dir();
+        fs::write(
+            d.path().join(FILE_NAME),
+            r#"{"version":2,"appearance":{"theme":"aurora"}}"#,
+        )
+        .unwrap();
+        let (store, _) = SettingsStore::load(d.path()).unwrap();
+        assert_eq!(store.get().appearance.theme, "aurora");
+    }
+
+    #[test]
     fn v1_backdrop_and_visualizer_color_migrate_to_themes() {
         let d = dir();
         fs::write(
@@ -819,7 +853,8 @@ mod tests {
         .unwrap();
         let (store, _) = SettingsStore::load(d.path()).unwrap();
         let s = store.get();
-        assert_eq!(s.appearance.theme, "glass");
+        // v1 → v2 lo llevaba a Glass; v2 → v3 lo retira (D-37).
+        assert_eq!(s.appearance.theme, theme::DEFAULT_THEME);
         assert_eq!(s.island.scale, 120);
         assert!(!s.visualizer.theme_color);
         assert_eq!(s.visualizer.color, "#ff0000");
@@ -871,7 +906,7 @@ mod tests {
     #[test]
     fn files_without_players_section_get_defaults() {
         let d = dir();
-        fs::write(d.path().join(FILE_NAME), r#"{"version":2,"language":"es"}"#).unwrap();
+        fs::write(d.path().join(FILE_NAME), r#"{"version":3,"language":"es"}"#).unwrap();
         let (store, outcome) = SettingsStore::load(d.path()).unwrap();
         assert_eq!(outcome, LoadOutcome::Loaded);
         assert_eq!(store.get().players, PlayerSettings::default());

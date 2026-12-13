@@ -255,11 +255,26 @@ pub fn shell_open(target: &str) -> bool {
     result.0 as isize > 32
 }
 
-/// Hay una aplicación registrada para el protocolo (por ejemplo `spotify:`).
+/// Hay una aplicación registrada para el protocolo (por ejemplo `spotify:`). Se pregunta a Windows
+/// por su gestor: una app de Microsoft Store (Spotify de la tienda) no tiene `shell\open\command`.
 pub fn protocol_registered(scheme: &str) -> bool {
-    use windows::Win32::System::Registry::{HKEY_CLASSES_ROOT, RRF_RT_ANY};
-    let key = HSTRING::from(format!("{scheme}\\shell\\open\\command"));
-    unsafe { RegGetValueW(HKEY_CLASSES_ROOT, &key, None, RRF_RT_ANY, None, None, None).is_ok() }
+    use windows::Win32::UI::Shell::{
+        ASSOCF_IS_PROTOCOL, ASSOCSTR_FRIENDLYAPPNAME, AssocQueryStringW,
+    };
+    let scheme = HSTRING::from(scheme);
+    let mut buffer = [0u16; 256];
+    let mut len = buffer.len() as u32;
+    unsafe {
+        AssocQueryStringW(
+            ASSOCF_IS_PROTOCOL,
+            ASSOCSTR_FRIENDLYAPPNAME,
+            &scheme,
+            None,
+            Some(windows::core::PWSTR(buffer.as_mut_ptr())),
+            &mut len,
+        )
+        .is_ok()
+    }
 }
 
 #[cfg(test)]
