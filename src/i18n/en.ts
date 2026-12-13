@@ -253,6 +253,8 @@ export const en: Messages = {
     about: "About",
     aboutLicense: "Free software under the MIT license. No ads or telemetry.",
     aboutRepository: "View the project on GitHub",
+    aboutThirdParty: "Third-party licenses",
+    aboutThirdPartyLoading: "Loading…",
     shortcuts: "Keyboard shortcuts",
     shortcutsHint: "They work across Windows. If another app already uses a combination, it isn't registered and you're told here.",
     shortcutOpenSettings: "Open settings",

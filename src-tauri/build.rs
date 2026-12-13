@@ -48,6 +48,7 @@ fn main() {
             "check_for_update",
             "install_update",
             "open_release_page",
+            "third_party_licenses",
         ]),
     ))
     .expect("error en tauri-build");

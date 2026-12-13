@@ -102,6 +102,7 @@ pub fn run() {
             ipc::check_for_update,
             ipc::install_update,
             ipc::open_release_page,
+            ipc::third_party_licenses,
         ])
         .setup(move |app| {
             // Un fallo interno queda en el registro (en release no hay consola donde verlo).

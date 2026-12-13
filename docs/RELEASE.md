@@ -28,14 +28,17 @@ Sin clave pública la app no busca actualizaciones (Configuración → Actualiza
 
 ## 2. Publicar
 
-1. En `develop`, subir la versión en `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y `package.json`.
+1. En `develop`:
+   - subir la versión en `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y `package.json`;
+   - en `CHANGELOG.md`, poner la fecha a la sección de la versión (será la nota de la release; sin ella el flujo falla);
+   - si cambiaron las dependencias, regenerar `THIRD_PARTY_LICENSES.txt` (`node tools/third-party-licenses.mjs`; el CI lo comprueba).
 2. Crear y subir la etiqueta: `git tag v0.2.0` y `git push origin v0.2.0`.
 3. El flujo **Release** comprueba que la etiqueta coincide con la versión y que existen la clave pública y el secreto. Después compila el instalador firmado y crea un **borrador** de release con:
    - `MySound_<v>_x64-setup.exe` y su `.sig`;
-   - `MySound_<v>_x64-portable.zip` (el ejecutable con el marcador `portable`);
+   - `MySound_<v>_x64-portable.zip` (el ejecutable con el marcador `portable`, `LICENSE` y `THIRD_PARTY_LICENSES.txt`);
    - `latest.json` (lo que consulta el updater);
    - `SHA256SUMS.txt`.
-4. Revisar el borrador, escribir las notas y publicarlo. Las apps instaladas lo verán en su siguiente comprobación (al arrancar y una vez al día).
+4. Revisar el borrador (las notas salen de `CHANGELOG.md`) y publicarlo. Las apps instaladas lo verán en su siguiente comprobación (al arrancar y una vez al día).
 
 `latest.json` apunta a `releases/latest/download/`: solo cuenta la última release publicada, nunca un borrador ni una prerelease.
 

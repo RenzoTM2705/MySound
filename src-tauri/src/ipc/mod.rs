@@ -595,3 +595,9 @@ pub async fn install_update(app: AppHandle) -> Result<(), String> {
 pub fn open_release_page() {
     updates::open_release_page();
 }
+
+/// Licencias de las dependencias incluidas (generado por `tools/third-party-licenses.mjs`).
+#[tauri::command]
+pub fn third_party_licenses() -> &'static str {
+    include_str!("../../../THIRD_PARTY_LICENSES.txt")
+}
