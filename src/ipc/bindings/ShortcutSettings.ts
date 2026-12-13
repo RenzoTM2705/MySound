@@ -3,4 +3,8 @@
 /**
  * Atajos globales (RF-KEY) como texto `"Ctrl+Alt+A"`; `None` = desactivado.
  */
-export type ShortcutSettings = { openSettings: string | null, toggleIsland: string | null, playPause: string | null, next: string | null, previous: string | null, };
+export type ShortcutSettings = { openSettings: string | null, toggleIsland: string | null, playPause: string | null, next: string | null, previous: string | null, 
+/**
+ * Abrir la búsqueda en la isla (F8).
+ */
+openSearch: string | null, };

@@ -47,3 +47,8 @@ export const WarningIcon = ({ className = "size-4" }: IconProps) => (
     <path d="M12 9v4M12 17h.01" />
   </svg>
 );
+export const SearchIcon = ({ className = "size-4" }: IconProps) => (
+  <svg {...base} className={className}>
+    <path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.25A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" />
+  </svg>
+);

@@ -41,6 +41,9 @@ fn main() {
             "open_data_folder",
             "open_repository",
             "delete_data",
+            "get_search_options",
+            "open_search",
+            "set_island_focus",
         ]),
     ))
     .expect("error en tauri-build");

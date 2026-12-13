@@ -23,6 +23,9 @@
     "allow-start-visualizer",
     "allow-stop-visualizer",
     "allow-get-theme",
-    "allow-get-theme-background"
+    "allow-get-theme-background",
+    "allow-get-search-options",
+    "allow-open-search",
+    "allow-set-island-focus"
   ]
 }

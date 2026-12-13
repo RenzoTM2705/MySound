@@ -93,6 +93,9 @@ pub fn run() {
             ipc::open_data_folder,
             ipc::open_repository,
             ipc::delete_data,
+            ipc::get_search_options,
+            ipc::open_search,
+            ipc::set_island_focus,
         ])
         .setup(move |app| {
             let handle = app.handle();

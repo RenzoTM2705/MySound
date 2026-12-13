@@ -4,6 +4,8 @@ import type { ActiveTheme } from "./bindings/ActiveTheme";
 import type { AppInfo } from "./bindings/AppInfo";
 import type { Autostart } from "./bindings/Autostart";
 import type { DataInfo } from "./bindings/DataInfo";
+import type { SearchOptions } from "./bindings/SearchOptions";
+import type { SearchService } from "./bindings/SearchService";
 import type { Theme } from "./bindings/Theme";
 import type { ThemeEntry } from "./bindings/ThemeEntry";
 import type { IslandStatus } from "./bindings/IslandStatus";
@@ -77,3 +79,10 @@ export const getDataInfo = () => invoke<DataInfo>("get_data_info");
 export const openDataFolder = () => invoke<void>("open_data_folder");
 export const openRepository = () => invoke<void>("open_repository");
 export const deleteData = () => invoke<SettingsSnapshot>("delete_data");
+
+// Búsqueda por traspaso (F8). `openSearch` rechaza con un `SearchError`.
+export const getSearchOptions = () => invoke<SearchOptions>("get_search_options");
+/** Devuelve el servicio abierto de verdad (Spotify Web si no hay app de Spotify). */
+export const openSearch = (query: string, service: SearchService) =>
+  invoke<SearchService>("open_search", { query, service });
+export const setIslandFocus = (focus: boolean) => invoke<void>("set_island_focus", { focus });

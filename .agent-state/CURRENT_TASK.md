@@ -2,11 +2,11 @@
 
 ## Objetivo actual
 
-F7 (configuración y temas) terminada en la rama `feat/f7-themes`. Siguiente: F8 (búsqueda por traspaso).
+F8 (búsqueda por traspaso) terminada en la rama `feat/f8-search`. Siguiente: F9 (optimización, accesibilidad y pruebas).
 
 ## Estado
 
-- Fase: F7 completada (2026-12-12). F2, F4, F3, F5 y F6 fusionadas en `develop` con CI en verde.
+- Fase: F8 completada (2026-12-12). F2 a F7 fusionadas en `develop` con CI en verde.
 - Modelo actual: Claude Opus 5.5 (Claude Code)
 
 ## Trabajo completado
@@ -40,6 +40,8 @@ F7 (configuración y temas) terminada en la rama `feat/f7-themes`. Siguiente: F8
 - [x] F7 configuración y temas:
   - Seis temas con contraste AA, temas propios con editor en vivo, `.islatheme` validado (JSON + imagen recodificada), capa de legibilidad automática.
   - Iniciar con Windows, privacidad (borrar datos) y acerca de. Configuración v2.
+- [x] F8 búsqueda por traspaso:
+  - Panel en la isla con servicio de destino, URLs en lista fija con texto codificado, Spotify Web si no hay app, aviso "Abierto en …", atajo opcional y servicio por defecto.
 
 ## Trabajo pendiente
 

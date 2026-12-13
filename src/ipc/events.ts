@@ -13,6 +13,7 @@ export const SHORTCUTS_CHANGED = "shortcuts-changed";
 export const ISLAND_STATE = "island-state";
 export const FULLSCREEN_CHANGED = "fullscreen-changed";
 export const THEME_CHANGED = "theme-changed";
+export const OPEN_SEARCH = "open-search";
 
 export function onSettingsChanged(handler: (snapshot: SettingsSnapshot) => void): Promise<UnlistenFn> {
   return listen<SettingsSnapshot>(SETTINGS_CHANGED, (event) => handler(event.payload));
@@ -42,4 +43,9 @@ export function onFullscreenChanged(handler: (active: boolean) => void): Promise
 
 export function onThemeChanged(handler: (theme: ActiveTheme) => void): Promise<UnlistenFn> {
   return listen<ActiveTheme>(THEME_CHANGED, (event) => handler(event.payload));
+}
+
+/** El atajo de búsqueda pide abrir el buscador de la isla. */
+export function onOpenSearch(handler: () => void): Promise<UnlistenFn> {
+  return listen(OPEN_SEARCH, () => handler());
 }

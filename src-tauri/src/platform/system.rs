@@ -237,9 +237,11 @@ pub fn font_families() -> Vec<String> {
     names
 }
 
-/// Abre una carpeta en el Explorador o la página del proyecto en el navegador predeterminado.
-pub fn shell_open(target: &str) {
-    unsafe {
+/// Abre una carpeta, una página o una URI con la aplicación que Windows tenga asociada.
+/// Solo se llama con destinos construidos por la app (carpetas propias, `REPOSITORY_URL` y las
+/// direcciones de `services::search`). `false` si Windows no pudo abrirlo.
+pub fn shell_open(target: &str) -> bool {
+    let result = unsafe {
         ShellExecuteW(
             None,
             w!("open"),
@@ -247,8 +249,17 @@ pub fn shell_open(target: &str) {
             None,
             None,
             SW_SHOWNORMAL,
-        );
-    }
+        )
+    };
+    // ShellExecute devuelve un valor > 32 si tuvo éxito.
+    result.0 as isize > 32
+}
+
+/// Hay una aplicación registrada para el protocolo (por ejemplo `spotify:`).
+pub fn protocol_registered(scheme: &str) -> bool {
+    use windows::Win32::System::Registry::{HKEY_CLASSES_ROOT, RRF_RT_ANY};
+    let key = HSTRING::from(format!("{scheme}\\shell\\open\\command"));
+    unsafe { RegGetValueW(HKEY_CLASSES_ROOT, &key, None, RRF_RT_ANY, None, None, None).is_ok() }
 }
 
 #[cfg(test)]

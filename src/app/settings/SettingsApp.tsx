@@ -11,6 +11,8 @@ import { ShortcutsSection } from "./ShortcutsSection";
 import { VisualizerSection } from "./VisualizerSection";
 import { AppearanceSection } from "./AppearanceSection";
 import { AboutSection, AutostartField, PrivacySection } from "./SystemSections";
+import { Select } from "./controls";
+import type { SearchPreference } from "../../ipc/bindings/SearchPreference";
 
 const LANGUAGES: Language[] = ["system", "es", "en"];
 
@@ -139,6 +141,26 @@ export function SettingsApp() {
         onChange={(visualizer) => void save({ ...settings, visualizer })}
         t={t}
       />
+
+      <section aria-labelledby="search" className="mt-8 space-y-5">
+        <h2 id="search" className="text-lg font-medium">
+          {t.search}
+        </h2>
+        <Select
+          id="search-service"
+          label={t.searchService}
+          hint={t.searchServiceHint}
+          value={settings.search.service}
+          options={[
+            ["auto", t.searchAuto],
+            ["spotify", "Spotify"],
+            ["spotifyWeb", all.island.searchSpotifyWeb],
+            ["youtubeMusic", "YouTube Music"],
+            ["youtube", "YouTube"],
+          ]}
+          onChange={(v) => void save({ ...settings, search: { service: v as SearchPreference } })}
+        />
+      </section>
 
       <ShortcutsSection
         value={settings.shortcuts}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { IslandSettings } from "../../ipc/bindings/IslandSettings";
 import { beginDrag } from "../../ipc/commands";
-import { onFullscreenChanged, onIslandCollapse } from "../../ipc/events";
+import { onFullscreenChanged, onIslandCollapse, onOpenSearch } from "../../ipc/events";
 
 /** Retardo antes de expandir al pasar el ratón (evita expansiones al cruzar la isla). */
 const HOVER_DELAY_MS = 400;
@@ -14,7 +14,8 @@ const DRAG_THRESHOLD_PX = 4;
 /** Una expansión automática (cambio de canción) vuelve a compacta tras este tiempo sin interacción. */
 const AUTO_COLLAPSE_MS = 3000;
 
-type ExpandedBy = "click" | "hover" | "auto" | null;
+/** `search`: panel de búsqueda abierto (no se contrae al salir el ratón). */
+type ExpandedBy = "click" | "hover" | "auto" | "search" | null;
 
 /**
  * Comportamiento de la isla (F3, RF-ISLA-06/07/08): expandir por clic o por hover, contraer al salir,
@@ -66,12 +67,13 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
     setExpandedBy("auto");
   }, []);
 
-  // Otra ventana pasó a primer plano: contraer.
+  // Otra ventana pasó a primer plano: contraer (con la búsqueda abierta, aunque el ratón esté encima:
+  // el usuario cambió de ventana).
   useEffect(() => {
     let active = true;
     let unlisten: (() => void) | undefined;
     onIslandCollapse(() => {
-      if (!hovering.current) setExpandedBy(null);
+      if (!hovering.current || current.current === "search") setExpandedBy(null);
     }).then((fn) => {
       if (active) unlisten = fn;
       else fn();
@@ -81,6 +83,20 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
       unlisten?.();
     };
   }, []);
+
+  // Atajo de búsqueda.
+  useEffect(() => {
+    let active = true;
+    let unlisten: (() => void) | undefined;
+    onOpenSearch(() => expand("search")).then((fn) => {
+      if (active) unlisten = fn;
+      else fn();
+    });
+    return () => {
+      active = false;
+      unlisten?.();
+    };
+  }, [expand]);
 
   useEffect(() => {
     let active = true;
@@ -169,6 +185,7 @@ export function useIslandBehavior(island: IslandSettings | undefined) {
 
   return {
     expanded: expandedBy !== null,
+    searching: expandedBy === "search",
     idle: idle && expandedBy === null && fadeEnabled,
     expand,
     collapse,

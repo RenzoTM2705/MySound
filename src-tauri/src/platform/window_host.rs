@@ -225,6 +225,34 @@ pub fn retitle_settings(app: &AppHandle, locale: Locale) {
     }
 }
 
+/// Quita o vuelve a poner `WS_EX_NOACTIVATE` (la búsqueda necesita foco de teclado, D-19).
+pub fn set_island_activatable(window: &WebviewWindow, activatable: bool) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GWL_EXSTYLE, GetWindowLongPtrW, SetWindowLongPtrW, WS_EX_NOACTIVATE,
+    };
+    let Ok(raw) = window.hwnd() else {
+        return;
+    };
+    let hwnd = HWND(raw.0 as _);
+    unsafe {
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        let flag = WS_EX_NOACTIVATE.0 as isize;
+        let next = if activatable { ex & !flag } else { ex | flag };
+        if next != ex {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, next);
+        }
+    }
+}
+
+pub fn is_foreground(window: &WebviewWindow) -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+    let foreground = unsafe { GetForegroundWindow() };
+    window
+        .hwnd()
+        .is_ok_and(|h| h.0 as isize == foreground.0 as isize)
+}
+
 /// HWND de la isla como entero (para comparar monitores en el hilo del escritorio).
 pub fn hwnd_of(window: &WebviewWindow) -> Option<isize> {
     window.hwnd().ok().map(|h| h.0 as isize)
