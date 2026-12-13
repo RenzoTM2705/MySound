@@ -1,22 +1,35 @@
 // Flujos de extremo a extremo (F9) sobre el ejecutable de release real. Ninguna prueba abre el
 // navegador, Spotify ni diálogos del sistema: solo la isla y la ventana de configuración.
 import assert from "node:assert/strict";
-import { after, before, describe, it } from "node:test";
+import { after, afterEach, before, describe, it } from "node:test";
 import { invoke, startApp, switchToWindow } from "./harness.mjs";
 
 describe("Isla Musical (release, portable)", { timeout: 120000 }, () => {
   let app;
   let browser;
 
-  before(async () => {
-    app = await startApp();
-    browser = app.browser;
-    await switchToWindow(browser, "island.html");
+  let failed = false;
+
+  before(
+    async () => {
+      app = await startApp();
+      browser = app.browser;
+      await switchToWindow(browser, "island.html");
+    },
+    { timeout: 90000 },
+  );
+
+  afterEach((t) => {
+    if (t.passed === false) failed = true;
   });
 
-  after(async () => {
-    await app?.stop();
-  });
+  after(
+    async () => {
+      if (failed) app?.diagnostics();
+      await app?.stop();
+    },
+    { timeout: 45000 },
+  );
 
   it("la isla arranca con su punto de referencia y región de estado", async () => {
     const main = await browser.$("main[aria-label]");

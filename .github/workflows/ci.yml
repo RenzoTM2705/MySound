@@ -69,6 +69,7 @@ jobs:
           $driver = ./e2e/install-msedgedriver.ps1 -Destination "$env:RUNNER_TEMP\msedgedriver"
           "MSEDGEDRIVER=$driver" >> $env:GITHUB_ENV
       - name: Pruebas e2e
+        timeout-minutes: 8
         run: pnpm test:e2e
 
   licenses:

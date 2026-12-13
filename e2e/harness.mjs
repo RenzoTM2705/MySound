@@ -2,7 +2,16 @@
 // en modo portable (no toca la configuración real), arranca tauri-driver con msedgedriver y abre
 // una sesión WebDriver con WebdriverIO. Ver e2e/README.md.
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -12,6 +21,41 @@ import { remote } from "webdriverio";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const RELEASE = join(root, "src-tauri", "target", "release", "isla-musical.exe");
 const PORT = 4444;
+/** Límite para abrir la sesión (arrancar la app y conectar con su WebView2). */
+const SESSION_TIMEOUT_MS = 60000;
+
+function withTimeout(promise, ms, message) {
+  let timer;
+  const timeout = new Promise((_, fail) => {
+    timer = setTimeout(() => fail(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+/** Registros de la app de prueba (sin títulos ni artistas: la app nunca los registra). */
+function appLog(dataDir) {
+  try {
+    const logs = join(dataDir, "logs");
+    return readdirSync(logs)
+      .map((f) => readFileSync(join(logs, f), "utf8"))
+      .join("\n");
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * En GitHub Actions, los registros también se escriben como anotación: se pueden leer sin entrar
+ * en los registros del trabajo.
+ */
+export function report(title, text) {
+  if (!text) return;
+  console.error(`--- ${title} ---\n${text}`);
+  if (process.env.GITHUB_ACTIONS) {
+    const escaped = text.slice(-6000).replace(/%/g, "%25").replace(/\r/g, "").replace(/\n/g, "%0A");
+    console.log(`::error title=${title}::${escaped}`);
+  }
+}
 
 /** Configuración inicial: sin atajos globales (no quitan combinaciones al equipo) y en español. */
 const SEED = {
@@ -71,38 +115,68 @@ export async function startApp() {
   mkdirSync(join(dir, "data"));
   writeFileSync(join(dir, "data", "settings.json"), JSON.stringify(SEED));
 
+  const dataDir = join(dir, "data");
   const driver = spawn(tauriDriver, ["--port", String(PORT), "--native-driver", nativeDriver], {
-    stdio: ["ignore", "ignore", "pipe"],
+    stdio: ["ignore", "pipe", "pipe"],
   });
   let driverLog = "";
+  driver.stdout.on("data", (d) => (driverLog += d));
   driver.stderr.on("data", (d) => (driverLog += d));
-  await waitForPort(PORT, 15000);
+  // Un controlador colgado no debe mantener vivo el proceso de pruebas.
+  driver.unref();
 
-  const browser = await remote({
-    hostname: "127.0.0.1",
-    port: PORT,
-    logLevel: "error",
-    capabilities: { browserName: "wry", "tauri:options": { application: exe } },
-  });
+  // Limpia todo: también si la sesión no llegó a abrirse.
+  const cleanup = async (browser) => {
+    if (browser) {
+      await withTimeout(browser.deleteSession(), 15000, "deleteSession").catch(() => undefined);
+    }
+    driver.stdout.destroy();
+    driver.stderr.destroy();
+    driver.kill();
+    // La app puede tardar un momento en soltar el ejecutable; si sigue viva, se cierra.
+    for (let i = 0; i < 20; i++) {
+      try {
+        rmSync(dir, { recursive: true, force: true });
+        return;
+      } catch {
+        if (i === 8) spawn("taskkill", ["/F", "/T", "/IM", "msedgedriver.exe"], { stdio: "ignore" }).unref();
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    }
+  };
+
+  let browser;
+  try {
+    await waitForPort(PORT, 15000);
+    browser = await withTimeout(
+      remote({
+        hostname: "127.0.0.1",
+        port: PORT,
+        logLevel: "error",
+        connectionRetryTimeout: SESSION_TIMEOUT_MS,
+        connectionRetryCount: 0,
+        capabilities: { browserName: "wry", "tauri:options": { application: exe } },
+      }),
+      SESSION_TIMEOUT_MS + 5000,
+      `No se abrió la sesión WebDriver en ${SESSION_TIMEOUT_MS / 1000} s`,
+    );
+  } catch (e) {
+    report("tauri-driver", driverLog);
+    report("registro de la app", appLog(dataDir));
+    await cleanup(browser);
+    throw e;
+  }
 
   return {
     browser,
-    dataDir: join(dir, "data"),
-    readSettings: () => JSON.parse(readFileSync(join(dir, "data", "settings.json"), "utf8")),
-    async stop() {
-      await browser.deleteSession().catch(() => undefined);
-      driver.kill();
-      // La app puede tardar un momento en soltar el ejecutable.
-      for (let i = 0; i < 20; i++) {
-        try {
-          rmSync(dir, { recursive: true, force: true });
-          return;
-        } catch {
-          await new Promise((r) => setTimeout(r, 250));
-        }
-      }
-      if (driverLog) console.error(driverLog);
+    dataDir,
+    readSettings: () => JSON.parse(readFileSync(join(dataDir, "settings.json"), "utf8")),
+    /** Registros para diagnosticar un fallo. */
+    diagnostics() {
+      report("tauri-driver", driverLog);
+      report("registro de la app", appLog(dataDir));
     },
+    stop: () => cleanup(browser),
   };
 }
 
