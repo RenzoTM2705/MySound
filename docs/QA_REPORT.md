@@ -80,23 +80,10 @@ baja no se probaron por falta de equipo.
 | Búsqueda | Abrir en cada servicio con tildes y símbolos; Spotify de escritorio instalado; atajo | F8 |
 | Rendimiento | Repetir §2 en reposo y en la máquina baja; inicio en frío; configuración abierta | TRD §6 |
 
-## 5. Checklists
-- `QUALITY_CHECKLIST.md`:
-  - **Cubierto por pruebas:** funcionalidad de estados, errores accesibles, nombres de controles,
-    movimiento reducido, sin secretos, dependencias revisadas y CI.
-  - **Pendiente de la matriz:** teclado completo con Narrador, contraste medido y overflow con DPI
-    alto.
-  - **No aplica:** rutas, SEO, servidor, cookies y analítica, porque es una aplicación de escritorio
-    sin servidor.
-- `SECURITY_CHECKLIST.md`:
-  - **Cumplido:**
-    - sin secretos;
-    - temas validados por esquema y con límites;
-    - registros sin títulos, artistas ni texto buscado;
-    - búsqueda con destinos fijos y texto codificado;
-    - sin inyección en otros procesos;
-    - `cargo deny` limpio.
-  - **Pendiente de F10:** firma y actualizaciones.
+## 5. Calidad y seguridad
+- **Cubierto por pruebas:** estados, errores accesibles, nombres de controles, movimiento reducido, sin secretos, dependencias revisadas (`cargo deny`) y CI.
+- **Seguridad:** temas validados por esquema y con límites; registros sin títulos, artistas ni texto buscado; búsqueda con destinos fijos y texto codificado; sin inyección en otros procesos; actualizaciones firmadas.
+- **No aplica:** rutas, SEO, servidor, cookies y analítica (aplicación de escritorio sin servidor).
 
 ## 6. Aprobación
 1. Matriz manual (§4): completada por el usuario. Mediciones en reposo y en la máquina baja (§2): sin repetir.

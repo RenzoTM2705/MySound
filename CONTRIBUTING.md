@@ -19,7 +19,7 @@
 
 ## Entorno
 
-Windows 10/11, Node 22, pnpm 11, Rust estable (MSVC) y Visual Studio Build Tools (C++).
+Windows, Node 22, pnpm 11, Rust estable (MSVC) y Visual Studio Build Tools (C++).
 
 ```powershell
 pnpm install

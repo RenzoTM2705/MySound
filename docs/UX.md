@@ -1,6 +1,6 @@
 # UX — MySound
 
-> Adaptado de `UX_TEMPLATE.md` de la plantilla maestra (§1, §2, §5, §6 aplicables; estructura de página y ficha de producto N/A por no ser web). Valores exactos (ms, px) son **iniciales** y se ajustan con prototipos en F1/F5.
+> Valores exactos (ms, px) son **iniciales** y se ajustan con prototipos en F1/F5.
 
 ## 1. Principios
 1. **La isla es el producto**: todo lo frecuente se hace sin abrir otra ventana.
