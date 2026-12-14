@@ -1,8 +1,8 @@
 # QA_REPORT.md — MySound V1 (F9)
 
-> Estado: **no aprobado todavía.** Lo automático (unitarias y extremo a extremo) y lo medido está en
-> verde; faltan la matriz manual (sección 4), que necesita a una persona delante del equipo, y la
-> revisión QA independiente.
+> Estado: **aprobado por el usuario (2026-12-13).** Lo automático (unitarias y extremo a extremo) y lo
+> medido está en verde; el usuario dio por completada la matriz manual (sección 4) y confirmó que
+> funcionan las correcciones de su primera prueba (sección 7). No hubo revisión QA independiente.
 > Fecha: 2026-12-12. Rama: `feat/f9-quality`. Máquina: Windows 11 Pro (compilación 26300), 12 hilos.
 
 ## 1. Pruebas automáticas
@@ -63,8 +63,10 @@ porcentaje **del sistema**, como el Administrador de tareas, y memoria privada s
 - **Robustez.** `settings.json` y los temas con marca BOM de UTF-8 (Bloc de notas, PowerShell 5) ya
   no se descartan como dañados. Se encontró al preparar estas mediciones.
 
-## 4. Matriz manual pendiente
-Ninguna de estas comprobaciones se ha hecho todavía. Cada una necesita a alguien delante del equipo.
+## 4. Matriz manual
+Completada por el usuario (2026-12-13, Windows 11 Pro, compilación 26300). El detalle de cada fila no
+quedó registrado; los fallos que encontró están en la sección 7. Windows 10, DPI mixto y la máquina
+baja no se probaron por falta de equipo.
 
 | Área | Comprobación | Origen |
 |---|---|---|
@@ -96,9 +98,9 @@ Ninguna de estas comprobaciones se ha hecho todavía. Cada una necesita a alguie
     - `cargo deny` limpio.
   - **Pendiente de F10:** firma y actualizaciones.
 
-## 6. Pendiente para aprobar
-1. Matriz manual (§4) y mediciones en reposo (§2).
-2. Revisión QA independiente.
+## 6. Aprobación
+1. Matriz manual (§4): completada por el usuario. Mediciones en reposo y en la máquina baja (§2): sin repetir.
+2. Revisión QA independiente: no se hizo; el usuario aprueba con su prueba manual.
 
 Las pruebas de extremo a extremo ya están hechas (`e2e/`, aprobadas por el usuario el 2026-12-12):
 - arranque y punto de referencia accesible;
@@ -108,3 +110,17 @@ Las pruebas de extremo a extremo ya están hechas (`e2e/`, aprobadas por el usua
 - idioma y tema aplicados entre ventanas y guardados.
 
 El atajo de teclado y los flujos con reproductores reales siguen en la matriz manual.
+
+## 7. Primera prueba manual del usuario (2026-12-13)
+Corregido en `fix/qa-feedback-1` y confirmado por el usuario:
+- portadas cruzadas con dos vídeos en el mismo navegador;
+- barra de progreso de la isla que no seguía los saltos;
+- visualizador quieto con Spotify de Microsoft Store (se capturaba un proceso mudo del paquete);
+- arrastre con la isla expandida;
+- "Contraer tras N s" al expandir con el ratón;
+- ocultar la isla desde la bandeja y con el atajo;
+- búsqueda en la app de Spotify de la tienda;
+- aviso de actualizaciones sin versiones publicadas.
+
+El tema Glass se retiró (D-37): Windows no recorta el desenfoque del sistema a la forma de cápsula.
+
