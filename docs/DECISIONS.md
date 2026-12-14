@@ -1,6 +1,6 @@
 # DECISIONS — Registro de requisitos y decisiones
 
-> Formato basado en `SKILLS.md` §7. Estados: **C** confirmado · **P** provisional · **PE** pendiente · **D** descartado · **RI** requiere investigación técnica. Cuando una decisión cambie, revisar los módulos de la columna "Impacto" y actualizar `CONTEXT.md`/`MEMORY.md`.
+> Estados: **C** confirmado · **P** provisional · **PE** pendiente · **D** descartado · **RI** requiere investigación técnica. Cuando una decisión cambie, revisar los módulos de la columna "Impacto" y actualizar `CONTEXT.md`/`MEMORY.md`.
 
 ## Decisiones
 | ID | Descripción | Estado | Justificación | Impacto | Dependencias |

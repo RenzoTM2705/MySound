@@ -2,14 +2,12 @@
 
 # MySound
 
-Isla flotante para Windows 10/11 que muestra y controla lo que suena en Spotify, YouTube Music y YouTube (Chrome, Edge, Brave…) con los controles multimedia de Windows. Gratuita, de código abierto y sin telemetría.
+Isla flotante para Windows que muestra y controla lo que suena en Spotify, YouTube Music y YouTube (Chrome, Edge, Brave…) con los controles multimedia de Windows. Gratuita, de código abierto y sin telemetría.
 
 > Estado: preparando la primera versión (0.1.0). Todavía no hay versiones publicadas.
 
 <p align="center">
-  <img src="docs/media/mysound-presentacion.webp" alt="Vídeo de presentación de MySound: la isla flotante se expande, reproduce música y termina con el logo" width="800">
-  <br>
-  <sub>Se reproduce solo y sin sonido · <a href="docs/media/mysound-presentacion.mp4">versión con sonido (MP4, 22 s)</a> · Música: Sascha Ende, ende.app (CC BY 4.0)</sub>
+  <a href="docs/media/mysound-presentacion.mp4"><img src="docs/media/mysound-presentacion.jpg" alt="Vídeo de presentación de MySound" width="800"></a>
 </p>
 
 ## Qué hace
@@ -24,14 +22,9 @@ Isla flotante para Windows 10/11 que muestra y controla lo que suena en Spotify,
 - **Pantalla completa**: se mantiene sobre juegos y vídeos sin bordes y se oculta sola en pantalla completa exclusiva o presentaciones.
 - En español y en inglés, con teclado, Narrador y movimiento reducido.
 
-## Compatibilidad y limitaciones
+## Limitaciones
 
 MySound solo usa lo que Windows expone a cualquier aplicación (los controles multimedia del sistema). No usa la API de Spotify ni la de YouTube, no inyecta código en otros programas y no necesita cuentas.
-
-| | Windows 11 | Windows 10 |
-|---|---|---|
-| Isla, controles, temas, búsqueda | Sí | Sí |
-| Visualizador del reproductor elegido | Sí (audio de esa aplicación) | Medidor de nivel de la aplicación; o el audio de todo el sistema si lo activas |
 
 - **Pestañas del navegador**: Chrome, Edge y Brave muestran una sola sesión por navegador, la de la pestaña que suena. Para ver YouTube Music o Spotify Web por separado, instálalos como aplicación (PWA) desde el navegador; la configuración tiene una guía.
 - **Volumen**: el de un navegador afecta a todas sus pestañas.
@@ -45,7 +38,7 @@ MySound solo usa lo que Windows expone a cualquier aplicación (los controles mu
 Las versiones estarán en [Releases](https://github.com/RenzoTM2705/MySound/releases):
 
 - **Instalador** (`MySound_<versión>_x64-setup.exe`): se instala para tu usuario, sin permisos de administrador. Pregunta si iniciar con Windows y se actualiza sola si lo permites.
-- **Portable** (`MySound_<versión>_x64-portable.zip`): descomprime y ejecuta `MySound.exe`; los datos quedan en la carpeta `data`. Requiere WebView2, que ya viene con Windows 11 y con Edge en Windows 10.
+- **Portable** (`MySound_<versión>_x64-portable.zip`): descomprime y ejecuta `MySound.exe`; los datos quedan en la carpeta `data`. Requiere WebView2, que ya viene con Windows.
 
 **Comprueba la descarga**: compara `Get-FileHash <archivo>` con `SHA256SUMS.txt` de la misma versión. El instalador aún no tiene firma de código, así que Windows SmartScreen puede avisar: "Más información" → "Ejecutar de todas formas". Las actualizaciones automáticas sí van firmadas, y MySound comprueba la firma antes de instalarlas.
 
@@ -60,7 +53,7 @@ Las versiones estarán en [Releases](https://github.com/RenzoTM2705/MySound/rele
 
 ## Desarrollo
 
-Requisitos: Windows 10/11, Node 22, pnpm 11, Rust estable (MSVC) y Visual Studio Build Tools (C++).
+Requisitos: Windows, Node 22, pnpm 11, Rust estable (MSVC) y Visual Studio Build Tools (C++).
 
 ```powershell
 pnpm install

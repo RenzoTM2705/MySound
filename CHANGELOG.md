@@ -9,7 +9,7 @@ Primera versión.
 ### Añadido
 - Isla flotante compacta y expandida: portada, título, artista, controles según lo que admita el reproductor, barra de progreso con salto y volumen de la aplicación.
 - Varios reproductores a la vez (controles multimedia de Windows), con selección manual, automática y prioridades por aplicación.
-- Visualizador de barras u ondas con el audio real: del reproductor en Windows 11 y medidor de nivel en Windows 10 (o el audio del sistema, si se activa).
+- Visualizador de barras u ondas con el audio real del reproductor (o de todo el sistema, si se activa).
 - Búsqueda en Spotify (app o web), YouTube Music y YouTube.
 - Temas Oscuro, Claro, Midnight, Snow y Aurora, temas propios con imagen de fondo, e importación y exportación (`.mysoundtheme`).
 - Atajos globales con aviso de conflictos, bandeja del sistema, inicio con Windows y comportamiento ante pantalla completa.

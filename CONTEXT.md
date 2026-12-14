@@ -3,7 +3,7 @@
 > Documento vivo de arquitectura. Detalle técnico ampliado en `docs/TRD.md`; decisiones en `docs/DECISIONS.md`.
 
 ## Propósito
-Isla flotante para Windows 10/11 que muestra y controla la música que suena en reproductores externos (Spotify Desktop/Web, YouTube Music, YouTube en Chrome/Edge) usando las APIs multimedia del sistema, con visualizador de audio real, temas y atajos, con consumo mínimo de recursos.
+Isla flotante para Windows que muestra y controla la música que suena en reproductores externos (Spotify Desktop/Web, YouTube Music, YouTube en Chrome/Edge) usando las APIs multimedia del sistema, con visualizador de audio real, temas y atajos, con consumo mínimo de recursos.
 
 ## Alcance y usuarios
 - Usuarios principales: usuarios de Windows que escuchan música mientras trabajan, estudian o juegan.
@@ -11,18 +11,16 @@ Isla flotante para Windows 10/11 que muestra y controla la música que suena en 
 - Incluido V1: ver `docs/PRD.md` §5.
 - Fuera de alcance: reproductor propio, catálogo musical propio, Spotify Web API, inyección en procesos, plugins externos (V2).
 
-## Stack (confirmado en el spike F1-3 — D-04, con la configuración de WebView2 de D-23)
+## Stack
 - Framework de escritorio: **Tauri 2** (WebView2).
 - Núcleo: **Rust** (edición 2021+), crate `windows` (WinRT + Win32).
 - UI: **React + TypeScript + Tailwind CSS**, bundler **Vite**.
-- Estado UI: **Zustand**; validación UI: **Zod**.
-- Persistencia: JSON versionado (`serde`) para config/temas; SQLite (`rusqlite`) para historial (V1.x).
-- Audio: WASAPI loopback (process loopback en Win11) + `rustfft`.
+- Persistencia: JSON versionado (`serde`) para configuración y temas.
+- Audio: captura WASAPI (del proceso del reproductor, o del sistema) con FFT propia.
 - Instalador: NSIS (bundler de Tauri, instalación por usuario). Portable: exe + carpeta `data/`.
 - Actualizaciones: `tauri-plugin-updater` (firma minisign) + GitHub Releases.
-- Testing: `cargo test`, Vitest + Testing Library, e2e `tauri-driver`.
+- Pruebas: `cargo test`, Vitest y e2e con WebdriverIO sobre msedgedriver (`e2e/`).
 - Backend/API: N/A. Analítica: ninguna.
-- Plan B si Tauri no cumple los umbrales de rendimiento: C# (.NET) + WinUI 3.
 
 ## Arquitectura
 Capas: **Plataforma Windows (Rust)** → **Núcleo de dominio (Rust)** → **Puente IPC (comandos/eventos Tauri)** → **UI (React)**. La UI no llama a APIs de Windows: solo envía intenciones (`play`, `selectSession`…) y recibe estado ya resuelto.
@@ -65,9 +63,6 @@ Principios:
 3. **Suspensión agresiva**: `ResourceGovernor` detiene captura de audio, animaciones y timers cuando no aportan valor.
 4. **Selección manual > preferencias automáticas**; nunca pausar otros reproductores.
 
-## Revisión de la plantilla `Plantillas-Proyectos`
-Origen: `E:\Proyectos\Plantillas-Proyectos\Proyectos\`. Aplicadas: `AGENTS.md` (adaptado a escritorio), `PROJECT_BRIEF.md`, `CONTEXT.md`, `MEMORY.md`, `SKILLS.md`, `QUALITY_CHECKLIST.md` y `SECURITY_CHECKLIST.md` (con secciones N/A marcadas), `UX_TEMPLATE.md` → `docs/UX.md`, `.agent-state/`. La configuración de OpenCode (`opencode.jsonc`, `.opencode/`) se retiró el 2026-12-12 por no usarse. No copiadas por no aplicar: `BACKEND_CHECKLIST.md` (sin servidor), `SEO_LAUNCH_CHECKLIST.md` (no es web; reconsiderar en V2), `README.md` de la plantilla (manual de la maestra). Documentos de `docs/` según la regla de "proyecto con varios módulos": PRD, TRD, UX, FLOW, IMPLEMENTATION_PLAN, DECISIONS.
-
 ## Estructura de carpetas (creada en F2)
 ```text
 island.html, settings.html # una página por ventana (Vite multipágina)
@@ -95,14 +90,6 @@ docs/
 ```
 No crear carpetas vacías antes de necesitarlas. `schemas/theme.schema.json` describe el formato `.mysoundtheme` para quien cree temas fuera de la app.
 
-## Entorno de desarrollo (máquina del usuario)
-- Windows 11 (build 26300), i5-10400, GTX 1650, 16 GB.
-- Herramientas instaladas en **E:** por falta de espacio en C: (decisión del usuario, 2026-12-12):
-  - Rust (rustup, stable MSVC): `RUSTUP_HOME=E:\DevTools\Rust\rustup`, `CARGO_HOME=E:\DevTools\Rust\cargo` (variables de usuario; `E:\DevTools\Rust\cargo\bin` en el PATH de usuario).
-  - Visual Studio 2022 Build Tools (C++): `E:\DevTools\VS\BuildTools`, caché `E:\DevTools\VS\Cache`, compartidos `E:\DevTools\VS\Shared`. El Windows SDK lo coloca el instalador en su ruta estándar.
-- Node 22, pnpm 11, Python 3.12 (solo herramientas), Git.
-- Reproductores de prueba: Spotify (Microsoft Store), Chrome, Edge, Brave.
-
 ## Integraciones y variables de entorno
 | Variable | Uso | Expuesta al cliente | Obligatoria |
 |---|---|---:|---:|
@@ -118,5 +105,5 @@ Registro completo en `docs/DECISIONS.md`. Resumen de lo cerrado: D-01 (GSMTC, F1
 - Rendimiento: objetivos medibles en `docs/TRD.md` §6.
 - Accesibilidad: WCAG 2.2 AA aplicado a escritorio; Narrador; teclado; táctil; reduced motion.
 - Seguridad: sin inyección, temas declarativos, updates firmados, sin secretos en repo.
-- Compatibilidad: Windows 10 22H2 y Windows 11; DPI 100–250 %; multi-monitor con DPI mixto.
+- Compatibilidad: DPI 100–250 % y varios monitores con DPI distinto.
 - Observabilidad: log local rotativo, sin datos personales ni títulos de canciones a nivel por defecto; sin envío remoto.

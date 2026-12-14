@@ -42,9 +42,9 @@ Sin clave pública la app no busca actualizaciones (Configuración → Actualiza
 
 `latest.json` apunta a `releases/latest/download/`: solo cuenta la última release publicada, nunca un borrador ni una prerelease.
 
-## Comprobaciones antes de publicar (PRD §8, VMs limpias Win10 22H2 y Win11)
+## Comprobaciones antes de publicar (Windows limpio)
 
-Automatizado en Windows Sandbox (Windows limpio y desechable, sin red): `tools/clean-install/Start-CleanInstallTest.ps1` instala en silencio, comprueba archivos, acceso directo, entrada de desinstalación, que no se activa el autoarranque, que la app arranca y crea su configuración, desinstala (quita el programa y el autoarranque y conserva los datos), prueba la portable y verifica `SHA256SUMS.txt`. Sandbox usa la misma versión de Windows que el equipo: Windows 10 sigue necesitando una VM. A mano quedan responder "Sí" a la pregunta de autoarranque, la casilla "borrar datos", la actualización desde una versión anterior y la firma alterada.
+Automatizado en Windows Sandbox (Windows limpio y desechable, sin red): `tools/clean-install/Start-CleanInstallTest.ps1` instala en silencio, comprueba archivos, acceso directo, entrada de desinstalación, que no se activa el autoarranque, que la app arranca y crea su configuración, desinstala (quita el programa y el autoarranque y conserva los datos), prueba la portable y verifica `SHA256SUMS.txt`. A mano quedan responder "Sí" a la pregunta de autoarranque, la casilla "borrar datos", la actualización desde una versión anterior y la firma alterada.
 
 
 - Instalar sin permisos de administrador; responder Sí y No a "Iniciar con Windows" y comprobar `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MySound`.

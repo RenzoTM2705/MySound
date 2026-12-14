@@ -24,7 +24,7 @@
 
 ## F0 — Documentación base
 - **Objetivo**: fuente única de verdad del proyecto antes de escribir código.
-- **Alcance**: plantilla copiada y adaptada; PRD, TRD, UX, FLOW, este plan, DECISIONS.
+- **Alcance**: PRD, TRD, UX, FLOW, este plan y DECISIONS.
 - **Dependencias**: ninguna.
 - **Tareas**: hechas.
 - **Riesgos**: documentos que envejecen → se actualizan al cerrar cada decisión.
@@ -229,7 +229,7 @@
 - **Alcance**: perfilado en las dos máquinas, modo bajo consumo, detección de carga, auditoría de accesibilidad, matriz manual completa, e2e de flujos, revisión QA independiente.
 - **Dependencias**: F3–F8.
 - **Riesgos**: objetivos de RAM de WebView2 no alcanzables → documentar valor real y decidir con el usuario.
-- **Criterios de aceptación**: `QUALITY_CHECKLIST.md` y `SECURITY_CHECKLIST.md` aplicables completados; `QA_REPORT.md` aprobado.
+- **Criterios de aceptación**: `QA_REPORT.md` aprobado.
 - **Resultado**: candidata a release.
 - **Resultado (2026-12-12, rama `feat/f9-quality`; detalle en `docs/QA_REPORT.md`)**:
   - Medición reproducible en `tools/perf/measure.ps1`: CPU del árbol completo en porcentaje del sistema y memoria privada.
@@ -258,7 +258,7 @@
 
 ## F11 — Publicación V1
 - **Objetivo**: lanzamiento en GitHub.
-- **Alcance**: README (capturas, compatibilidad, limitaciones honestas: pestañas, Win10, pantalla completa), CONTRIBUTING, CODE_OF_CONDUCT, licencia, licencias de terceros, plantillas de issues, política de seguridad, release notes.
+- **Alcance**: README (capturas, compatibilidad, limitaciones honestas: pestañas y pantalla completa), CONTRIBUTING, CODE_OF_CONDUCT, licencia, licencias de terceros, plantillas de issues, política de seguridad, release notes.
 - **Dependencias**: F9, F10. **Publicar requiere autorización explícita.**
 - **Criterios de aceptación**: release instalable desde GitHub por un tercero siguiendo el README.
 - **Estado (2026-12-13, rama `feat/f11-publication`)**: preparado, sin publicar.
