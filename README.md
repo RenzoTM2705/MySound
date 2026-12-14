@@ -7,9 +7,9 @@ Isla flotante para Windows 10/11 que muestra y controla lo que suena en Spotify,
 > Estado: preparando la primera versión (0.1.0). Todavía no hay versiones publicadas.
 
 <p align="center">
-  <a href="docs/media/mysound-presentacion.mp4"><img src="docs/media/mysound-presentacion.jpg" alt="Vídeo de presentación de MySound: la isla flotante se expande, reproduce música y termina con el logo" width="720"></a>
+  <img src="docs/media/mysound-presentacion.webp" alt="Vídeo de presentación de MySound: la isla flotante se expande, reproduce música y termina con el logo" width="800">
   <br>
-  <sub><a href="docs/media/mysound-presentacion.mp4">Ver el vídeo de presentación (22 s)</a> · Música: Sascha Ende, ende.app (CC BY 4.0)</sub>
+  <sub>Se reproduce solo y sin sonido · <a href="docs/media/mysound-presentacion.mp4">versión con sonido (MP4, 22 s)</a> · Música: Sascha Ende, ende.app (CC BY 4.0)</sub>
 </p>
 
 ## Qué hace
