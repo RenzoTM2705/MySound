@@ -1,0 +1,590 @@
+<template id="scene3-template">
+  <div data-composition-id="scene3" data-width="1920" data-height="1080" data-duration="5.8">
+    <div class="s3">
+    <style>
+      .s3 {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: #080a09;
+        font-family: var(--font-ui);
+      }
+
+      .s3-win {
+        position: absolute;
+        left: 96px;
+        top: 72px;
+        width: 1728px;
+        height: 936px;
+        border-radius: 16px;
+        background: #0e1010;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+        filter: blur(3px);
+        transform: scale(1.01);
+      }
+
+      .s3-bar {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 28px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        color: #77807b;
+        font-size: 20px;
+      }
+
+      .s3-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #34d399;
+        opacity: 0.5;
+      }
+
+      .s3-bar b {
+        color: #b7c0bb;
+        font-weight: 500;
+      }
+
+      .s3-bar-r {
+        margin-left: auto;
+        display: flex;
+        gap: 22px;
+        color: #49514d;
+        font-size: 18px;
+      }
+
+      .s3-body {
+        display: flex;
+        gap: 26px;
+        padding: 46px 60px;
+      }
+
+      .s3-gutter {
+        width: 44px;
+        text-align: right;
+        color: #2f3632;
+        font-size: 21px;
+        line-height: 46px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .s3-code {
+        flex: 1;
+      }
+
+      .s3-ln {
+        height: 46px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .s3-tok {
+        display: block;
+        height: 14px;
+        border-radius: 7px;
+        flex: none;
+      }
+
+      .s3-status {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 0 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        color: #464e4a;
+        font-size: 18px;
+      }
+
+      .s3-dim {
+        position: absolute;
+        inset: 0;
+        background: #060807;
+        opacity: 0.74;
+      }
+
+      .s3-glow {
+        position: absolute;
+        left: 1380px;
+        top: 540px;
+        width: 1000px;
+        height: 1000px;
+        margin: -500px 0 0 -500px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(52, 211, 153, 0.17), transparent 70%);
+        filter: blur(30px);
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .s3-compact-wrap {
+        position: absolute;
+        left: 660px;
+        top: 426px;
+        width: 600px;
+        height: 88px;
+        z-index: 5;
+      }
+
+      /* ---------- panel ---------- */
+
+      .s3-panel {
+        left: 1020px;
+        top: 140px;
+        z-index: 6;
+      }
+
+      .art-stack {
+        position: relative;
+        width: 128px;
+        height: 128px;
+        flex: none;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      .art-stack .cover {
+        position: absolute;
+        inset: 0;
+        width: 128px;
+        height: 128px;
+        border-radius: 14px;
+      }
+
+      #s3-art-b {
+        opacity: 0;
+      }
+
+      .isl-head-info {
+        position: relative;
+      }
+
+      .info-stack {
+        position: relative;
+        height: 62px;
+      }
+
+      .info-stack > div {
+        position: absolute;
+        inset: 0;
+      }
+
+      #s3-info-b {
+        opacity: 0;
+      }
+
+      .time-swap {
+        position: relative;
+        display: block;
+        height: 26px;
+      }
+
+      .time-swap span {
+        position: absolute;
+        top: 0;
+        white-space: nowrap;
+      }
+
+      .time-swap .right {
+        right: 0;
+        text-align: right;
+      }
+
+      #s3-t2-a,
+      #s3-t1-a {
+        opacity: 1;
+      }
+
+      #s3-t1-b,
+      #s3-t2-b {
+        opacity: 0;
+      }
+
+      .s3-cursor {
+        left: 1452px;
+        top: 500px;
+      }
+
+      .s3-ring {
+        left: 1452px;
+        top: 504px;
+      }
+
+      .s3-callout {
+        position: absolute;
+        left: 130px;
+        top: 286px;
+        width: 740px;
+        font-size: 62px;
+        line-height: 1.08;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        color: #ffffff;
+      }
+
+      .s3-callout .rule {
+        display: block;
+        width: 64px;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--accent);
+        margin-bottom: 26px;
+      }
+
+      .s3-chips {
+        position: absolute;
+        left: 130px;
+        top: 486px;
+        display: flex;
+        gap: 14px;
+      }
+
+      .s3-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 24px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 28px;
+        font-weight: 500;
+        color: #ffffff;
+        opacity: 0;
+      }
+
+      .s3-chip i {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: var(--accent);
+        flex: none;
+      }
+
+      .s3-chip.dim i {
+        background: rgba(255, 255, 255, 0.32);
+      }
+
+      .s3-one {
+        position: absolute;
+        left: 130px;
+        top: 606px;
+        font-size: 92px;
+        line-height: 1;
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        color: #ffffff;
+      }
+
+      .s3-one .word {
+        margin-right: 0.18em;
+      }
+
+      .s3-left {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+
+    <div class="s3-win" data-layout-ignore>
+      <div class="s3-bar">
+        <span class="s3-dot"></span>
+        <b>q4-plan.md</b>
+        <span>&mdash; Borrador</span>
+        <span class="s3-bar-r"><span>&mdash;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="s3-body">
+        <div class="s3-gutter">1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9<br />10<br />11<br />12<br />13<br />14</div>
+        <div class="s3-code">
+          <div class="s3-ln"><span class="s3-tok" style="width: 92px; background: #27594c"></span><span class="s3-tok" style="width: 210px; background: #303733"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 150px; background: #5a4b2a"></span><span class="s3-tok" style="width: 330px; background: #272d2a"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 250px; background: #303733"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 60px; background: #3d3452"></span><span class="s3-tok" style="width: 420px; background: #27594c"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 320px; background: #272d2a"></span><span class="s3-tok" style="width: 120px; background: #5a4b2a"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 180px; background: #303733"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 460px; background: #27594c"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 110px; background: #3d3452"></span><span class="s3-tok" style="width: 300px; background: #2b4a40"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 380px; background: #272d2a"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 220px; background: #5a4b2a"></span><span class="s3-tok" style="width: 160px; background: #303733"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 500px; background: #27594c"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 140px; background: #303733"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 300px; background: #272d2a"></span></div>
+          <div class="s3-ln"><span class="s3-tok" style="width: 90px; background: #3d3452"></span><span class="s3-tok" style="width: 260px; background: #5a4b2a"></span></div>
+        </div>
+      </div>
+      <div class="s3-status"><span>Lín. 14, col. 27</span><span>UTF-8</span><span>Markdown</span></div>
+    </div>
+    <div class="s3-dim" data-layout-allow-occlusion></div>
+    <div class="s3-glow" id="s3-glow" data-layout-allow-overflow></div>
+
+    <div class="s3-compact-wrap" id="s3-compact">
+      <div class="isl isl-compact">
+        <div class="isl-art cover cover-a"></div>
+        <div class="isl-meta">
+          <div class="isl-title">Midnight Static</div>
+          <div class="isl-artist">Neon Harbor</div>
+        </div>
+        <div class="isl-mini" id="s3-mini"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="isl-btn md">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true">
+            <rect x="6.5" y="5" width="4" height="14" rx="1"></rect>
+            <rect x="13.5" y="5" width="4" height="14" rx="1"></rect>
+          </svg>
+        </div>
+        <div class="isl-btn sm">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="isl isl-panel s3-panel" id="s3-panel">
+      <header class="isl-head">
+        <div class="art-stack" data-layout-allow-overflow>
+          <div class="cover cover-a" id="s3-art-a"></div>
+          <div class="cover cover-b" id="s3-art-b"></div>
+        </div>
+        <div class="isl-head-info">
+          <div class="info-stack">
+            <div id="s3-info-a">
+              <p class="isl-title">Midnight Static</p>
+              <p class="isl-artist">Neon Harbor</p>
+            </div>
+            <div id="s3-info-b">
+              <p class="isl-title">Paper Planes</p>
+              <p class="isl-artist">Neon Harbor</p>
+            </div>
+          </div>
+          <p class="isl-album">Low Tide &middot; Spotify</p>
+        </div>
+        <div class="isl-head-actions">
+          <div class="isl-btn sm">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
+              <path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.25A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"></path>
+            </svg>
+          </div>
+          <div class="isl-btn sm">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+            </svg>
+          </div>
+          <div class="isl-btn sm">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 15 6-6 6 6"></path>
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      <div class="isl-viz" id="s3-viz"></div>
+
+      <div class="isl-prog">
+        <span class="time tabular"><span class="time-swap" style="width: 76px"><span id="s3-t1-a">1:24</span><span id="s3-t1-b">0:03</span></span></span>
+        <div class="isl-track">
+          <div class="isl-fill" id="s3-fill"></div>
+          <div class="isl-thumb" id="s3-thumb"></div>
+        </div>
+        <span class="time right tabular"><span class="time-swap" style="width: 76px"><span class="right" id="s3-t2-a">3:47</span><span class="right" id="s3-t2-b">3:31</span></span></span>
+      </div>
+
+      <div class="isl-controls">
+        <div class="isl-btn md">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+            <path d="M19 6.2v11.6a1 1 0 0 1-1.55.83L9 13v4.5a1 1 0 0 1-2 0v-11a1 1 0 0 1 2 0V11l8.45-5.63A1 1 0 0 1 19 6.2z"></path>
+          </svg>
+        </div>
+        <div class="isl-btn lg">
+          <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true">
+            <rect x="6.5" y="5" width="4" height="14" rx="1"></rect>
+            <rect x="13.5" y="5" width="4" height="14" rx="1"></rect>
+          </svg>
+        </div>
+        <div class="isl-btn md" id="s3-next">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+            <path d="M5 6.2v11.6a1 1 0 0 0 1.55.83L15 13v4.5a1 1 0 0 0 2 0v-11a1 1 0 0 0-2 0V11L6.55 5.37A1 1 0 0 0 5 6.2z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div class="isl-vols">
+        <div class="isl-vol">
+          <div class="isl-btn sm">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"></path>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path>
+            </svg>
+          </div>
+          <div class="isl-track"><div class="isl-fill" style="width: 72%"></div><div class="isl-thumb" style="left: 72%"></div></div>
+          <span class="val tabular">72</span>
+        </div>
+        <div class="isl-vol">
+          <div class="isl-btn sm">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"></path>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path>
+            </svg>
+          </div>
+          <div class="isl-track"><div class="isl-fill" style="width: 64%"></div><div class="isl-thumb" style="left: 64%"></div></div>
+          <span class="val tabular">64</span>
+        </div>
+      </div>
+
+      <section class="isl-players" aria-label="Reproductores">
+        <h2>Reproductores</h2>
+        <div class="isl-row active">
+          <span class="dot"></span>
+          <span style="flex: 1; min-width: 0">
+            <span class="name">Spotify</span>
+            <span class="sub" id="s3-spotify-sub">Sonando &middot; Midnight Static</span>
+          </span>
+        </div>
+        <div class="isl-row">
+          <span class="dot"></span>
+          <span style="flex: 1; min-width: 0">
+            <span class="name">YouTube Music</span>
+            <span class="sub">En pausa &middot; Low Tide</span>
+          </span>
+        </div>
+        <div class="isl-row">
+          <span class="dot"></span>
+          <span style="flex: 1; min-width: 0">
+            <span class="name">YouTube</span>
+            <span class="sub">Detenido</span>
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <div class="s3-left" id="s3-left">
+      <div class="s3-callout" id="s3-callout">
+        <span class="rule"></span>
+        <span class="word">Visualizador</span> <span class="word">con</span> <span class="word">audio</span> <span class="word">real.</span>
+      </div>
+      <div class="s3-chips">
+        <div class="s3-chip" id="s3-chip1"><i></i>Spotify</div>
+        <div class="s3-chip dim" id="s3-chip2"><i></i>YouTube Music</div>
+        <div class="s3-chip dim" id="s3-chip3"><i></i>YouTube</div>
+      </div>
+      <div class="s3-one" id="s3-one">
+        <span class="word">Una</span><span class="word">sola</span><span class="word">isla.</span>
+      </div>
+    </div>
+
+    <div class="s3-cursor cursor" id="s3-cursor">
+      <svg viewBox="0 0 26 34" width="34" height="43" aria-hidden="true">
+        <path d="M2 1.5v27.2l7.1-6.5 4.6 9.6 5.2-2.4-4.5-9.4 9.5-.6z" fill="#ffffff" stroke="#111311" stroke-width="1.6" stroke-linejoin="round"></path>
+      </svg>
+    </div>
+    <div class="click-ring s3-ring" id="s3-ring"></div>
+
+    <script>
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        const START = 8.6;
+        const AUDIO = window.__MYSOUND_AUDIO;
+        const viz = document.querySelector("#s3-viz");
+        const bars = [];
+        for (let i = 0; i < 32; i++) {
+          const b = document.createElement("span");
+          viz.appendChild(b);
+          bars.push(b);
+        }
+        const glow = document.querySelector("#s3-glow");
+        const fill = document.querySelector("#s3-fill");
+        const thumb = document.querySelector("#s3-thumb");
+
+        function paint() {
+          const t = START + tl.time();
+          const i = Math.max(0, Math.min(AUDIO.totalFrames - 1, Math.round(t * AUDIO.fps)));
+          const s = AUDIO.bands[i];
+          // Bars dip and recover on the track change.
+          let dip = 1;
+          if (t >= 10.93 && t < 11.62) dip = t < 11.08 ? 0.06 : 0.06 + ((t - 11.08) / 0.54) * 0.94;
+          for (let b = 0; b < 32; b++) {
+            bars[b].style.height = `${Math.max(2, s[b] * 64 * dip)}px`;
+          }
+          const rms = AUDIO.rms[i];
+          glow.style.opacity = 0.6 + rms * 0.4;
+
+          document.querySelector("#s3-spotify-sub").textContent =
+            t >= 10.95 ? "Sonando · Paper Planes" : "Sonando · Midnight Static";
+        }
+        tl.eventCallback("onUpdate", paint);
+        paint();
+
+        // beat-locked: expansion at the 8.74 s cue
+        tl.to("#s3-compact", { opacity: 0, scale: 1.03, filter: "blur(5px)", duration: 0.2, ease: "power2.in" }, 0.06);
+        tl.fromTo(
+          "#s3-panel",
+          { opacity: 0, scale: 0.965, y: 16 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "power3.out" },
+          0.14,
+        );
+
+        const parts = ["#s3-panel .isl-head", "#s3-viz", "#s3-panel .isl-prog", "#s3-panel .isl-controls", "#s3-panel .isl-vols", "#s3-panel .isl-players"];
+        parts.forEach((sel, idx) => {
+          tl.fromTo(
+            sel,
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" },
+            0.26 + idx * 0.05,
+          );
+        });
+
+        // Left callout.
+        tl.fromTo("#s3-callout", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.69);
+
+        // Cursor to Next.
+        tl.fromTo(
+          "#s3-cursor",
+          { opacity: 0, x: 196, y: 132 },
+          { opacity: 1, x: 0, y: 0, duration: 0.4, ease: "power3.out" },
+          1.88,
+        );
+
+        // Track change, locked to the 10.93 s cue.
+        const change = 2.33;
+        tl.to("#s3-ring", { opacity: 0.9, scale: 0.52, duration: 0.01 }, change - 0.02);
+        tl.to("#s3-ring", { opacity: 0, scale: 1.15, duration: 0.24, ease: "power2.out" }, change);
+        tl.to("#s3-art-a", { opacity: 0, duration: 0.2, ease: "power2.in" }, change);
+        tl.fromTo("#s3-art-b", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, change + 0.04);
+        tl.to("#s3-info-a", { opacity: 0, duration: 0.12 }, change + 0.04);
+        tl.to("#s3-info-b", { opacity: 1, duration: 0.16 }, change + 0.12);
+        tl.to(["#s3-t1-a", "#s3-t2-a"], { opacity: 0, duration: 0.12 }, change + 0.04);
+        tl.to(["#s3-t1-b", "#s3-t2-b"], { opacity: 1, duration: 0.16 }, change + 0.12);
+        tl.to(fill, { scaleX: 0.0378, duration: 0.4, ease: "power2.inOut", transformOrigin: "0% 50%" }, change + 0.02);
+        tl.to(thumb, { x: -174, duration: 0.4, ease: "power2.inOut" }, change + 0.02);
+        tl.to("#s3-cursor", { opacity: 0, x: 44, y: 40, duration: 0.24, ease: "power2.in" }, change + 0.42);
+
+        // Chips land one by one.
+        tl.fromTo("#s3-chip1", { opacity: 0, y: 14, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "power3.out" }, 2.86);
+        tl.fromTo("#s3-chip2", { opacity: 0, y: 14, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "power3.out" }, 3.42);
+        tl.fromTo("#s3-chip3", { opacity: 0, y: 14, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "power3.out" }, 3.95);
+
+        // beat-locked: "One island." on the 13.11 s cue
+        tl.fromTo(
+          "#s3-one .word",
+          { opacity: 0, y: 22, filter: "blur(10px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "power4.out", stagger: 0.1 },
+          4.51,
+        );
+
+        tl.to("#s3-panel", { opacity: 0, scale: 0.98, duration: 0.32, ease: "power2.in" }, 5.4);
+        tl.to("#s3-left", { opacity: 0, y: -10, duration: 0.28, ease: "power2.in" }, 5.44);
+
+        window.__timelines["scene3"] = tl;
+      })();
+    </script>
+  </div>
+  </div>
+</template>

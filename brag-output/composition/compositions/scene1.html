@@ -1,0 +1,396 @@
+<template id="scene1-template">
+  <div data-composition-id="scene1" data-width="1920" data-height="1080" data-duration="4.3">
+    <div class="s1">
+    <style>
+      .s1 {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: #080a09;
+        font-family: var(--font-ui);
+      }
+
+      .s1-win {
+        position: absolute;
+        left: 96px;
+        top: 72px;
+        width: 1728px;
+        height: 936px;
+        border-radius: 16px;
+        background: #0e1010;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        overflow: hidden;
+        box-shadow: 0 40px 120px rgba(0, 0, 0, 0.55);
+      }
+
+      .s1-bar {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 28px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        color: #77807b;
+        font-size: 20px;
+      }
+
+      .s1-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #34d399;
+        opacity: 0.8;
+      }
+
+      .s1-bar b {
+        color: #cbd4cf;
+        font-weight: 500;
+      }
+
+      .s1-bar-r {
+        margin-left: auto;
+        display: flex;
+        gap: 22px;
+        color: #49514d;
+        font-size: 18px;
+      }
+
+      .s1-body {
+        display: flex;
+        gap: 26px;
+        padding: 46px 60px;
+      }
+
+      .s1-gutter {
+        width: 44px;
+        text-align: right;
+        color: #333a36;
+        font-size: 21px;
+        line-height: 46px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .s1-code {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .s1-ln {
+        height: 46px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .s1-tok {
+        display: block;
+        height: 14px;
+        border-radius: 7px;
+        flex: none;
+      }
+
+      .s1-caret {
+        display: block;
+        width: 2px;
+        height: 26px;
+        background: #dbe4de;
+        margin-left: 4px;
+      }
+
+      .s1-status {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 0 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        color: #4c5450;
+        font-size: 18px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .s1-np {
+        position: absolute;
+        right: 62px;
+        bottom: 80px;
+        width: 420px;
+        height: 118px;
+        border-radius: 18px;
+        background: #171918;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 18px 22px;
+      }
+
+      .s1-np-art {
+        width: 70px;
+        height: 70px;
+        border-radius: 9px;
+      }
+
+      .s1-np-text {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .s1-np-app {
+        font-size: 18px;
+        color: #7f8783;
+        margin-bottom: 2px;
+      }
+
+      .s1-np-title {
+        font-size: 28px;
+        font-weight: 600;
+        color: #f2f5f3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .s1-np-artist {
+        font-size: 20px;
+        color: #9aa29e;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .s1-np-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 28px;
+        width: 34px;
+        flex: none;
+      }
+
+      .s1-np-bars span {
+        width: 4px;
+        height: 100%;
+        border-radius: 999px;
+        background: #34d399;
+        transform-origin: 50% 100%;
+      }
+
+      .s1-np-track {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 12px;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+      }
+
+      .s1-np-fill {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        background: #dbe4de;
+        transform-origin: 0 50%;
+      }
+
+      .s1-dim {
+        position: absolute;
+        inset: 0;
+        background: #050706;
+        opacity: 0;
+        z-index: 3;
+      }
+
+      .s1-flash {
+        position: absolute;
+        inset: 0;
+        background: #ffffff;
+        opacity: 0;
+        z-index: 8;
+      }
+
+      .s1-keys {
+        position: absolute;
+        left: 650px;
+        top: 250px;
+        width: 620px;
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+        z-index: 10;
+        opacity: 0;
+      }
+
+      .s1-key {
+        width: 224px;
+        height: 152px;
+        display: grid;
+        place-items: center;
+        border-radius: 24px;
+        background: #2b2f2d;
+        border: 1px solid #4c534f;
+        border-bottom: 11px solid #141716;
+        box-shadow:
+          0 22px 40px rgba(0, 0, 0, 0.42),
+          0 1px 0 rgba(255, 255, 255, 0.08) inset;
+        color: #e8ece9;
+        font-size: 70px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      .s1-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        z-index: 12;
+        text-align: center;
+        font-size: 92px;
+        line-height: 1.1;
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        color: #ffffff;
+        white-space: nowrap;
+        opacity: 1;
+      }
+
+      .s1-line .word {
+        margin: 0 0.16em;
+      }
+
+      #s1-line1 {
+        top: 636px;
+      }
+
+      #s1-line2 {
+        top: 648px;
+        font-size: 84px;
+      }
+    </style>
+
+    <div class="s1-win" id="s1-win" data-layout-ignore>
+      <div class="s1-bar">
+        <span class="s1-dot"></span>
+        <b>q4-plan.md</b>
+        <span>&mdash; Borrador</span>
+        <span class="s1-bar-r"><span>&mdash;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="s1-body">
+        <div class="s1-gutter">
+          1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9<br />10<br />11<br />12<br />13<br />14<br />15<br />16
+        </div>
+        <div class="s1-code">
+          <div class="s1-ln"><span class="s1-tok" style="width: 92px; background: #2f6f5e"></span><span class="s1-tok" style="width: 210px; background: #3a423e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 150px; background: #6b5a32"></span><span class="s1-tok" style="width: 330px; background: #303733"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 250px; background: #3a423e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 60px; background: #4a3f63"></span><span class="s1-tok" style="width: 420px; background: #2f6f5e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 320px; background: #303733"></span><span class="s1-tok" style="width: 120px; background: #6b5a32"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 180px; background: #3a423e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 460px; background: #2f6f5e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 110px; background: #4a3f63"></span><span class="s1-tok" id="s1-type" style="width: 300px; background: #3b5a50; transform-origin: 0 50%"></span><span class="s1-caret" id="s1-caret"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 380px; background: #303733"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 220px; background: #6b5a32"></span><span class="s1-tok" style="width: 160px; background: #3a423e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 500px; background: #2f6f5e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 140px; background: #3a423e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 300px; background: #303733"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 90px; background: #4a3f63"></span><span class="s1-tok" style="width: 260px; background: #6b5a32"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 430px; background: #3a423e"></span></div>
+          <div class="s1-ln"><span class="s1-tok" style="width: 190px; background: #2f6f5e"></span></div>
+        </div>
+      </div>
+      <div class="s1-status"><span>Lín. 14, col. 27</span><span>UTF-8</span><span>Markdown</span></div>
+    </div>
+
+    <div class="s1-np" id="s1-np">
+      <div class="s1-np-art cover cover-a"></div>
+      <div class="s1-np-text">
+        <div class="s1-np-app" data-layout-ignore>Spotify</div>
+        <div class="s1-np-title">Midnight Static</div>
+        <div class="s1-np-artist" data-layout-ignore>Neon Harbor</div>
+      </div>
+      <div class="s1-np-bars" id="s1-np-bars">
+        <span style="height: 42%"></span>
+        <span style="height: 78%"></span>
+        <span style="height: 100%"></span>
+        <span style="height: 64%"></span>
+        <span style="height: 34%"></span>
+      </div>
+      <div class="s1-np-track"><span class="s1-np-fill" id="s1-np-fill"></span></div>
+    </div>
+
+    <div class="s1-dim" id="s1-dim" data-layout-allow-occlusion></div>
+    <div class="s1-flash" id="s1-flash"></div>
+
+    <div class="s1-keys" id="s1-keys">
+      <div class="s1-key">Alt</div>
+      <div class="s1-key">Tab</div>
+    </div>
+
+    <div id="s1-line1" class="s1-line">
+      <span class="word">¿Todo</span><span class="word">eso</span><span class="word">para</span><span class="word" style="color: #34d399">cambiar</span><span class="word">de</span><span class="word">canción?</span>
+    </div>
+
+    <div id="s1-line2" class="s1-line">
+      <span class="word">Adiós</span><span class="word">a</span><span class="word">tu</span><span class="word">concentración.</span>
+    </div>
+
+    <script>
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+
+        // Typing in the editor.
+        tl.fromTo("#s1-type", { scaleX: 0 }, { scaleX: 1, duration: 0.58, ease: "none" }, 0.16);
+        for (let i = 1; i < 10; i++) {
+          tl.to("#s1-caret", { opacity: 0, duration: 0.01 }, i * 0.42);
+          tl.to("#s1-caret", { opacity: 1, duration: 0.01 }, i * 0.42 + 0.21);
+        }
+
+        // The little now-playing widget reaches the end of the track.
+        tl.fromTo("#s1-np-fill", { scaleX: 0.72 }, { scaleX: 1, duration: 0.86, ease: "none" }, 0);
+        tl.to("#s1-np-bars span", { scaleY: 0.08, duration: 0.24, ease: "power2.in" }, 0.84);
+
+        // The Alt+Tab tax.
+        tl.fromTo(
+          "#s1-keys",
+          { opacity: 0, scale: 1.38, y: -44, filter: "blur(12px)" },
+          { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.24, ease: "expo.out" },
+          1.09,
+        );
+        tl.to("#s1-keys", { y: 6, scaleY: 0.965, duration: 0.07, ease: "power2.out" }, 1.33);
+        tl.to("#s1-keys", { y: 0, scaleY: 1, duration: 0.16, ease: "power2.out" }, 1.4);
+        tl.to("#s1-flash", { opacity: 0.12, duration: 0.04, ease: "none" }, 1.09);
+        tl.to("#s1-flash", { opacity: 0, duration: 0.16, ease: "power2.out" }, 1.13);
+        tl.to("#s1-dim", { opacity: 0.86, duration: 0.3, ease: "power2.out" }, 1.09);
+        tl.to("#s1-win", { filter: "blur(2px)", duration: 0.4, ease: "power2.out" }, 1.09);
+
+        tl.fromTo(
+          "#s1-line1 .word",
+          { opacity: 0, y: 12, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power4.out", stagger: 0.055 },
+          1.64,
+        );
+        tl.to("#s1-line1", { opacity: 0, y: -14, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, 2.8);
+
+        tl.fromTo(
+          "#s1-line2 .word",
+          { opacity: 0, y: 12, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power4.out", stagger: 0.055 },
+          2.9,
+        );
+        tl.to("#s1-line2", { opacity: 0, duration: 0.18, ease: "power2.in" }, 4.02);
+
+        window.__timelines["scene1"] = tl;
+      })();
+    </script>
+  </div>
+  </div>
+</template>
