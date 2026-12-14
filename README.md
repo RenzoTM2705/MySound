@@ -4,7 +4,7 @@
 
 Isla flotante para Windows que muestra y controla lo que suena en Spotify, YouTube Music y YouTube (Chrome, Edge, Brave…) con los controles multimedia de Windows. Gratuita, de código abierto y sin telemetría.
 
-> Estado: preparando la primera versión (0.1.0). Todavía no hay versiones publicadas.
+> Primera versión: [0.1.0](https://github.com/RenzoTM2705/MySound/releases/tag/v0.1.0).
 
 https://github.com/user-attachments/assets/ead0d77a-bf67-4a06-ae82-4da0d50c7867
 
@@ -33,7 +33,7 @@ MySound solo usa lo que Windows expone a cualquier aplicación (los controles mu
 
 ## Instalación
 
-Las versiones estarán en [Releases](https://github.com/RenzoTM2705/MySound/releases):
+Las versiones están en [Releases](https://github.com/RenzoTM2705/MySound/releases):
 
 - **Instalador** (`MySound_<versión>_x64-setup.exe`): se instala para tu usuario, sin permisos de administrador. Pregunta si iniciar con Windows y se actualiza sola si lo permites.
 - **Portable** (`MySound_<versión>_x64-portable.zip`): descomprime y ejecuta `MySound.exe`; los datos quedan en la carpeta `data`. Requiere WebView2, que ya viene con Windows.
