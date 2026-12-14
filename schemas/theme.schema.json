@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RenzoTM2705/MySound/schemas/theme.schema.json",
+  "title": "Archivo de tema de MySound (.mysoundtheme)",
+  "description": "Solo datos con tipo y rango: nunca CSS, scripts, rutas ni URLs. La app valida además el contraste (texto 4,5:1; acento y foco 3:1 contra el fondo) y la imagen (PNG, JPEG, GIF, BMP o WebP, máx. 8 MB y 4096 px), que vuelve a codificar antes de guardarla.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "theme"],
+  "properties": {
+    "format": { "const": "mysoundtheme" },
+    "theme": { "$ref": "#/$defs/theme" },
+    "image": {
+      "description": "Imagen de fondo en base64 estándar. Obligatoria si y solo si theme.background existe.",
+      "type": "string",
+      "contentEncoding": "base64",
+      "maxLength": 11184812
+    }
+  },
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "name", "base", "colors", "surfaceOpacity", "blur", "radius", "font", "buttons"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "author": { "type": "string", "maxLength": 40 },
+        "base": { "enum": ["dark", "light"] },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["surface", "surfaceAlt", "text", "textMuted", "accent", "danger", "focus"],
+          "properties": {
+            "surface": { "$ref": "#/$defs/color" },
+            "surfaceAlt": { "$ref": "#/$defs/color" },
+            "text": { "$ref": "#/$defs/color" },
+            "textMuted": { "$ref": "#/$defs/color" },
+            "accent": { "$ref": "#/$defs/color" },
+            "accentAlt": { "$ref": "#/$defs/color" },
+            "danger": { "$ref": "#/$defs/color" },
+            "focus": { "$ref": "#/$defs/color" }
+          }
+        },
+        "surfaceOpacity": { "type": "integer", "minimum": 40, "maximum": 100 },
+        "blur": { "enum": ["none", "acrylic"] },
+        "radius": { "type": "integer", "minimum": 8, "maximum": 28 },
+        "font": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["family", "scale"],
+          "properties": {
+            "family": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[\\p{L}\\p{N} \\-_.&']+$" },
+            "scale": { "type": "integer", "minimum": 85, "maximum": 125 }
+          }
+        },
+        "buttons": { "enum": ["filled", "ghost"] },
+        "background": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fit", "scrim"],
+          "properties": {
+            "fit": { "enum": ["cover", "contain"] },
+            "scrim": { "type": "integer", "minimum": 0, "maximum": 95 }
+          }
+        }
+      }
+    }
+  }
+}

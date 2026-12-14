@@ -1,10 +1,10 @@
-# PRD — Isla Musical (nombre provisional)
+# PRD — MySound
 
 > Requisitos de producto. Arquitectura y tecnología en `TRD.md`; diseño en `UX.md`; flujos en `FLOW.md`; fases en `IMPLEMENTATION_PLAN.md`; decisiones en `DECISIONS.md`.
 > Estado: borrador F0 (2026-12-12), pendiente de revisión del usuario.
 
 ## 1. Resumen ejecutivo
-Isla Musical es una aplicación de escritorio gratuita y de código abierto para Windows 10/11 cuya única interfaz principal es una **isla flotante** inspirada en las Dynamic Islands móviles. Muestra la canción que suena en reproductores externos y permite controlarla sin abrir sus ventanas.
+MySound es una aplicación de escritorio gratuita y de código abierto para Windows 10/11 cuya única interfaz principal es una **isla flotante** inspirada en las Dynamic Islands móviles. Muestra la canción que suena en reproductores externos y permite controlarla sin abrir sus ventanas.
 
 La investigación de viabilidad cambió el enfoque inicial:
 - La integración se hace con las **APIs multimedia de Windows (GSMTC)**, no con APIs de servicios: la Spotify Web API quedó inviable para una app pública (Premium obligatorio y 5 usuarios por app desde 2026) y su política prohíbe combinarla con letras o visualizadores; YouTube Music no tiene API pública.
@@ -121,7 +121,7 @@ Desactivado / últimos N / completo; borrar todo o entradas; solo local. **C**.
 |---|---|---|
 | RF-CFG-01 | Ventana de configuración independiente, abierta desde engranaje, bandeja o atajo | M |
 | RF-CFG-02 | Cerrar la configuración no detiene la isla; "Salir" en bandeja cierra todo | M |
-| RF-CFG-03 | Temas: Claro, Oscuro, Midnight, Snow, Aurora, Glass, Custom | M |
+| RF-CFG-03 | Temas: Claro, Oscuro, Midnight, Snow, Aurora, Custom (Glass retirado, D-37) | M |
 | RF-CFG-04 | Personalizar colores, transparencia, desenfoque, tipografía (fuentes del sistema), bordes, botones, imagen de fondo, animaciones, tamaño, orientación | M |
 | RF-CFG-05 | Imagen de fondo a toda la isla con capa de legibilidad que garantice contraste de controles | M |
 | RF-CFG-06 | Guardar, importar, exportar y restaurar temas; importación validada por esquema, sin código | M |

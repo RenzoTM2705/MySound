@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/* Tokens de color de la isla (UX §2). Estos valores son los del tema Oscuro; el tema activo los
+   sustituye en la raíz de la isla (`themeVars`) y todas las utilidades (`text-fg`, `bg-accent`…)
+   los siguen sin recompilar nada. */
+@theme {
+  --color-surface: #171717;
+  --color-surface-alt: #262626;
+  --color-fg: #ffffff;
+  --color-fg-muted: #a3a3a3;
+  --color-accent: #34d399;
+  --color-accent-alt: #34d399;
+  --color-danger: #fcd34d;
+  --color-focus: #ffffff;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+/* La isla es una ventana transparente: el fondo lo pinta su contenido. */
+html.island,
+html.island body {
+  background: transparent;
+  overflow: hidden;
+}
+
+/* Deslizadores de la isla (progreso y volumen): finos, legibles sobre fondo oscuro. */
+.island-range {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.island-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-fg) 25%, transparent);
+}
+.island-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: var(--color-fg);
+}
+.island-range:disabled {
+  cursor: not-allowed;
+}
+.island-range:disabled::-webkit-slider-thumb {
+  background: color-mix(in srgb, var(--color-fg) 40%, transparent);
+}
+.island-range:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/*
+ * Pantallas táctiles (RNF-A11Y: objetivos de al menos 40×40 px efectivos). Los botones de la isla
+ * miden 28–32 px para caber en la compacta: se amplía su zona de toque, no su aspecto. Con ratón
+ * la zona coincide con lo que se ve.
+ */
+@media (pointer: coarse) {
+  .island-btn,
+  .island-touch {
+    position: relative;
+  }
+  .island-btn::after,
+  .island-touch::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 40px) / 2));
+  }
+  .island-range {
+    height: 32px;
+  }
+  .island-range::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+  }
+}
+
+/*
+ * Movimiento (UX §5): solo `transform` y `opacity`, nada infinito salvo "conectando" (≤ 5 s).
+ * `data-motion="reduced"` en la isla (ajuste propio o "Efectos de animación" de Windows): fundidos
+ * de 120 ms sin desplazamientos.
+ */
+@keyframes island-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(40%) scale(0.85);
+  }
+}
+@keyframes slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(-40%) scale(0.85);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(35%);
+  }
+}
+@keyframes rise-out {
+  to {
+    opacity: 0;
+    transform: translateY(-35%);
+  }
+}
+@keyframes ping {
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ended {
+  to {
+    opacity: 0.25;
+    transform: scale(0.88);
+  }
+}
+
+.anim-island-in {
+  animation: island-in 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.anim-notice-in {
+  animation: rise-in 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+/* Dos pulsos y se detiene. */
+.anim-ping {
+  animation: ping 1.1s cubic-bezier(0, 0, 0.2, 1) 2;
+}
+.anim-spin {
+  animation: spin 0.9s linear infinite;
+}
+.anim-ended {
+  animation: ended 400ms ease-out forwards;
+}
+.tt-in-slide {
+  animation-name: slide-in;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.tt-out-slide {
+  animation-name: slide-out;
+  animation-timing-function: cubic-bezier(0.3, 0, 1, 1);
+  animation-fill-mode: forwards;
+}
+.tt-in-fade {
+  animation-name: rise-in;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.tt-out-fade {
+  animation-name: rise-out;
+  animation-timing-function: cubic-bezier(0.3, 0, 1, 1);
+  animation-fill-mode: forwards;
+}
+
+[data-motion="reduced"] .anim-island-in,
+[data-motion="reduced"] .anim-notice-in,
+[data-motion="reduced"] .tt-in-fade,
+[data-motion="reduced"] .tt-in-slide {
+  animation-name: fade-in;
+  animation-duration: 120ms;
+}
+[data-motion="reduced"] .tt-out-fade,
+[data-motion="reduced"] .tt-out-slide {
+  animation-name: fade-out;
+  animation-duration: 120ms;
+}
+[data-motion="reduced"] .anim-ping,
+[data-motion="reduced"] .anim-spin {
+  animation: none;
+}
+[data-motion="reduced"] .anim-ended {
+  animation: fade-out 120ms ease-out forwards;
+}
+
+/* Raíz de la isla con el tema activo (F7). */
+.island-root {
+  --island-bg: color-mix(in srgb, var(--color-surface) var(--island-surface-opacity, 92%), transparent);
+  --text-xs: calc(0.75rem * var(--island-font-scale, 1));
+  --text-sm: calc(0.875rem * var(--island-font-scale, 1));
+  --text-base: calc(1rem * var(--island-font-scale, 1));
+  background: var(--island-bg);
+  color: var(--color-fg);
+  font-family: var(--island-font, inherit);
+}
+/* Aurora: borde con el degradado del acento. */
+.island-root[data-edge] {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--island-bg), var(--island-bg)) padding-box,
+    linear-gradient(120deg, var(--color-accent), var(--color-accent-alt)) border-box;
+}
+/* Botones "rellenos": fondo tenue también en reposo. */
+.island-root[data-buttons="filled"] .island-btn:not([aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--color-fg) 10%, transparent);
+}
+
+/* Alto contraste de Windows: se ignoran los colores y la imagen del tema (RNF-A11Y). */
+@media (forced-colors: active) {
+  .island-root,
+  .island-root[data-edge] {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  .island-bg-layer {
+    display: none;
+  }
+}

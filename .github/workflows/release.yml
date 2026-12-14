@@ -1,0 +1,100 @@
+# Publicación (F10, TRD §9): solo al subir una etiqueta vX.Y.Z. Crea un BORRADOR de release con
+# el instalador, la versión portable, las firmas del updater, latest.json y SHA256SUMS.txt; publicarla
+# es una decisión manual en GitHub.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar versión y claves
+        shell: pwsh
+        run: |
+          $conf = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $tag = "${{ github.ref_name }}".TrimStart("v")
+          if ($conf.version -ne $tag) { throw "La etiqueta v$tag no coincide con la versión $($conf.version) de tauri.conf.json" }
+          if ([string]::IsNullOrWhiteSpace($conf.plugins.updater.pubkey)) { throw "Falta la clave pública del updater en tauri.conf.json" }
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) { throw "Falta el secreto TAURI_SIGNING_PRIVATE_KEY" }
+          # Notas de la release: la sección de la versión en CHANGELOG.md.
+          $log = Get-Content CHANGELOG.md -Raw
+          $m = [regex]::Match($log, "(?ms)^## \[$([regex]::Escape($tag))\][^\n]*\n(.*?)(?=^## \[|\z)")
+          if (-not $m.Success -or [string]::IsNullOrWhiteSpace($m.Groups[1].Value)) { throw "CHANGELOG.md no tiene la sección [$tag]" }
+          $m.Groups[1].Value.Trim() | Set-Content -Encoding utf8NoBOM "$env:RUNNER_TEMP/notes.md"
+          "VERSION=$tag" >> $env:GITHUB_ENV
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Compilar instalador firmado
+        run: pnpm tauri build --config src-tauri/tauri.release.conf.json
+
+      - name: Preparar artefactos
+        shell: pwsh
+        run: |
+          $v = $env:VERSION
+          $out = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/release"
+          $nsis = "src-tauri/target/release/bundle/nsis"
+          # Sin espacios: GitHub los cambia por puntos al subir y la URL de latest.json no coincidiría.
+          $setup = "MySound_${v}_x64-setup.exe"
+          Copy-Item "$nsis/MySound_${v}_x64-setup.exe" "$out/$setup"
+          Copy-Item "$nsis/MySound_${v}_x64-setup.exe.sig" "$out/$setup.sig"
+
+          # Portable: el ejecutable con el marcador `portable` (D-12); datos en .\data\.
+          $p = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/portable/MySound"
+          Copy-Item src-tauri/target/release/mysound.exe "$p/MySound.exe"
+          New-Item -ItemType File "$p/portable" | Out-Null
+          Copy-Item LICENSE, THIRD_PARTY_LICENSES.txt "$p/"
+          Compress-Archive -Path "$p" -DestinationPath "$out/MySound_${v}_x64-portable.zip"
+
+          $repo = "${{ github.repository }}"
+          $latest = [ordered]@{
+            version  = $v
+            notes    = "https://github.com/$repo/releases/tag/v$v"
+            pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            platforms = [ordered]@{
+              "windows-x86_64" = [ordered]@{
+                signature = (Get-Content "$out/$setup.sig" -Raw).Trim()
+                url       = "https://github.com/$repo/releases/download/v$v/$setup"
+              }
+            }
+          }
+          $latest | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM "$out/latest.json"
+
+          Get-ChildItem $out -File | Where-Object Name -ne "SHA256SUMS.txt" | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content -Encoding utf8NoBOM "$out/SHA256SUMS.txt"
+          Get-Content "$out/SHA256SUMS.txt"
+
+      - name: Crear borrador de release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem "$env:RUNNER_TEMP/release" -File | ForEach-Object FullName
+          gh release create "${{ github.ref_name }}" @files --draft --verify-tag --title "MySound ${{ github.ref_name }}" --notes-file "$env:RUNNER_TEMP/notes.md"

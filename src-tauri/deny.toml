@@ -1,0 +1,28 @@
+# cargo-deny: licencias (D-24: solo OSI), dependencias vetadas y orígenes. Se ejecuta en CI.
+[graph]
+# La app solo se distribuye para Windows: no se evalúan dependencias exclusivas de Linux/macOS.
+targets = ["x86_64-pc-windows-msvc"]
+
+[licenses]
+# Solo las licencias que usan hoy las dependencias; una nueva licencia hace fallar el CI y obliga a revisarla.
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-3-Clause",
+  "Zlib",
+  "Unicode-3.0",
+  "MPL-2.0",
+  "Unlicense",
+  "0BSD",
+  "ISC", # rustls (TLS del updater, F10)
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

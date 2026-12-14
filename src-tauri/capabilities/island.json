@@ -1,0 +1,31 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "island",
+  "description": "Isla: lectura de configuración, control de reproductores y volumen, tamaño propio y apertura de la configuración",
+  "windows": [
+    "island"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-get-settings",
+    "allow-open-settings",
+    "allow-get-players",
+    "allow-player-command",
+    "allow-select-player",
+    "allow-get-artwork",
+    "allow-get-volume",
+    "allow-set-system-volume",
+    "allow-set-app-volume",
+    "allow-resize-island",
+    "allow-begin-drag",
+    "allow-get-island-state",
+    "allow-start-visualizer",
+    "allow-stop-visualizer",
+    "allow-get-theme",
+    "allow-get-theme-background",
+    "allow-get-search-options",
+    "allow-open-search",
+    "allow-set-island-focus"
+  ]
+}

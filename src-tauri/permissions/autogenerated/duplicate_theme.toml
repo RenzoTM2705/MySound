@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-duplicate-theme"
+description = "Enables the duplicate_theme command without any pre-configured scope."
+commands.allow = ["duplicate_theme"]
+
+[[permission]]
+identifier = "deny-duplicate-theme"
+description = "Denies the duplicate_theme command without any pre-configured scope."
+commands.deny = ["duplicate_theme"]

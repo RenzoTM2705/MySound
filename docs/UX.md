@@ -1,6 +1,6 @@
-# UX — Isla Musical
+# UX — MySound
 
-> Adaptado de `UX_TEMPLATE.md` de la plantilla maestra (§1, §2, §5, §6 aplicables; estructura de página y ficha de producto N/A por no ser web). Valores exactos (ms, px) son **iniciales** y se ajustan con prototipos en F1/F5.
+> Valores exactos (ms, px) son **iniciales** y se ajustan con prototipos en F1/F5.
 
 ## 1. Principios
 1. **La isla es el producto**: todo lo frecuente se hace sin abrir otra ventana.
@@ -25,12 +25,11 @@
 | Midnight | Azul muy oscuro con acento frío |
 | Snow | Blanco frío, acentos grises, máxima legibilidad diurna |
 | Aurora | Oscuro con gradiente sutil verde-violeta solo en bordes/visualizador |
-| Glass | Translúcido con desenfoque del sistema (Acrylic/Mica); en Win10 fallback a translúcido sin desenfoque |
 | Custom | Editable desde cualquier base |
 Todos deben pasar contraste AA; en "Alto contraste" de Windows se ignoran los colores del tema y se usan los del sistema.
 
-### 2.2 Formato de tema (resumen; esquema en `schemas/theme.schema.json` en F7)
-`{ "schemaVersion": 1, "name", "author", "base": "dark|light", "colors": {…tokens}, "opacity", "blur": "none|acrylic|mica", "radius", "font": { "family": "<fuente del sistema>", "scale" }, "buttons": { "style": "filled|ghost", "size" }, "background": { "image": "background.png", "fit", "scrim" }, "animations": { "level": "full|reduced|none" }, "visualizer": { … } }` empaquetado como `.islatheme` (zip con `theme.json` + imagen opcional). Sin CSS, scripts ni URLs.
+### 2.2 Formato de tema (resumen; esquema en `schemas/theme.schema.json`)
+`.mysoundtheme` = un JSON `{ "format": "mysoundtheme", "theme": { "schemaVersion": 1, "name", "author", "base": "dark|light", "colors": { surface, surfaceAlt, text, textMuted, accent, accentAlt?, danger, focus }, "surfaceOpacity", "blur": "none|acrylic", "radius", "font": { "family": "<fuente del sistema>", "scale" }, "buttons": "filled|ghost", "background"?: { "fit": "cover|contain", "scrim" } }, "image"?: "<base64>" }` (D-31). Sin CSS, scripts, rutas ni URLs; campos desconocidos rechazados. Las animaciones y el visualizador se configuran aparte (Isla y Visualizador), no en el tema.
 
 ## 3. Anatomía y tamaños (escala 100 %)
 | Modo | Tamaño inicial | Contenido |
@@ -82,4 +81,4 @@ Las notificaciones (toasts dentro de la isla) duran 2–4 s, no se apilan más d
 Secciones: General (inicio, idioma, actualizaciones), Isla (posición, monitor, tamaño, orientación, bloqueo, hover, auto-transparencia), Apariencia (tema, colores, fondo, tipografía, bordes, animaciones), Visualizador (estilo, parámetros, método de captura y aviso), Reproductores (prioridades, modo automático, PWAs), Atajos, Pantalla completa, Privacidad (qué datos se guardan, borrar datos), Acerca de (versión, licencias de terceros). Cambios con vista previa en vivo sobre la isla; "Restablecer" por sección.
 
 ## 8. Qué no hacer
-Sin glassmorphism decorativo cuando el tema no es Glass; sin gradientes ruidosos; sin badges falsos; sin animaciones de scroll; sin notificaciones del sistema por defecto; sin controles sin función.
+Sin glassmorphism decorativo (sin desenfoque del sistema, D-37); sin gradientes ruidosos; sin badges falsos; sin animaciones de scroll; sin notificaciones del sistema por defecto; sin controles sin función.

@@ -1,0 +1,43 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "Configuración: leer y modificar la configuración",
+  "windows": [
+    "settings"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-get-settings",
+    "allow-set-settings",
+    "allow-reset-settings",
+    "allow-get-app-info",
+    "allow-get-players",
+    "allow-get-monitors",
+    "allow-move-island-to-monitor",
+    "allow-get-shortcut-status",
+    "allow-get-visualizer-info",
+    "allow-get-theme",
+    "allow-get-theme-background",
+    "allow-list-themes",
+    "allow-save-theme",
+    "allow-duplicate-theme",
+    "allow-delete-theme",
+    "allow-import-theme",
+    "allow-export-theme",
+    "allow-choose-theme-background",
+    "allow-clear-theme-background",
+    "allow-list-fonts",
+    "allow-get-autostart",
+    "allow-set-autostart",
+    "allow-get-data-info",
+    "allow-open-data-folder",
+    "allow-open-repository",
+    "allow-delete-data",
+    "allow-get-update-info",
+    "allow-check-for-update",
+    "allow-install-update",
+    "allow-open-release-page",
+    "allow-third-party-licenses"
+  ]
+}

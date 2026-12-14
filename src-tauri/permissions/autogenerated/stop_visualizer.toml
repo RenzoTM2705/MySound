@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stop-visualizer"
+description = "Enables the stop_visualizer command without any pre-configured scope."
+commands.allow = ["stop_visualizer"]
+
+[[permission]]
+identifier = "deny-stop-visualizer"
+description = "Denies the stop_visualizer command without any pre-configured scope."
+commands.deny = ["stop_visualizer"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-start-visualizer"
+description = "Enables the start_visualizer command without any pre-configured scope."
+commands.allow = ["start_visualizer"]
+
+[[permission]]
+identifier = "deny-start-visualizer"
+description = "Denies the start_visualizer command without any pre-configured scope."
+commands.deny = ["start_visualizer"]

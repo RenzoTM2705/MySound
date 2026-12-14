@@ -10,3 +10,5 @@
 *.ico binary
 *.icns binary
 *.woff2 binary
+*.nsh text eol=crlf
+THIRD_PARTY_LICENSES.txt text eol=lf

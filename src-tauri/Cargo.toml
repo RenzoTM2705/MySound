@@ -1,0 +1,38 @@
+[package]
+name = "mysound"
+version = "0.1.0"
+description = "Isla flotante para controlar reproductores de música en Windows"
+authors = ["RenzoTM2705"]
+license = "MIT"
+repository = "https://github.com/RenzoTM2705/MySound"
+edition = "2024"
+publish = false
+
+[lib]
+name = "mysound_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+log = "0.4.35"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-log = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+thiserror = "2.0.21"
+ts-rs = "12.0.1"
+windows = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_Globalization", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Media_Control", "Foundation", "Foundation_Collections", "Storage_Streams", "Graphics_Imaging", "ApplicationModel", "Win32_UI_Accessibility", "Win32_UI_Shell", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Controls", "Win32_System_LibraryLoader", "Win32_Security", "Win32_System_Registry", "Win32_UI_Shell_Common", "Win32_System_Power"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+[dev-dependencies]
+tempfile = "3.27.0"

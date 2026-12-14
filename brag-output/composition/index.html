@@ -1,0 +1,552 @@
+<!doctype html>
+<html
+  lang="es"
+  data-resolution="landscape"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Background","default":"#0B0C0C"},
+    {"id":"color-ink","type":"color","label":"Text","default":"#FFFFFF"},
+    {"id":"color-accent","type":"color","label":"Accent","default":"#34D399"},
+    {"id":"color-sage","type":"color","label":"Logo sage","default":"#8FAE93"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/audio-data.js"></script>
+    <style>
+      @font-face {
+        font-family: "MySound UI";
+        src: local("Segoe UI Variable Text"), local("Segoe UI Variable"), local("Segoe UI");
+        font-weight: 100 900;
+        font-style: normal;
+      }
+
+      :root {
+        --ground: var(--color-ground, #0b0c0c);
+        --surface: #171717;
+        --surface-alt: #262626;
+        --ink: var(--color-ink, #ffffff);
+        --muted: #a3a3a3;
+        --accent: var(--color-accent, #34d399);
+        --sage: var(--color-sage, #8fae93);
+        --hair: rgba(255, 255, 255, 0.08);
+        --font-ui: "MySound UI", system-ui, sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--font-ui);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ground);
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .accent {
+        color: var(--accent);
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .caps {
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      /* ---------- Album art: abstract, generated, fictional ---------- */
+
+      .cover {
+        flex: none;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 12px;
+        background-color: #0d1a15;
+      }
+
+      .cover-a {
+        background:
+          radial-gradient(circle at 68% 32%, rgba(183, 207, 186, 0.95) 0 16%, transparent 16.8%),
+          repeating-radial-gradient(
+            circle at 68% 32%,
+            rgba(183, 207, 186, 0.16) 0 1px,
+            transparent 1px 9px
+          ),
+          linear-gradient(152deg, #143d30 0%, #081511 78%);
+      }
+
+      .cover-b {
+        background:
+          radial-gradient(circle at 50% 34%, #0f2f24 0 26%, transparent 26.8%),
+          radial-gradient(circle at 76% 74%, #34d399 0 5%, transparent 5.7%),
+          linear-gradient(180deg, #f1e7d3 0%, #d6c4a5 100%);
+      }
+
+      /* ---------- The island, at 2x UI scale ---------- */
+
+      .isl {
+        position: absolute;
+        background: rgba(23, 23, 23, 0.96);
+        border: 1px solid var(--hair);
+        color: var(--ink);
+        box-shadow:
+          0 30px 80px rgba(0, 0, 0, 0.58),
+          0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      }
+
+      .isl-compact {
+        width: 600px;
+        height: 88px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 12px;
+      }
+
+      .isl-art {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+      }
+
+      .isl-meta {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.16;
+      }
+
+      .isl-title {
+        font-size: 28px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .isl-artist {
+        font-size: 22px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .isl-mini {
+        width: 48px;
+        height: 32px;
+        display: flex;
+        align-items: flex-end;
+        gap: 5px;
+        flex: none;
+      }
+
+      .isl-mini span {
+        flex: 1;
+        border-radius: 999px;
+        background: var(--accent);
+        transform-origin: 50% 100%;
+        min-height: 2px;
+      }
+
+      .isl-btn {
+        position: relative;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        flex: none;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+      }
+
+      .isl-btn svg {
+        display: block;
+      }
+
+      .isl-btn.sm {
+        width: 56px;
+        height: 56px;
+      }
+
+      .isl-btn.md {
+        width: 64px;
+        height: 64px;
+      }
+
+      .isl-btn.lg {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.05);
+      }
+
+      /* ---------- Expanded panel ---------- */
+
+      .isl-panel {
+        width: 720px;
+        height: 812px;
+        border-radius: 48px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        overflow: hidden;
+      }
+
+      .isl-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 24px;
+        height: 128px;
+        flex: none;
+      }
+
+      .isl-head .isl-art {
+        width: 128px;
+        height: 128px;
+        border-radius: 14px;
+        position: relative;
+      }
+
+      .isl-head-info {
+        flex: 1;
+        min-width: 0;
+        padding-top: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .isl-head-info .isl-title {
+        font-size: 28px;
+        font-weight: 600;
+      }
+
+      .isl-head-info .isl-artist {
+        font-size: 24px;
+      }
+
+      .isl-album {
+        font-size: 22px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .isl-head-actions {
+        display: flex;
+        gap: 16px;
+        flex: none;
+      }
+
+      .isl-viz {
+        height: 64px;
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        flex: none;
+      }
+
+      .isl-viz span {
+        flex: 1;
+        border-radius: 999px;
+        background: var(--accent);
+        opacity: 0.9;
+        transform-origin: 50% 100%;
+        min-height: 2px;
+      }
+
+      .isl-prog {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 22px;
+        color: var(--muted);
+        flex: none;
+      }
+
+      .isl-prog .time {
+        width: 76px;
+        flex: none;
+      }
+
+      .isl-prog .time.right {
+        text-align: right;
+      }
+
+      .isl-track {
+        position: relative;
+        flex: 1;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.25);
+      }
+
+      .isl-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 37%;
+        border-radius: 999px;
+        background: var(--ink);
+      }
+
+      .isl-thumb {
+        position: absolute;
+        top: 50%;
+        left: 37%;
+        width: 24px;
+        height: 24px;
+        margin: -12px 0 0 -12px;
+        border-radius: 999px;
+        background: var(--ink);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      }
+
+      .isl-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 32px;
+        flex: none;
+      }
+
+      .isl-vols {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: none;
+      }
+
+      .isl-vol {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .isl-vol .isl-track {
+        height: 8px;
+      }
+
+      .isl-vol .val {
+        width: 44px;
+        text-align: right;
+        font-size: 22px;
+        color: var(--muted);
+        flex: none;
+      }
+
+      .isl-players {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .isl-players h2 {
+        font-size: 22px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .isl-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 8px 16px;
+        border-radius: 16px;
+        flex: none;
+        height: 56px;
+      }
+
+      .isl-row.active {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .isl-row .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.3);
+        flex: none;
+      }
+
+      .isl-row.active .dot {
+        background: var(--accent);
+      }
+
+      .isl-row .name {
+        font-size: 24px;
+        font-weight: 500;
+        display: block;
+        line-height: 1.2;
+      }
+
+      .isl-row .sub {
+        font-size: 22px;
+        color: var(--muted);
+        display: block;
+        line-height: 1.2;
+      }
+
+      /* ---------- Cursor ---------- */
+
+      .cursor {
+        position: absolute;
+        width: 34px;
+        height: 43px;
+        z-index: 60;
+        pointer-events: none;
+        filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.6));
+        opacity: 0;
+      }
+
+      .cursor-ring {
+        position: absolute;
+        width: 54px;
+        height: 54px;
+        margin: -27px 0 0 -27px;
+        border-radius: 999px;
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        z-index: 59;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      /* ---------- Text helpers ---------- */
+
+      .word {
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="22"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="scene1"
+        class="clip"
+        data-composition-id="scene1"
+        data-composition-src="compositions/scene1.html"
+        data-start="0"
+        data-duration="4.3"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="scene2"
+        class="clip"
+        data-composition-id="scene2"
+        data-composition-src="compositions/scene2.html"
+        data-start="4.3"
+        data-duration="4.3"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="scene3"
+        class="clip"
+        data-composition-id="scene3"
+        data-composition-src="compositions/scene3.html"
+        data-start="8.6"
+        data-duration="5.8"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
+        id="scene4"
+        class="clip"
+        data-composition-id="scene4"
+        data-composition-src="compositions/scene4.html"
+        data-start="14.4"
+        data-duration="7.6"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <audio
+        id="music"
+        data-start="0"
+        data-duration="22"
+        data-track-index="10"
+        data-volume="0.62"
+        data-fade-in="0.4"
+        data-fade-out="1.2"
+        src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"
+      ></audio>
+
+      <audio id="key-1" data-start="0.12" data-duration="0.3" data-track-index="11" data-volume="0.42" src="assets/sfx/keyboard/keypress-001.wav"></audio>
+      <audio id="key-2" data-start="0.34" data-duration="0.3" data-track-index="12" data-volume="0.38" src="assets/sfx/keyboard/keypress-007.wav"></audio>
+      <audio id="key-3" data-start="0.62" data-duration="0.3" data-track-index="13" data-volume="0.42" src="assets/sfx/keyboard/keypress-013.wav"></audio>
+      <audio id="key-4" data-start="0.86" data-duration="0.3" data-track-index="14" data-volume="0.34" src="assets/sfx/keyboard/keypress-021.wav"></audio>
+      <audio id="alt-tab-hit" data-start="1.09" data-duration="0.55" data-track-index="15" data-volume="0.6" src="assets/sfx/impact/impactSoft_heavy_003.ogg"></audio>
+      <audio id="island-land" data-start="4.39" data-duration="0.50" data-track-index="16" data-volume="0.66" src="assets/sfx/impact/impactSoft_heavy_004.ogg"></audio>
+      <audio id="pause-click" data-start="6.56" data-duration="0.02" data-track-index="17" data-volume="0.5" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="play-click" data-start="7.64" data-duration="0.02" data-track-index="18" data-volume="0.5" src="assets/sfx/interface/click_005.ogg"></audio>
+      <audio id="expand-drop" data-start="8.74" data-duration="0.19" data-track-index="19" data-volume="0.48" src="assets/sfx/interface/drop_002.ogg"></audio>
+      <audio id="expand-hit" data-start="8.74" data-duration="0.14" data-track-index="20" data-volume="0.44" src="assets/sfx/impact/impactSoft_medium_003.ogg"></audio>
+      <audio id="next-click" data-start="10.75" data-duration="0.02" data-track-index="21" data-volume="0.48" src="assets/sfx/interface/click_002.ogg"></audio>
+      <audio id="track-slide" data-start="10.93" data-duration="0.55" data-track-index="22" data-volume="0.55" src="assets/sfx/casino/card-slide-1.ogg"></audio>
+      <audio id="chip-1" data-start="11.46" data-duration="0.02" data-track-index="23" data-volume="0.44" src="assets/sfx/interface/click_002.ogg"></audio>
+      <audio id="chip-2" data-start="12.02" data-duration="0.02" data-track-index="24" data-volume="0.44" src="assets/sfx/interface/click_005.ogg"></audio>
+      <audio id="chip-3" data-start="12.55" data-duration="0.02" data-track-index="25" data-volume="0.44" src="assets/sfx/interface/click_003.ogg"></audio>
+      <audio id="one-island" data-start="13.11" data-duration="0.13" data-track-index="26" data-volume="0.5" src="assets/sfx/interface/bong_001.ogg"></audio>
+      <audio id="logo-bell" data-start="18.56" data-duration="1.48" data-track-index="27" data-volume="0.6" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+      window.__timelines["main"].seek(0);
+    </script>
+  </body>
+</html>

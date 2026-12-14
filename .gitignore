@@ -22,3 +22,18 @@ spikes/*/results/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Vídeo de presentación (brag/HyperFrames): se versionan las fuentes de texto; los binarios,
+# la música y los efectos (de la skill brag) y las cachés se quedan en local. El vídeo final
+# está en docs/media/.
+brag-output/*.mp4
+brag-output/*.jpg
+brag-output/verify/
+brag-output/composition/.hyperframes/
+brag-output/composition/assets/music/
+brag-output/composition/assets/sfx/
+brag-output/composition/assets/vendor/
+brag-output/composition/assets/images/
+# Skills instaladas en local por la persona (no forman parte del proyecto).
+.agents/
+skills-lock.json

@@ -1,0 +1,37 @@
+# MySound — vídeo de presentación (español)
+
+22 s · 1920×1080 · 30 fps · H.264 + AAC · stereo
+Files: `brag.mp4` (video) · `brag.jpg` (poster)
+
+## Publicación corta
+
+No deberías perder la concentración solo para cambiar de canción. MySound pone tu música en una pequeña isla flotante sobre lo que estás haciendo, con los controles que Windows ya te da. Gratis y de código abierto.
+
+## Publicación media
+
+Alt+Tab para saltar una canción. Alt+Tab para volver. Ese peaje es el que quita MySound.
+
+Una pequeña isla flotante sobre tu trabajo: portada, visualizador con audio real, reproducir/pausar, siguiente, progreso, volumen y todos los reproductores que Windows detecta. Sin API de Spotify, sin cuentas y sin telemetría: solo los controles multimedia de Windows. Gratis y de código abierto.
+
+## Texto alternativo
+
+Vídeo de 22 segundos. Empieza en un editor de código mientras suena una canción; se pulsa Alt+Tab y aparece "¿Todo eso para cambiar de canción? Adiós a tu concentración." La isla compacta de MySound flota sobre el editor: "Conoce MySound. Tu música. Flotando. Sin estorbar." La isla se expande en un reproductor con visualizador de 32 bandas; la canción pasa de "Midnight Static" a "Paper Planes"; se ven los controles, dos barras de volumen y la lista de reproductores (Spotify, YouTube Music, YouTube). Los textos dicen "Visualizador con audio real", "Una sola isla", "Sin API de Spotify", "Sin cuentas. Sin telemetría." y "Solo los controles multimedia de Windows." Termina con el logo de MySound y "Cambia la canción, no de ventana. Gratis y de código abierto."
+
+## Hashtags
+
+#MySound #Windows #OpenSource #DesktopApp #ProductDesign
+
+## Créditos
+
+- Música: "Happy Beats / Business Moves Vol. 12", Sascha Ende, ende.app (CC BY 4.0). Hay que citarla al publicar el vídeo.
+- Efectos de sonido: incluidos con la skill brag (licencia sin confirmar).
+- Canciones ficticias: "Midnight Static" y "Paper Planes" de "Neon Harbor", álbum "Low Tide".
+
+## Source
+
+The composition lives in `composition/` (HyperFrames, GSAP). Re-render with:
+
+```powershell
+cd brag-output/composition
+npx hyperframes render --output ../brag.mp4 --quality delivery --fps 30
+```

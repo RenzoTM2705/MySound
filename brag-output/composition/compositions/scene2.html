@@ -1,0 +1,348 @@
+<template id="scene2-template">
+  <div data-composition-id="scene2" data-width="1920" data-height="1080" data-duration="4.3">
+    <div class="s2">
+    <style>
+      .s2 {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: #080a09;
+        font-family: var(--font-ui);
+      }
+
+      .s2-win {
+        position: absolute;
+        left: 96px;
+        top: 72px;
+        width: 1728px;
+        height: 936px;
+        border-radius: 16px;
+        background: #0e1010;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+        filter: blur(2px);
+        transform: scale(1.008);
+      }
+
+      .s2-bar {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 28px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        color: #77807b;
+        font-size: 20px;
+      }
+
+      .s2-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: #34d399;
+        opacity: 0.6;
+      }
+
+      .s2-bar b {
+        color: #c4cdc8;
+        font-weight: 500;
+      }
+
+      .s2-bar-r {
+        margin-left: auto;
+        display: flex;
+        gap: 22px;
+        color: #49514d;
+        font-size: 18px;
+      }
+
+      .s2-body {
+        display: flex;
+        gap: 26px;
+        padding: 46px 60px;
+      }
+
+      .s2-gutter {
+        width: 44px;
+        text-align: right;
+        color: #333a36;
+        font-size: 21px;
+        line-height: 46px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .s2-code {
+        flex: 1;
+      }
+
+      .s2-ln {
+        height: 46px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .s2-tok {
+        display: block;
+        height: 14px;
+        border-radius: 7px;
+        flex: none;
+      }
+
+      .s2-status {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 0 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        color: #4c5450;
+        font-size: 18px;
+      }
+
+      .s2-dim {
+        position: absolute;
+        inset: 0;
+        background: #060807;
+        opacity: 0.68;
+      }
+
+      .s2-island-wrap {
+        position: absolute;
+        left: 660px;
+        top: 426px;
+        width: 600px;
+        height: 88px;
+        z-index: 5;
+      }
+
+      .s2-glow {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 900px;
+        height: 360px;
+        margin: -180px 0 0 -450px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(52, 211, 153, 0.22), transparent 72%);
+        filter: blur(28px);
+        pointer-events: none;
+      }
+
+      .s2-head {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 606px;
+        text-align: center;
+        font-size: 92px;
+        font-weight: 600;
+        letter-spacing: -0.042em;
+        line-height: 1;
+        color: #ffffff;
+      }
+
+      .s2-sub {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 736px;
+        text-align: center;
+        font-size: 40px;
+        font-weight: 400;
+        color: var(--muted);
+        letter-spacing: -0.01em;
+        opacity: 0;
+      }
+
+      .s2-sub b {
+        color: #ffffff;
+        font-weight: 500;
+      }
+
+      #s2-play,
+      #s2-pause {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+
+      #s2-pause svg {
+        width: 36px;
+        height: 36px;
+      }
+
+      #s2-play svg {
+        width: 36px;
+        height: 36px;
+      }
+
+      .s2-cursor {
+        left: 1144px;
+        top: 496px;
+      }
+
+      .s2-ring {
+        left: 1144px;
+        top: 500px;
+      }
+    </style>
+
+    <div class="s2-win" data-layout-ignore>
+      <div class="s2-bar">
+        <span class="s2-dot"></span>
+        <b>q4-plan.md</b>
+        <span>&mdash; Borrador</span>
+        <span class="s2-bar-r"><span>&mdash;</span><span>&#9633;</span><span>&#10005;</span></span>
+      </div>
+      <div class="s2-body">
+        <div class="s2-gutter">1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9<br />10<br />11<br />12<br />13<br />14</div>
+        <div class="s2-code">
+          <div class="s2-ln"><span class="s2-tok" style="width: 92px; background: #2c6556"></span><span class="s2-tok" style="width: 210px; background: #363d39"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 150px; background: #63532f"></span><span class="s2-tok" style="width: 330px; background: #2c322f"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 250px; background: #363d39"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 60px; background: #443a5b"></span><span class="s2-tok" style="width: 420px; background: #2c6556"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 320px; background: #2c322f"></span><span class="s2-tok" style="width: 120px; background: #63532f"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 180px; background: #363d39"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 460px; background: #2c6556"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 110px; background: #443a5b"></span><span class="s2-tok" style="width: 300px; background: #35544a"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 380px; background: #2c322f"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 220px; background: #63532f"></span><span class="s2-tok" style="width: 160px; background: #363d39"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 500px; background: #2c6556"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 140px; background: #363d39"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 300px; background: #2c322f"></span></div>
+          <div class="s2-ln"><span class="s2-tok" style="width: 90px; background: #443a5b"></span><span class="s2-tok" style="width: 260px; background: #63532f"></span></div>
+        </div>
+      </div>
+      <div class="s2-status"><span>Lín. 14, col. 27</span><span>UTF-8</span><span>Markdown</span></div>
+    </div>
+    <div class="s2-dim" data-layout-allow-occlusion></div>
+
+    <div class="s2-island-wrap" id="s2-island">
+      <div class="s2-glow" id="s2-glow" data-layout-allow-overflow></div>
+      <div class="isl isl-compact" id="s2-compact">
+        <div class="isl-art cover cover-a" id="s2-art"></div>
+        <div class="isl-meta">
+          <div class="isl-title">Midnight Static</div>
+          <div class="isl-artist" data-layout-ignore>Neon Harbor</div>
+        </div>
+        <div class="isl-mini" id="s2-mini">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="isl-btn md" id="s2-playpause">
+          <span id="s2-pause">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6.5" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="13.5" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+          </span>
+          <span id="s2-play" style="opacity: 0">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path>
+            </svg>
+          </span>
+        </div>
+        <div class="isl-btn sm">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="s2-head" id="s2-head">
+      <span class="word">Conoce</span> <span class="word">MySound.</span>
+    </div>
+    <div class="s2-sub" id="s2-sub">Tu música. Flotando. <b>Sin estorbar.</b></div>
+
+    <div class="s2-cursor cursor" id="s2-cursor">
+      <svg viewBox="0 0 26 34" width="34" height="43" aria-hidden="true">
+        <path d="M2 1.5v27.2l7.1-6.5 4.6 9.6 5.2-2.4-4.5-9.4 9.5-.6z" fill="#ffffff" stroke="#111311" stroke-width="1.6" stroke-linejoin="round"></path>
+      </svg>
+    </div>
+    <div class="click-ring s2-ring" id="s2-ring"></div>
+
+    <script>
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        const START = 4.3;
+        const AUDIO = window.__MYSOUND_AUDIO;
+        const mini = Array.from(document.querySelectorAll("#s2-mini span"));
+        const glow = document.querySelector("#s2-glow");
+
+        function sampleBands(tGlobal) {
+          const i = Math.max(0, Math.min(AUDIO.totalFrames - 1, Math.round(tGlobal * AUDIO.fps)));
+          return AUDIO.bands[i];
+        }
+
+        function paint() {
+          const t = START + tl.time();
+          // The bars hold still while the track is paused (2.26–3.34 local).
+          const frozen = t >= 6.56 && t < 7.64;
+          const s = sampleBands(frozen ? 6.55 : t);
+          const groups = 5;
+          const per = Math.ceil(s.length / groups);
+          for (let g = 0; g < groups; g++) {
+            let sum = 0;
+            for (let k = g * per; k < Math.min(s.length, (g + 1) * per); k++) sum += s[k];
+            const v = sum / per;
+            mini[g].style.height = `${Math.max(3, v * 32)}px`;
+          }
+          const rms = AUDIO.rms[Math.max(0, Math.min(AUDIO.totalFrames - 1, Math.round(t * AUDIO.fps)))];
+          glow.style.opacity = 0.55 + rms * 0.45;
+          glow.style.transform = `scale(${1 + rms * 0.04})`;
+        }
+        tl.eventCallback("onUpdate", paint);
+        paint();
+
+        // beat-locked: island lands on the 4.39 s beat
+        tl.fromTo(
+          "#s2-island",
+          { y: -300, scale: 1.06, opacity: 0, filter: "blur(10px)" },
+          { y: 0, scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "power3.out" },
+          0.09,
+        );
+        tl.to("#s2-island", { scaleY: 0.985, duration: 0.07, ease: "power2.out" }, 0.42);
+        tl.to("#s2-island", { scaleY: 1, duration: 0.2, ease: "power2.out" }, 0.49);
+
+        tl.fromTo(
+          "#s2-head .word",
+          { opacity: 0, y: 18, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "power4.out", stagger: 0.08 },
+          0.61,
+        );
+        tl.fromTo("#s2-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 1.04);
+
+        // Cursor arrives on the pause button.
+        tl.fromTo(
+          "#s2-cursor",
+          { opacity: 0, x: 190, y: 130 },
+          { opacity: 1, x: 0, y: 0, duration: 0.34, ease: "power3.out" },
+          1.92,
+        );
+        tl.to("#s2-ring", { opacity: 0.9, scale: 0.52, duration: 0.01 }, 2.24);
+        tl.to("#s2-ring", { opacity: 0, scale: 1.15, duration: 0.24, ease: "power2.out" }, 2.25);
+        tl.set("#s2-pause", { opacity: 0 }, 2.24);
+        tl.set("#s2-play", { opacity: 1 }, 2.24);
+        tl.to("#s2-art", { opacity: 0.6, duration: 0.16 }, 2.24);
+
+        // Cursor taps play again.
+        tl.to("#s2-ring", { opacity: 0.9, scale: 0.52, duration: 0.01 }, 3.32);
+        tl.to("#s2-ring", { opacity: 0, scale: 1.15, duration: 0.24, ease: "power2.out" }, 3.33);
+        tl.set("#s2-pause", { opacity: 1 }, 3.32);
+        tl.set("#s2-play", { opacity: 0 }, 3.32);
+        tl.to("#s2-art", { opacity: 1, duration: 0.16 }, 3.32);
+
+        tl.to("#s2-cursor", { opacity: 0, x: 40, y: 46, duration: 0.24, ease: "power2.in" }, 3.72);
+
+        window.__timelines["scene2"] = tl;
+      })();
+    </script>
+  </div>
+  </div>
+</template>
