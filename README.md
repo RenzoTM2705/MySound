@@ -6,9 +6,7 @@ Isla flotante para Windows que muestra y controla lo que suena en Spotify, YouTu
 
 > Estado: preparando la primera versión (0.1.0). Todavía no hay versiones publicadas.
 
-<p align="center">
-  <a href="docs/media/mysound-presentacion.mp4"><img src="docs/media/mysound-presentacion.jpg" alt="Vídeo de presentación de MySound" width="800"></a>
-</p>
+https://github.com/user-attachments/assets/ead0d77a-bf67-4a06-ae82-4da0d50c7867
 
 ## Qué hace
 
