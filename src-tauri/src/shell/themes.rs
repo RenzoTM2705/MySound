@@ -46,6 +46,8 @@ pub struct ActiveBackground {
     pub scrim: u8,
     /// Mínima que necesita esta imagen para que el texto mantenga 4,5:1.
     pub required_scrim: u8,
+    /// GIF animado (se mueve según `ThemeBackground::animation`).
+    pub animated: bool,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
@@ -91,8 +93,31 @@ fn json_path(dir: &Path, id: &str) -> PathBuf {
     dir.join(format!("{id}.json"))
 }
 
+/// Imagen de fondo de un tema propio: JPEG, o GIF si es animada (el nombre no cambia para no
+/// perder las de versiones anteriores).
 fn image_path(dir: &Path, id: &str) -> PathBuf {
     dir.join(format!("{id}.jpg"))
+}
+
+/// La imagen guardada es animada: solo se guarda como GIF cuando tiene varios fotogramas.
+fn is_animated(path: &Path) -> bool {
+    use std::io::Read;
+    let mut head = [0u8; 6];
+    fs::File::open(path)
+        .and_then(|mut f| f.read_exact(&mut head))
+        .is_ok()
+        && theme::image_kind(&head) == Some(theme::ImageKind::Gif)
+}
+
+/// Las opciones de animación solo existen si la imagen está animada (D-38).
+fn normalize_animation(theme: &mut Theme, animated: bool) {
+    if let Some(bg) = &mut theme.background {
+        if animated {
+            bg.animation.get_or_insert_with(Default::default);
+        } else {
+            bg.animation = None;
+        }
+    }
 }
 
 fn io(e: std::io::Error) -> ThemeError {
@@ -296,6 +321,7 @@ fn resolve_background(
         version,
         scrim: bg.scrim.max(required),
         required_scrim: required,
+        animated: is_animated(&path),
     })
 }
 
@@ -323,7 +349,9 @@ pub fn save(app: &AppHandle, id: &str, theme: &Theme) -> Result<(), ThemeError> 
             detail: "background".into(),
         });
     }
-    write_theme(&dir, id, theme)?;
+    let mut theme = theme.clone();
+    normalize_animation(&mut theme, is_animated(&image_path(&dir, id)));
+    write_theme(&dir, id, &theme)?;
     refresh_if_active(app, id);
     Ok(())
 }
@@ -364,12 +392,13 @@ pub fn delete(app: &AppHandle, id: &str) -> Result<(), ThemeError> {
 
 /// Importa un `.mysoundtheme` como tema propio nuevo.
 pub fn import(app: &AppHandle, bytes: &[u8]) -> Result<String, ThemeError> {
-    let (theme, image_data) = theme::parse_file(bytes)?;
+    let (mut theme, image_data) = theme::parse_file(bytes)?;
     let background = image_data.map(image::process).transpose()?;
+    normalize_animation(&mut theme, background.as_ref().is_some_and(|b| b.animated));
     let dir = dir(app);
     let id = new_id(&dir)?;
     if let Some(bg) = &background {
-        write_atomic(&image_path(&dir, &id), &bg.jpeg)?;
+        write_atomic(&image_path(&dir, &id), &bg.data)?;
     }
     if let Err(e) = write_theme(&dir, &id, &theme) {
         let _ = fs::remove_file(image_path(&dir, &id));
@@ -420,11 +449,13 @@ pub fn set_background(app: &AppHandle, id: &str, data: Vec<u8>) -> Result<(), Th
     let dir = dir(app);
     let mut theme = read_user(&dir, id)?;
     let bg = image::process(data)?;
-    write_atomic(&image_path(&dir, id), &bg.jpeg)?;
+    write_atomic(&image_path(&dir, id), &bg.data)?;
     theme.background.get_or_insert(ThemeBackground {
         fit: BackgroundFit::Cover,
         scrim: DEFAULT_SCRIM,
+        animation: None,
     });
+    normalize_animation(&mut theme, bg.animated);
     write_theme(&dir, id, &theme)?;
     refresh_if_active(app, id);
     Ok(())

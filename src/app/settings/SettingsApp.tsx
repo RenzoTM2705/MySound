@@ -12,6 +12,7 @@ import { VisualizerSection } from "./VisualizerSection";
 import { AppearanceSection } from "./AppearanceSection";
 import { AboutSection, AutostartField, PrivacySection, UpdatesSection } from "./SystemSections";
 import { Select } from "./controls";
+import { useConfirm } from "./confirm";
 import type { SearchPreference } from "../../ipc/bindings/SearchPreference";
 
 const LANGUAGES: Language[] = ["system", "es", "en"];
@@ -21,6 +22,7 @@ export function SettingsApp() {
   const [snapshot, setSnapshot] = useSettingsSnapshot();
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [error, setError] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     getAppInfo().then(setInfo, () => setInfo(null));
@@ -42,7 +44,7 @@ export function SettingsApp() {
   };
 
   const reset = async () => {
-    if (!window.confirm(t.resetConfirm)) return;
+    if (!(await confirm({ message: t.resetConfirm, confirmLabel: t.resetAction, cancelLabel: t.confirmCancel, danger: true }))) return;
     try {
       setSnapshot(await resetSettings());
       setError(false);
@@ -57,6 +59,7 @@ export function SettingsApp() {
 
   return (
     <main className="min-h-screen bg-neutral-50 p-6 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
+      {confirmDialog}
       <h1 className="mb-6 text-2xl font-semibold">{t.title}</h1>
 
       {snapshot.readOnly && (

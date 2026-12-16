@@ -7,10 +7,23 @@ export const button =
   "rounded-md border border-neutral-300 px-3 py-2 text-sm hover:bg-neutral-100 focus-visible:outline-2 disabled:opacity-50 dark:border-neutral-600 dark:hover:bg-neutral-800";
 export const hintClass = "max-w-lg text-sm text-neutral-600 dark:text-neutral-400";
 
-export function Check(props: { id: string; label: string; checked: boolean; onChange: (v: boolean) => void }) {
+export function Check(props: {
+  id: string;
+  label: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
-    <label htmlFor={props.id} className="flex items-center gap-3 text-sm font-medium">
-      <input id={props.id} type="checkbox" checked={props.checked} onChange={(e) => props.onChange(e.target.checked)} className="size-4" />
+    <label htmlFor={props.id} className={`flex items-center gap-3 text-sm font-medium ${props.disabled ? "opacity-50" : ""}`}>
+      <input
+        id={props.id}
+        type="checkbox"
+        checked={props.checked}
+        disabled={props.disabled}
+        onChange={(e) => props.onChange(e.target.checked)}
+        className="size-4"
+      />
       {props.label}
     </label>
   );

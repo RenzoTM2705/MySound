@@ -61,7 +61,19 @@
           "required": ["fit", "scrim"],
           "properties": {
             "fit": { "enum": ["cover", "contain"] },
-            "scrim": { "type": "integer", "minimum": 0, "maximum": 95 }
+            "scrim": { "type": "integer", "minimum": 0, "maximum": 95 },
+            "animation": {
+              "description": "Solo con un GIF animado: cuándo se mueve.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["always", "playing", "expanded", "compact"],
+              "properties": {
+                "always": { "type": "boolean" },
+                "playing": { "type": "boolean" },
+                "expanded": { "type": "boolean" },
+                "compact": { "type": "boolean" }
+              }
+            }
           }
         }
       }

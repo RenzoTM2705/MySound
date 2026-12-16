@@ -22,11 +22,17 @@ export function useActiveTheme(): ActiveTheme | null {
   return theme;
 }
 
-/** URL de la imagen de fondo del tema activo; se libera al cambiar. */
-export function useThemeBackground(theme: ActiveTheme | null): string | null {
+/** Imagen de fondo cargada: URL para CSS y bytes (los GIF animados se decodifican aparte). */
+export type LoadedBackground = { url: string; data: ArrayBuffer; gif: boolean };
+
+const isGif = (data: ArrayBuffer) =>
+  data.byteLength > 6 && new TextDecoder().decode(new Uint8Array(data, 0, 4)) === "GIF8";
+
+/** Imagen de fondo del tema activo (JPEG, o GIF si es animada); se libera al cambiar. */
+export function useThemeBackground(theme: ActiveTheme | null): LoadedBackground | null {
   const version = theme?.background?.version;
   const key = theme && version !== undefined ? `${theme.id}:${version}` : null;
-  const [loaded, setLoaded] = useState<{ key: string; url: string } | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; bg: LoadedBackground } | null>(null);
   useEffect(() => {
     if (key === null) return;
     let active = true;
@@ -34,8 +40,9 @@ export function useThemeBackground(theme: ActiveTheme | null): string | null {
     getThemeBackground()
       .then((data) => {
         if (!active || data.byteLength === 0) return;
-        created = URL.createObjectURL(new Blob([data], { type: "image/jpeg" }));
-        setLoaded({ key, url: created });
+        const gif = isGif(data);
+        created = URL.createObjectURL(new Blob([data], { type: gif ? "image/gif" : "image/jpeg" }));
+        setLoaded({ key, bg: { url: created, data, gif } });
       })
       .catch(() => undefined);
     return () => {
@@ -43,6 +50,6 @@ export function useThemeBackground(theme: ActiveTheme | null): string | null {
       if (created) URL.revokeObjectURL(created);
     };
   }, [key]);
-  // Una URL de otra imagen (o ya liberada) nunca se devuelve.
-  return loaded && loaded.key === key ? loaded.url : null;
+  // Una imagen de otro tema (o ya liberada) nunca se devuelve.
+  return loaded && loaded.key === key ? loaded.bg : null;
 }
