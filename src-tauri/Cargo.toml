@@ -1,6 +1,6 @@
 [package]
 name = "mysound"
-version = "0.1.0"
+version = "0.2.0"
 description = "Isla flotante para controlar reproductores de música en Windows"
 authors = ["RenzoTM2705"]
 license = "MIT"

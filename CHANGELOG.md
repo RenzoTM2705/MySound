@@ -2,16 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). La sección de cada versión es la nota de su release.
 
-## [Sin publicar]
-
-### Corregido
-- La imagen de fondo de los temas propios no se veía en la isla.
+## [0.2.0] - 2026-12-15
 
 ### Añadido
 - Fondos GIF animados en los temas propios, con opciones de cuándo se mueven: durante la reproducción, con la isla expandida, contraída o siempre.
 
 ### Cambiado
 - Las confirmaciones (eliminar tema, restablecer configuración y borrar datos) usan una ventana propia de la app en lugar del cuadro del sistema.
+
+### Corregido
+- La imagen de fondo de los temas propios no se veía en la isla.
 
 ## [0.1.0] - 2026-12-13
 
