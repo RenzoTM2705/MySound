@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Messages } from "../../i18n/es";
 import type { ActiveTheme } from "../../ipc/bindings/ActiveTheme";
+import type { BackgroundAnimation } from "../../ipc/bindings/BackgroundAnimation";
 import type { BackgroundFit } from "../../ipc/bindings/BackgroundFit";
 import type { ButtonStyle } from "../../ipc/bindings/ButtonStyle";
 import type { Theme } from "../../ipc/bindings/Theme";
@@ -23,6 +24,7 @@ import {
 import { useActiveTheme } from "../../ipc/useTheme";
 import { fontStack } from "../theme";
 import { button, Check, field, hintClass, Range, Select } from "./controls";
+import { useConfirm } from "./confirm";
 
 type T = Messages["settings"];
 const COLOR_KEYS: (keyof ThemeColors)[] = ["surface", "surfaceAlt", "text", "textMuted", "accent", "danger", "focus"];
@@ -34,6 +36,7 @@ export function AppearanceSection(props: { activeId: string; onActivate: (id: st
   const { activeId, onActivate, t } = props;
   const [themes, setThemes] = useState<ThemeEntry[]>([]);
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const active = useActiveTheme();
 
   const reload = useCallback(() => {
@@ -78,7 +81,9 @@ export function AppearanceSection(props: { activeId: string; onActivate: (id: st
   };
 
   const doDelete = async () => {
-    if (!entry || entry.builtin || !window.confirm(t.themeDeleteConfirm.replace("{name}", entry.theme.name))) return;
+    if (!entry || entry.builtin) return;
+    const message = t.themeDeleteConfirm.replace("{name}", entry.theme.name);
+    if (!(await confirm({ message, confirmLabel: t.themeDelete, cancelLabel: t.confirmCancel, danger: true }))) return;
     try {
       await deleteTheme(entry.id);
       reload();
@@ -90,6 +95,7 @@ export function AppearanceSection(props: { activeId: string; onActivate: (id: st
 
   return (
     <section aria-labelledby="appearance" className="mt-8 space-y-5">
+      {confirmDialog}
       <h2 id="appearance" className="text-lg font-medium">
         {t.appearance}
       </h2>
@@ -229,6 +235,14 @@ function ThemeEditor(props: { entry: ThemeEntry; active: ActiveTheme | null; onS
         const fresh = (await listThemes()).find((e) => e.id === entry.id);
         if (fresh) setDraft(fresh.theme);
         setError(null);
+        // GIF animado: se lleva al usuario a elegir cuándo se mueve.
+        if (fresh?.theme.background?.animation) {
+          window.setTimeout(() => {
+            const first = document.getElementById("anim-playing");
+            first?.scrollIntoView({ block: "center" });
+            first?.focus();
+          });
+        }
       }
     } catch (e) {
       setError(errorText(e as ThemeError, t));
@@ -398,6 +412,13 @@ function ThemeEditor(props: { entry: ThemeEntry; active: ActiveTheme | null; onS
               value={draft.background.scrim}
               onCommit={(scrim) => draft.background && update({ background: { ...draft.background, scrim } })}
             />
+            {draft.background.animation && (
+              <AnimationOptions
+                value={draft.background.animation}
+                onChange={(animation) => draft.background && update({ background: { ...draft.background, animation } })}
+                t={t}
+              />
+            )}
           </>
         )}
       </fieldset>
@@ -503,4 +524,20 @@ export function errorText(e: ThemeError | string | undefined, t: T): string {
     default:
       return t.themeErrorIo;
   }
+}
+
+/** Solo con un GIF animado (D-38): cuándo se mueve. «Siempre» desactiva el resto sin borrarlo. */
+function AnimationOptions(props: { value: BackgroundAnimation; onChange: (v: BackgroundAnimation) => void; t: T }) {
+  const { value, onChange, t } = props;
+  const set = (key: keyof BackgroundAnimation) => (v: boolean) => onChange({ ...value, [key]: v });
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-1 text-sm font-medium">{t.themeAnimation}</legend>
+      <p className={hintClass}>{t.themeAnimationHint}</p>
+      <Check id="anim-playing" label={t.themeAnimPlaying} checked={value.playing} disabled={value.always} onChange={set("playing")} />
+      <Check id="anim-expanded" label={t.themeAnimExpanded} checked={value.expanded} disabled={value.always} onChange={set("expanded")} />
+      <Check id="anim-compact" label={t.themeAnimCompact} checked={value.compact} disabled={value.always} onChange={set("compact")} />
+      <Check id="anim-always" label={t.themeAnimAlways} checked={value.always} onChange={set("always")} />
+    </fieldset>
+  );
 }

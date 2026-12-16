@@ -12,4 +12,8 @@ scrim: number,
 /**
  * Mínima que necesita esta imagen para que el texto mantenga 4,5:1.
  */
-requiredScrim: number, };
+requiredScrim: number, 
+/**
+ * GIF animado (se mueve según `ThemeBackground::animation`).
+ */
+animated: boolean, };

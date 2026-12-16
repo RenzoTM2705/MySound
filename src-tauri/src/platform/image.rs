@@ -1,7 +1,8 @@
 //! Imágenes de fondo de los temas (RF-CFG-05). Windows decodifica el archivo (solo formatos de
 //! mapa de bits ya comprobados por su firma), se reduce a un tamaño razonable y se vuelve a
 //! codificar como JPEG: lo que se guarda nunca es el archivo original (sin metadatos ni formatos
-//! activos).
+//! activos). Excepción (D-38): un GIF con varios fotogramas se guarda como GIF, reconstruido sin
+//! comentarios ni extensiones (`theme::clean_gif`), tras comprobar que Windows lo decodifica.
 
 use windows::Graphics::Imaging::{
     BitmapAlphaMode, BitmapDecoder, BitmapEncoder, BitmapInterpolationMode, BitmapPixelFormat,
@@ -19,7 +20,9 @@ const STORED_SIDE: u32 = 1600;
 const SAMPLE_SIDE: u32 = 64;
 
 pub struct Background {
-    pub jpeg: Vec<u8>,
+    /// JPEG, o GIF limpio si `animated`.
+    pub data: Vec<u8>,
+    pub animated: bool,
 }
 
 /// Valida, reduce y recodifica una imagen de fondo.
@@ -27,12 +30,28 @@ pub fn process(data: Vec<u8>) -> Result<Background, ThemeError> {
     if data.len() > MAX_IMAGE_BYTES {
         return Err(ThemeError::ImageTooLarge);
     }
-    theme::image_kind(&data).ok_or(ThemeError::ImageFormat)?;
+    let kind = theme::image_kind(&data).ok_or(ThemeError::ImageFormat)?;
+    let gif = (kind == theme::ImageKind::Gif)
+        .then(|| theme::clean_gif(&data))
+        .flatten()
+        .filter(|(_, frames)| *frames > 1)
+        .map(|(clean, _)| clean);
     in_mta(move || {
+        if let Some(clean) = gif {
+            // Mismas comprobaciones (decodificable, lado máximo) sobre el GIF ya limpio.
+            decode(&clean)?;
+            return Ok(Background {
+                data: clean,
+                animated: true,
+            });
+        }
         let decoder = decode(&data)?;
         // La luminancia se mide después sobre la imagen guardada (`measure`).
         let jpeg = encode_jpeg(&decoder, STORED_SIDE).map_err(|_| ThemeError::ImageFormat)?;
-        Ok(Background { jpeg })
+        Ok(Background {
+            data: jpeg,
+            animated: false,
+        })
     })
 }
 
