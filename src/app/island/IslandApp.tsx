@@ -22,6 +22,8 @@ import { announcement, searchServiceName, stateText } from "./states";
 import { Artwork, RoundButton } from "./ui";
 import { useIslandBehavior } from "./useIslandBehavior";
 import { Visualizer } from "./Visualizer";
+import { AnimatedBackground, canAnimateBackground } from "./AnimatedBackground";
+import { shouldAnimate } from "./backgroundAnimation";
 import { Volume } from "./Volume";
 
 const COMPACT_WIDTH = 300;
@@ -52,7 +54,7 @@ export function IslandApp() {
   const active = players?.sessions.find((s) => s.id === players.activeId) ?? null;
   const activeTheme = useActiveTheme();
   const theme = activeTheme?.theme ?? null;
-  const bgUrl = useThemeBackground(activeTheme);
+  const bg = useThemeBackground(activeTheme);
   const radiusPx = theme?.radius ?? 24;
   const art = useArtwork(active?.id, active?.artworkVersion ?? 0, active?.hasArtwork ?? false);
   const playing = active?.status === "playing";
@@ -151,13 +153,26 @@ export function IslandApp() {
         expanded ? "p-3" : "h-11"
       } ${island.locked ? "" : "cursor-grab active:cursor-grabbing"}`}
     >
-      {bgUrl && activeTheme?.background && theme.background && (
+      {bg && activeTheme?.background && theme.background && (
         <>
-          <div
-            aria-hidden="true"
-            className="island-bg-layer pointer-events-none absolute inset-0 -z-10 bg-center bg-no-repeat"
-            style={{ backgroundImage: `url(${bgUrl})`, backgroundSize: theme.background.fit }}
-          />
+          {bg.gif && canAnimateBackground ? (
+            <AnimatedBackground
+              data={bg.data}
+              fit={theme.background.fit}
+              play={shouldAnimate(theme.background.animation, {
+                expanded,
+                playing,
+                reducedMotion: motion.ui === "reduced",
+              })}
+              className="island-bg-layer pointer-events-none absolute inset-0 -z-10 size-full"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="island-bg-layer pointer-events-none absolute inset-0 -z-10 bg-center bg-no-repeat"
+              style={{ backgroundImage: `url(${bg.url})`, backgroundSize: theme.background.fit }}
+            />
+          )}
           <div
             aria-hidden="true"
             className="island-bg-layer pointer-events-none absolute inset-0 -z-10 bg-surface"

@@ -97,6 +97,34 @@ pub struct ThemeBackground {
     pub fit: BackgroundFit,
     /// Capa de legibilidad en % (0–95). Si la imagen lo necesita, se usa más (RF-CFG-05).
     pub scrim: u8,
+    /// Solo si la imagen es un GIF animado: cuándo se mueve (lo normaliza `shell::themes`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub animation: Option<BackgroundAnimation>,
+}
+
+/// Cuándo se mueve un fondo animado (D-38). `always` manda sobre el resto; `expanded` y `compact`
+/// se suman entre sí; `playing` filtra encima (solo mientras suena algo). Sin estados marcados,
+/// `playing` vale para los dos. Nada marcado: imagen quieta. Con "reducir movimiento", quieta.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export)]
+pub struct BackgroundAnimation {
+    pub always: bool,
+    pub playing: bool,
+    pub expanded: bool,
+    pub compact: bool,
+}
+
+impl Default for BackgroundAnimation {
+    fn default() -> Self {
+        Self {
+            always: false,
+            playing: true,
+            expanded: false,
+            compact: false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -570,6 +598,73 @@ pub fn image_kind(data: &[u8]) -> Option<ImageKind> {
     }
 }
 
+/// GIF reconstruido bloque a bloque: solo cabecera, paletas, imágenes, control de fotogramas y la
+/// extensión de bucle. Se quitan comentarios y el resto de extensiones (XMP, ICC…), y lo que
+/// haya tras el final. Devuelve el GIF limpio y su número de fotogramas; `None` si está mal formado.
+pub fn clean_gif(data: &[u8]) -> Option<(Vec<u8>, usize)> {
+    fn sub_blocks(data: &[u8], mut i: usize) -> Option<usize> {
+        loop {
+            let len = *data.get(i)? as usize;
+            i += 1;
+            if len == 0 {
+                return Some(i);
+            }
+            i += len;
+            if i > data.len() {
+                return None;
+            }
+        }
+    }
+    fn table_len(packed: u8) -> usize {
+        if packed & 0x80 != 0 {
+            3 << ((packed & 7) + 1)
+        } else {
+            0
+        }
+    }
+    if !(data.starts_with(b"GIF87a") || data.starts_with(b"GIF89a")) {
+        return None;
+    }
+    let mut i = 13 + table_len(*data.get(10)?);
+    let mut out = data.get(..i)?.to_vec();
+    let mut frames = 0;
+    loop {
+        match *data.get(i)? {
+            0x2C => {
+                let packed = *data.get(i + 9)?;
+                // Descriptor (10) + paleta local + tamaño mínimo de código LZW (1) + datos.
+                let end = sub_blocks(data, i + 10 + table_len(packed) + 1)?;
+                out.extend_from_slice(&data[i..end]);
+                frames += 1;
+                i = end;
+            }
+            0x21 => {
+                let label = *data.get(i + 1)?;
+                let end = sub_blocks(data, i + 2)?;
+                let keep = match label {
+                    // Control gráfico (duración, transparencia) y texto plano dibujado.
+                    0xF9 | 0x01 => true,
+                    // Aplicación: solo la de repetición en bucle.
+                    0xFF => matches!(
+                        data.get(i + 2..i + 14),
+                        Some(b"\x0BNETSCAPE2.0") | Some(b"\x0BANIMEXTS1.0")
+                    ),
+                    _ => false,
+                };
+                if keep {
+                    out.extend_from_slice(&data[i..end]);
+                }
+                i = end;
+            }
+            0x3B => {
+                out.push(0x3B);
+                return (frames > 0).then_some((out, frames));
+            }
+            _ => return None,
+        }
+    }
+}
+
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 pub fn base64_encode(data: &[u8]) -> String {
@@ -680,6 +775,7 @@ mod tests {
         theme.background = Some(ThemeBackground {
             fit: BackgroundFit::Cover,
             scrim: 40,
+            animation: None,
         });
         let png = b"\x89PNG\r\n\x1a\nresto".to_vec();
         let bytes = write_file(&theme, Some(&png));
@@ -733,6 +829,7 @@ mod tests {
         theme.background = Some(ThemeBackground {
             fit: BackgroundFit::Cover,
             scrim: 0,
+            animation: None,
         });
         for fake in [
             &b"<svg xmlns='http://www.w3.org/2000/svg'/>"[..],
@@ -811,6 +908,7 @@ mod tests {
         theme.background = Some(ThemeBackground {
             fit: BackgroundFit::Cover,
             scrim: 0,
+            animation: Some(BackgroundAnimation::default()),
         });
         let model = serde_json::to_value(&theme).unwrap();
         assert_eq!(keys(defs), keys(&model));
@@ -837,5 +935,47 @@ mod tests {
         for bad in ["u-", "u-../x", "u-ABC", "U-1", "custom", "", "u-a.b"] {
             assert!(!is_valid_id(bad), "{bad}");
         }
+    }
+
+    fn gif_parts() -> (Vec<u8>, Vec<u8>, Vec<u8>) {
+        let mut head = b"GIF89a\x01\x00\x01\x00\x80\x00\x00".to_vec();
+        head.extend_from_slice(&[0, 0, 0, 255, 255, 255]);
+        let looping = b"\x21\xFF\x0BNETSCAPE2.0\x03\x01\x00\x00\x00".to_vec();
+        let frame = b"\x21\xF9\x04\x00\x0A\x00\x00\x00\x2C\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02\x4C\x01\x00".to_vec();
+        (head, looping, frame)
+    }
+
+    #[test]
+    fn clean_gif_keeps_frames_and_loop_but_drops_metadata() {
+        let (head, looping, frame) = gif_parts();
+        let comment = b"\x21\xFE\x03abc\x00";
+        let xmp = b"\x21\xFF\x0BXMP DataXMP\x02xy\x00";
+        let input = [
+            &head[..],
+            &looping,
+            comment,
+            xmp,
+            &frame,
+            &frame,
+            b"\x3Bbasura",
+        ]
+        .concat();
+        let (clean, frames) = clean_gif(&input).unwrap();
+        assert_eq!(frames, 2);
+        assert_eq!(
+            clean,
+            [&head[..], &looping, &frame, &frame, b"\x3B"].concat()
+        );
+    }
+
+    #[test]
+    fn clean_gif_rejects_malformed_files() {
+        let (head, _, frame) = gif_parts();
+        // Sin final, bloque desconocido, datos cortados y nada que no sea GIF.
+        assert!(clean_gif(&[&head[..], &frame].concat()).is_none());
+        assert!(clean_gif(&[&head[..], b"\x99\x3B"].concat()).is_none());
+        assert!(clean_gif(&[&head[..], &frame[..frame.len() - 3]].concat()).is_none());
+        assert!(clean_gif(&[&head[..], b"\x3B"].concat()).is_none());
+        assert!(clean_gif(b"\x89PNG\r\n\x1a\n").is_none());
     }
 }

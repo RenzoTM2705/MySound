@@ -21,6 +21,7 @@ import {
 } from "../../ipc/commands";
 import { onUpdateStatus } from "../../ipc/events";
 import { button, hintClass } from "./controls";
+import { useConfirm } from "./confirm";
 
 type T = Messages["settings"];
 
@@ -159,13 +160,14 @@ export function PrivacySection(props: { onReset: (s: SettingsSnapshot) => void; 
   const { onReset, t } = props;
   const [info, setInfo] = useState<DataInfo | null>(null);
   const [status, setStatus] = useState<"done" | "error" | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     getDataInfo().then(setInfo, () => setInfo(null));
   }, []);
 
   const erase = async () => {
-    if (!window.confirm(t.deleteDataConfirm)) return;
+    if (!(await confirm({ message: t.deleteDataConfirm, confirmLabel: t.deleteDataAction, cancelLabel: t.confirmCancel, danger: true }))) return;
     try {
       onReset(await deleteData());
       setStatus("done");
@@ -176,6 +178,7 @@ export function PrivacySection(props: { onReset: (s: SettingsSnapshot) => void; 
 
   return (
     <section aria-labelledby="privacy" className="mt-8 space-y-4">
+      {confirmDialog}
       <h2 id="privacy" className="text-lg font-medium">
         {t.privacy}
       </h2>
